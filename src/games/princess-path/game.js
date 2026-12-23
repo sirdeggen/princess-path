@@ -8,6 +8,7 @@ import * as F from './flow.js';
 import { createSky } from './scene/sky.js';
 import { createSfx } from './sound/sfx.js';
 import { createNarration } from './ui/narration.js';
+import { button } from './ui/buttons.js';
 import { createPlay } from './play.js';
 import { createScreens } from './screens.js';
 import { puzzleById } from './puzzles.js';
@@ -46,7 +47,14 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
   g.applySound = () => { if (getMode() === 'silent') { g.sfx.stopBed(); } else if (g.chapterBed) g.sfx.bed(g.chapterBed); };
   g.later = (fn, ms) => { const t = setTimeout(() => { if (alive) fn(); }, ms); timers.push(t); return t; };
   g.ps = () => ps;
-  g.fire = () => {};
+  g.fire = (ev) => {
+    if (ev === 'lost') {
+      if (pp.querySelector('.pp-wake')) return;
+      const wrap = document.createElement('div'); wrap.className = 'pp-wake pp-modal';
+      wrap.appendChild(button({ icon: 'go', label: 'Wake', kind: 'gold', size: 'big', aria: 'Wake', onPress: () => { g.flush(); window.location.reload(); } }));
+      ui.appendChild(wrap);
+    } else if (ev === 'restored') pp.querySelector('.pp-wake')?.remove();
+  };
 
   // ---- saving
   g.persist = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => store.write(g.save), 150); };
