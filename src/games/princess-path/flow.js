@@ -82,4 +82,8 @@ export function giftMissing(save, id) {
   const p = puzzleById(id);
   return Boolean(p && p.needs.some((g) => !CHAPTERS.some((c) => c.helper === g && isSolved(save, c.help))));
 }
+/** The chapter of the first friend whose gift a puzzle needs and she does not hold yet, or null. The gap button goes there. */
+export function missingFriend(save, puzzle) {
+  return CHAPTERS.find((c) => puzzle.needs.includes(c.helper) && !isSolved(save, c.help)) || null;
+}
 export { nextPuzzle };

@@ -15,6 +15,9 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
     await tap(b.x, b.y);
   };
   const wait = (ms) => page.waitForTimeout(ms);
+  // the gate only listens for page errors; a shader that fails to compile is a console error, so the play script listens too
+  const consoleErrors = [];
+  page.on('console', (m) => { if (m.type() === 'error' && !/Service Worker|favicon/i.test(m.text())) consoleErrors.push(m.text().slice(0, 200)); });
 
   // a token is a piece id (a quarter turn clockwise), id- (counter-clockwise), L or R (turn the world)
   async function act(token, st) {
@@ -54,6 +57,8 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
   await wait(900);
   await shot('c1a');
   await solveFrom(0);
+  // a gesture in the moment between 'the road is open' and the walk must not stop the walk (it once did, for good)
+  await press('Turn left');
   await until(() => window.__sparkleTest.state().phase === 'done', null, 40000);
   await shot('c1a done');
   assert((await state()).solved.includes('c1a'), 'c1a is not saved as solved');
@@ -98,6 +103,7 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
   const peek = await T(() => window.__sparkleTest.peek());
   assert(Object.keys(peek.puzzles).length === 0, 'New game did not clear the solved puzzles');
   assert(await button('Begin'), 'the title does not show Begin after New game');
+  assert(consoleErrors.length === 0, `console errors: ${consoleErrors.join(' | ')}`);
   void viewport; void drag;
   return { solved: 2, continued, reset: true };
 }

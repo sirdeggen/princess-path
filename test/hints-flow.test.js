@@ -133,3 +133,23 @@ test('every line the flow refers to exists', () => {
     assert.ok(l.done.some((id) => line(id)), `${p.id} has a done line`);
   }
 });
+
+test('the Show me rung chains: after the ghost hand moves for her, the next press is the next hand, not the first look', () => {
+  const l = createLadder();
+  assert.equal(l.press().rung, 1); assert.equal(l.press().rung, 2); assert.equal(l.press().rung, 3);
+  l.hold(2); // what the ghost hand does after its move
+  assert.equal(l.press().rung, 3);
+  l.reset(); // a move of her own starts the ladder again
+  assert.equal(l.press().rung, 1);
+});
+
+test('the gap button goes to any friend still missing, not only when exactly one is', () => {
+  const save = P.defaultSave();
+  const c5k = puzzleById('c5k');
+  assert.equal(F.missingFriend(save, c5k).n, 1); // Hugh is the first gift not held
+  for (const id of ['c1h', 'c2h', 'c3h', 'c4h']) save.puzzles[id] = 1;
+  assert.equal(F.missingFriend(save, c5k).n, 5); // only Bella left: the case a one-gift rule would have missed on the finale
+  save.puzzles.c5h = 1;
+  assert.equal(F.missingFriend(save, c5k), null);
+  assert.equal(F.missingFriend(P.defaultSave(), puzzleById('c1a')), null);
+});

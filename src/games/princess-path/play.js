@@ -39,8 +39,7 @@ export function createPlay(g) {
     g.sky.set(n, { mode: 'puzzle' });
     g.sfx.bed(n);
     const gap = F.giftMissing(g.save, id);
-    const missing = puzzle.needs.filter((h) => !held.includes(h));
-    const needs = missing.length ? CHAPTERS.find((x) => x.helper === missing[0]) : null;
+    const needs = F.missingFriend(g.save, puzzle);
 
     // ---- DOM
     const ui = g.screen('puzzle');

@@ -53,3 +53,14 @@ test('the view is centred on the island and the figure on the start pad stays on
     assert.ok(v.u >= 30, `${p.id} ${W}x${H} u ${v.u}`);
   }
 });
+
+test('a shader directive starts its own line, so no shader fails to compile (the Beacon Peak aurora once did)', () => {
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
+  for (const f of walk(new URL('../src/games/princess-path', import.meta.url).pathname).filter((x) => x.endsWith('.js'))) {
+    const src = fs.readFileSync(f, 'utf8');
+    for (const m of src.matchAll(/#include <[a-z_]+>/g)) {
+      const before = src.slice(Math.max(0, m.index - 4), m.index);
+      assert.ok(/(^|\n)[ \t]*$/.test(before) || before.endsWith('\\n') || /['"`]$/.test(before), `${f}: ${m[0]} must start its own line`);
+    }
+  }
+});
