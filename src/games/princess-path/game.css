@@ -123,7 +123,6 @@
   .pp-bl { bottom: calc(var(--sai-b) + 14px); }
   .pp-br { bottom: calc(var(--sai-b) + 14px); }
   .pp-act { bottom: calc(var(--sai-b) + 222px); }
-  .pp-friend { bottom: calc(var(--sai-b) + 222px); }
 }
 @media (max-width: 600px) {
   .pp-narr .text { font-size: 24px; }
@@ -218,7 +217,13 @@
   .pp[data-scene='rest'] .pp-narr, .pp[data-scene='crossing'] .pp-narr, .pp[data-scene='kingdom'] .pp-narr { bottom: calc(var(--sai-b) + 150px); }
   .pp[data-scene='crossing'] .pp-act { bottom: calc(var(--sai-b) + 18px); flex-wrap: wrap; justify-content: center; width: 100%; }
 }
-@media (max-width: 600px) { .pp[data-scene='rest'] .pp-narr, .pp[data-scene='crossing'] .pp-narr { bottom: calc(var(--sai-b) + 300px); } }
+@media (max-width: 600px) {
+  .pp[data-scene='rest'] .pp-narr { bottom: calc(var(--sai-b) + 300px); }
+  .pp[data-scene='crossing'] .pp-narr { bottom: calc(var(--sai-b) + 216px); }
+  /* a gap: the friend chip sits above the button row and the line above the chip, so neither covers the other */
+  .pp-friend { bottom: calc(var(--sai-b) + 108px); }
+  .pp[data-gap='1'] .pp-narr { bottom: calc(var(--sai-b) + 214px); }
+}
 
 /* ---- free play */
 .pp-tray { position: absolute; left: calc(var(--sai-l) + 14px); top: calc(var(--sai-t) + 100px); width: 168px; display: grid; grid-template-columns: repeat(2, 72px); gap: 8px 10px; z-index: 6; }

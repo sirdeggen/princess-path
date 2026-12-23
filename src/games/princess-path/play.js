@@ -66,7 +66,7 @@ export function createPlay(g) {
     if (gap && needs) {
       const person = CAST[needs.helper];
       friend = button({ icon: null, label: `Back to ${person.name}`, kind: 'coral', size: 'big', cls: 'pp-friend', aria: `Back to ${person.name}`, portrait: '<span></span>', onPress: () => { g.go(F.backToFriend(needs.n, id)); } });
-      friend.hidden = true;
+      friend.hidden = true; g.pp.dataset.gap = '1'; sc.off.push(() => { delete g.pp.dataset.gap; });
       ui.appendChild(friend);
       try { friend.querySelector('.pp-portrait').replaceChildren(portrait(needs.helper, person.hair, 96)); } catch { /* the name is enough */ }
     }
