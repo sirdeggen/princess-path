@@ -26,6 +26,8 @@ const cyl = (rt, rb, h, mat, seg = 8) => new THREE.Mesh(cached(`cyl:${rt}:${rb}:
 const caps = (r, len, mat) => new THREE.Mesh(cached(`cap:${r}:${len}`, () => new THREE.CapsuleGeometry(r, len, 3, 8)), mat);
 const at = (o, x, y, z) => { o.position.set(x, y, z); return o; };
 
+function lighten(hex, t) { const n = parseInt(hex.slice(1), 16); const k = (v) => Math.round(v + (255 - v) * t).toString(16).padStart(2, '0'); return `#${k((n >> 16) & 255)}${k((n >> 8) & 255)}${k(n & 255)}`; }
+
 function hairParts(kind, color, ribbon) {
   const m = lam(color);
   const g = new THREE.Group();
@@ -34,6 +36,10 @@ function hairParts(kind, color, ribbon) {
   g.add(top, back);
   const fringe = (x, y, z, s, r) => { const f = new THREE.Mesh(cached('fringe', () => new THREE.IcosahedronGeometry(0.1, 0)), m); f.position.set(x, y, z); f.scale.set(s * 1.1, s * 0.62, s * 0.7); f.rotation.z = r; g.add(f); };
   fringe(-0.17, 0.17, 0.25, 1.3, 0.5); fringe(0.0, 0.2, 0.28, 1.35, 0); fringe(0.18, 0.17, 0.25, 1.25, -0.55);
+  // a parting, a lighter facet where the sun catches the crown, and locks that fall past the ears
+  const hi = lam(lighten(color, 0.22));
+  const part = new THREE.Mesh(cached('hairhi', () => new THREE.IcosahedronGeometry(0.09, 0)), hi); part.position.set(-0.07, 0.28, 0.17); part.scale.set(1.5, 0.45, 0.9); part.rotation.z = 0.35; g.add(part);
+  if (kind === 'ponytail' || kind === 'bun' || kind === 'braid' || kind === 'long') for (const sd of [-1, 1]) { const lock = new THREE.Mesh(cached('lock', () => new THREE.CapsuleGeometry(0.05, 0.14, 3, 6)), m); lock.position.set(sd * 0.285, -0.04, 0.07); lock.rotation.z = sd * 0.12; g.add(lock); }
   const tail = new THREE.Group();
   if (kind === 'ponytail') {
     const base = at(new THREE.Group(), 0, 0.2, -0.3);
@@ -138,14 +144,15 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
   const arms = [];
   for (const s of [-1, 1]) {
     const sh = at(new THREE.Group(), s * 0.27, neckY - 0.1, 0);
-    const up = at(caps(0.075, 0.12, sleeve), 0, -0.14, 0);
+    const up = at(caps(0.068, 0.12, sleeve), 0, -0.14, 0);
     const el = at(new THREE.Group(), 0, -0.3, 0);
-    const fo = at(caps(0.07, 0.1, sleeve), 0, -0.13, 0);
+    const fo = at(caps(0.063, 0.1, sleeve), 0, -0.13, 0);
     const cf = at(cyl(0.082, 0.082, 0.05, cuff, 8), 0, -0.27, 0);
-    const hand = at(sphere(0.088, skin, 8, 6), 0, -0.33, 0);
-    el.add(fo, cf, hand);
+    const hand = at(sphere(0.078, skin, 8, 6), 0, -0.34, 0); hand.scale.set(0.9, 1.1, 0.8);
+    const thumb = at(sphere(0.032, skin, 6, 4), -s * 0.055, -0.31, 0.035); thumb.scale.set(0.9, 1.3, 0.9); hand.userData.thumb = thumb;
+    el.add(fo, cf, hand, thumb);
     sh.add(up, el);
-    const shoulder = at(sphere(0.076, sleeve, 8, 6), 0, -0.01, 0); sh.add(shoulder);
+    const shoulder = at(sphere(0.066, sleeve, 8, 6), 0, -0.01, 0); sh.add(shoulder);
     torso.add(sh);
     arms.push({ sh, el, hand });
   }
@@ -153,7 +160,7 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
   // head
   const headG = at(new THREE.Group(), 0, neckY + 0.07 + 0.3, 0);
   torso.add(headG);
-  const headScale = adult ? 0.82 : 1;
+  const headScale = adult ? 0.86 : 1.1; // children carry a rounder, larger head, so the face reads at puzzle distance
   const head = new THREE.Mesh(cached('head', () => new THREE.IcosahedronGeometry(0.3, 1)), skin);
   head.scale.set(1, 0.96, 0.95);
   headG.add(head);
@@ -202,7 +209,7 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
 
   // things carried
   const carried = new THREE.Group();
-  arms[1].hand.add(carried);
+  arms[1].hand.add(carried); carried.scale.set(1 / 0.9, 1 / 1.1, 1 / 0.8);
   let lantern = null; let glass = null;
   if (spec.lantern) {
     lantern = new THREE.Group();
@@ -260,7 +267,7 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
       // arms
       const L = arms[0]; const R = arms[1];
       const set = (a, sx, sz, ex) => { a.sh.rotation.x = sx; a.sh.rotation.z = sz; a.el.rotation.x = ex; };
-      const base = (a, s) => set(a, 0.05, s * 0.12, -0.15);
+      const base = (a, s) => set(a, 0.05, s * 0.17, -0.15);
       base(L, -1); base(R, 1);
       if (w) { L.sh.rotation.x = -sw * 0.35; R.sh.rotation.x = sw * 0.35; R.el.rotation.x = -0.3; L.el.rotation.x = -0.2; }
       else if (pose === 'glad') { const k = Math.min(1, (F.poseT = (F.poseT || 0) + dt) / 0.25); set(L, -0.3, -0.55 * k - 0.12, -0.35); set(R, -0.3, 0.55 * k + 0.12, -0.35); }

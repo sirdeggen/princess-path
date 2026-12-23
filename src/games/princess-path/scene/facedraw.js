@@ -9,7 +9,7 @@ export function drawFace(state) {
   const g = c.getContext('2d');
   g.clearRect(0, 0, n, n);
   const ink = '#3B2420';
-  const eyeY = 134; const ex = 56;
+  const eyeY = 134; const ex = 58;
   const look = state === 'thinking' ? 9 : 0;
   g.lineCap = 'round'; g.lineJoin = 'round';
   // blush
@@ -28,18 +28,18 @@ export function drawFace(state) {
       continue;
     }
     g.fillStyle = ink;
-    g.beginPath(); g.ellipse(x, eyeY, 25 + wide, 28 + wide, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(x, eyeY, 29 + wide, 33 + wide, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#7A503C';
-    g.beginPath(); g.ellipse(x, eyeY + 8, 18 + wide, 14, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(x, eyeY + 9, 21 + wide, 17, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#FFFFFF';
-    g.beginPath(); g.ellipse(x + 9, eyeY - 10, 8, 8.5, 0, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.ellipse(x - 9, eyeY + 11, 4, 4, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(x + 10, eyeY - 12, 10, 10.5, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(x - 10, eyeY + 13, 5, 5, 0, 0, Math.PI * 2); g.fill();
   }
   // brows
   g.strokeStyle = 'rgba(70,44,34,0.85)'; g.lineWidth = 6;
   const brow = (s) => {
     const x = 128 + s * ex + look * 0.9;
-    let y = eyeY - 44; let tilt = 0;
+    let y = eyeY - 50; let tilt = 0;
     if (state === 'glad') y -= 7;
     if (state === 'brave') { y -= 1; tilt = 0; }
     if (state === 'thinking') { y -= s > 0 ? 9 : 0; tilt = s > 0 ? -4 : 3; }

@@ -192,7 +192,7 @@ export function createScreens(g, play) {
     const person = CAST[c.helper];
     buildVista('crossing', { chapter: n });
     const act = document.createElement('div'); act.className = 'pp-act pp-choice'; s.appendChild(act);
-    const help = button({ icon: 'help', label: `Help ${person.name}`, kind: 'gold', size: 'big', aria: `Help ${person.name}`, portrait: '<span></span>', onPress: () => { g.save.crossing[n] = 'help'; g.persist(); g.go(F.afterCrossing(n, 'help')); } });
+    const help = button({ icon: 'help', label: `Help ${person.name}`, kind: 'plum', size: 'big', aria: `Help ${person.name}`, portrait: '<span></span>', onPress: () => { g.save.crossing[n] = 'help'; g.persist(); g.go(F.afterCrossing(n, 'help')); } });
     const walk = button({ icon: 'walkOn', label: 'Walk on', kind: 'plum', size: 'big', aria: 'Walk on', onPress: () => { g.save.crossing[n] = 'walkon'; g.persist(); act.querySelectorAll('.pp-btn').forEach((b) => { b.style.pointerEvents = 'none'; }); const go = () => { if (mine === g.token) g.go(F.afterCrossing(n, 'walkon')); }; g.narr.sequence([`${c.cross}.wait`, 'walkon'], { gap: 150 }).then(go); g.later(go, 7000); } });
     act.append(help, walk); act.hidden = true;
     try { help.querySelector('.pp-portrait').replaceChildren(portrait(c.helper, person.hair, 96)); } catch { /* the name is enough */ }

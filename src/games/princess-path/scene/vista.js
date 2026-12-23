@@ -170,8 +170,8 @@ export function createVista(stage, kind, opts) {
     layoutFn = (W, H, s) => {
       const portrait = H > W; const phone = W < 600;
       // portrait: both children and the hill stand above the narration bar, so no head or foot is covered
-      place(isl1, portrait ? -0.2 : -0.28, portrait ? (phone ? -0.03 : 0.13) : 0.18, W, H, s, 0);
-      place(isl2, portrait ? 0.16 : 0.2, portrait ? (phone ? -0.15 : -0.06) : 0.12, W, H, s, 0);
+      place(isl1, portrait ? -0.2 : -0.28, portrait ? (phone ? -0.03 : 0.13) : 0.08, W, H, s, 0);
+      place(isl2, portrait ? 0.16 : 0.2, portrait ? (phone ? -0.15 : -0.06) : 0.04, W, H, s, 0);
       place(hill, portrait ? 0.3 : 0.4, portrait ? (phone ? -0.3 : -0.33) : -0.3, W, H, s, 0); hill.scale.setScalar(0.62);
       beacon.group.scale.setScalar(0.8);
       a.group.position.set(isl1.position.x, isl1.position.y + GROUND, isl1.position.z); a.faceTo = Math.PI / 4 + 0.3;

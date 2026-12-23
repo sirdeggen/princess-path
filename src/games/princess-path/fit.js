@@ -48,7 +48,7 @@ export function viewFor(puzzle, W, H) {
   let u = cellSize(e, tray ? W - 220 : W, H);
   const b = boundsU(puzzle);
   const freeH = H - m.top - m.bottom;
-  const hUnits = b.y1 - b.y0 + 0.9;
+  const hUnits = b.y1 - b.y0 + 0.5;
   if (hUnits * u > freeH) u = Math.max(30, freeH / hUnits);
   const focus = { x: e.x0 + (e.w - 1) / 2, y: e.y0 + (e.h - 1) / 2, z: e.z0 + (e.d - 1) / 2 };
   const cyArea = m.top + freeH / 2;
