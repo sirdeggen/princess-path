@@ -1,7 +1,6 @@
 // Free play: the builder's table. A 6 by 6 board with up to three floors, stones from a tray that fills as she learns
 // things, the real rules for the road, a walk, and eight slots on a shelf. Nothing here scores anything.
 import { button, reveal } from './buttons.js';
-import { homeButton, soundButton } from './hud.js';
 import * as Fr from '../free.js';
 import { act, createState, tappable } from '../rules.js';
 import { icon } from './icons.js';
@@ -27,11 +26,10 @@ export function createFreePlay(g, screen) {
   const mine = g.token;
 
   // ---- DOM
-  screen.appendChild(homeButton(g));
-  const tr = document.createElement('div'); tr.className = 'pp-topright'; tr.appendChild(soundButton(g));
+  // the screen already carries Home and Sound (screens.js common); only the shelf is ours
+  const tr = screen.querySelector('.pp-topright');
   const shelfB = button({ icon: 'shelf', label: 'Shelf', kind: 'plum', size: 'sq72', onPress: () => openShelf() });
   tr.insertBefore(shelfB, tr.firstChild);
-  screen.appendChild(tr);
   const tray = document.createElement('div'); tray.className = 'pp-tray'; screen.appendChild(tray);
   const items = {};
   const buildTray = () => {

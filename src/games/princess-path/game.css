@@ -220,7 +220,9 @@
 @media (max-width: 600px) { .pp[data-scene='rest'] .pp-narr, .pp[data-scene='crossing'] .pp-narr { bottom: calc(var(--sai-b) + 300px); } }
 
 /* ---- free play */
-.pp-tray { position: absolute; left: calc(var(--sai-l) + 14px); top: calc(var(--sai-t) + 104px); width: 168px; display: grid; grid-template-columns: repeat(2, 72px); gap: 10px; z-index: 6; }
+.pp-tray { position: absolute; left: calc(var(--sai-l) + 14px); top: calc(var(--sai-t) + 100px); width: 168px; display: grid; grid-template-columns: repeat(2, 72px); gap: 8px 10px; z-index: 6; }
+/* the bin has its own place in the bottom row beside Undo, Redo, Up and Down, so fourteen stones never reach it */
+.pp-tray .pp-bin { position: absolute; left: 340px; top: calc(100vh - var(--sai-t) - var(--sai-b) - 190px); }
 .pp-tray .pp-btn.picked, .pp-freebl .pp-btn.picked, .pp-freebr .pp-btn.picked { --hi: #FFE08A; --lo: #FFC857; --ink: var(--plum-900); --ic1: #5A2A63; --ic2: #FFF4E6; }
 .pp-tray .pp-btn.over { transform: scale(1.12); }
 .pp-trayitem .pp-lab { font-size: 15px; }
@@ -239,6 +241,7 @@
 .pp-shelfbox .pp-shelfclose { position: absolute; right: 12px; top: -14px; }
 .pp-slotpic canvas { width: 240px; height: 180px; border: 4px solid var(--cream); }
 @media (orientation: portrait), (max-width: 760px) {
+  .pp-tray .pp-bin { position: static; }
   .pp-tray { top: auto; left: calc(var(--sai-l) + 10px); right: calc(var(--sai-r) + 10px); width: auto; bottom: calc(var(--sai-b) + 112px); grid-template-columns: repeat(8, 1fr); gap: 6px; }
   .pp-tray .pp-btn { min-width: 64px; }
   .pp-tray .pp-btn { width: 100%; height: 64px; } .pp-tray .pp-btn .pp-lab { display: none; } .pp-tray .pp-btn .pp-ic { width: 38px; height: 38px; }
@@ -249,7 +252,7 @@
 
 .pp[data-scene='free'] .pp-narr { bottom: calc(var(--sai-b) + 112px); width: min(560px, calc(100% - 520px)); }
 .pp[data-scene='free'] .pp-act { bottom: calc(var(--sai-b) + 218px); }
-@media (orientation: portrait), (max-width: 760px) {   .pp[data-scene='free'] .pp-narr { bottom: calc(var(--sai-b) + 262px); width: auto; } .pp[data-scene='free'] .pp-act { bottom: calc(var(--sai-b) + 372px); } }
+@media (orientation: portrait), (max-width: 760px) {   .pp[data-scene='free'] .pp-narr { bottom: auto; top: calc(var(--sai-t) + 100px); width: auto; } .pp[data-scene='free'] .pp-act { bottom: calc(var(--sai-b) + 372px); } }
 @media (orientation: portrait), (max-width: 760px) { .pp[data-scene='card'] .pp-act { left: auto; right: calc(var(--sai-r) + 22px); transform: none; } }
 
 @media (max-width: 600px) {
@@ -258,7 +261,7 @@
   .pp-arch { padding: 52px 16px 14px; gap: 4px; } .pp-arch h2 { font-size: 28px; } .pp-arch h3 { font-size: 16px; margin: 2px 0 0; } .pp-arch p { font-size: 15.5px; line-height: 1.28; margin-bottom: 3px; } .pp-arch .pp-close { height: 64px; margin-top: 2px; }
   .pp-freebr { bottom: calc(var(--sai-b) + 96px); }
   .pp-tray { bottom: calc(var(--sai-b) + 182px); }
-  .pp[data-scene='free'] .pp-narr { bottom: calc(var(--sai-b) + 262px); }
+  .pp[data-scene='free'] .pp-narr { bottom: auto; top: calc(var(--sai-t) + 100px); }
   .pp[data-scene='free'] .pp-act { bottom: calc(var(--sai-b) + 340px); }
 }
 
