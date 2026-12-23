@@ -74,6 +74,7 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
         stage.resize(window.innerWidth, window.innerHeight);
         ps = m.createPuzzleScene(stage, { reduced });
         g.mod = m;
+        if (import.meta.env.DEV) { window.__stage = stage; window.__ps = ps; }
         return ps;
       }).catch((e) => { glFailed = true; console.warn('WebGL scene failed', e?.message); g.ready = true; return null; });
     }
@@ -101,7 +102,37 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
   g.play = play;
   g.screens = screens;
 
+  // scene to scene: an iris through the lantern (a plum dip when motion is reduced)
+  let irisBusy = false;
+  function iris(swap) {
+    const el = document.createElement('div');
+    el.className = 'pp-iris';
+    pp.appendChild(el);
+    const W = window.innerWidth; const H = window.innerHeight;
+    let cx = W * 0.3; let cy = H * 0.62;
+    try { const a = ps?.figures?.get('audrey'); if (a && g.scene === 'puzzle' && a.glass) { const w = new stage.THREE.Vector3(); a.glass.getWorldPosition(w); const q = stage.project(w); if (Number.isFinite(q.x)) { cx = q.x; cy = q.y; } } } catch { /* the default centre is fine */ }
+    const far = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) + 20;
+    const paint = (r) => { el.style.background = `radial-gradient(circle at ${cx}px ${cy}px, transparent ${Math.max(0, r)}px, #2A1631 ${Math.max(0, r) + 2}px)`; };
+    if (reduced) { el.style.cssText = 'background:#2A1631;opacity:0;transition:opacity 0.1s'; requestAnimationFrame(() => { el.style.opacity = '1'; }); setTimeout(() => { swap(); el.style.opacity = '0'; setTimeout(() => el.remove(), 150); }, 110); return; }
+    const t0 = performance.now(); const close = 280; const open = 480;
+    const step = (now) => {
+      const t = now - t0;
+      if (t < close) { paint(far * (1 - easeIO(t / close))); requestAnimationFrame(step); return; }
+      if (!step.swapped) { step.swapped = true; paint(0); swap(); step.t1 = now; }
+      const u = (now - step.t1) / open;
+      if (u < 1) { paint(far * easeIO(u)); requestAnimationFrame(step); } else el.remove();
+    };
+    requestAnimationFrame(step);
+  }
+  const easeIO = (x) => (x < 0.5 ? 2 * x * x : 1 - ((-2 * x + 2) ** 2) / 2);
+
   g.go = (target) => {
+    if (!alive || irisBusy) return;
+    if (!g.ready || !target || target.scene === 'title' && g.scene === 'title' || g.noIris) { go0(target); return; }
+    irisBusy = true;
+    iris(() => { irisBusy = false; go0(target); });
+  };
+  const go0 = (target) => {
     if (!alive) return;
     g.token += 1;
     g.narr.cancel();
@@ -119,6 +150,7 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
     }
   };
 
+  g.noIris = true; // the first scene appears at once
   g.continueGame = () => { const t = F.resumeTarget(g.save); g.go(t.scene === 'title' ? { scene: 'card', chapter: 1 } : t); };
   g.begin = () => { g.go(F.begin(g.save)); };
   g.askNewGame = () => g.go({ scene: 'confirm' });
@@ -170,7 +202,8 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
   // ---- boot: the title paints from the first frame; the scene chunk loads behind it
   const fonts = Promise.all([document.fonts?.load('700 120px Philosopher'), document.fonts?.load('400 26px Andika'), document.fonts?.load('700 20px Andika')]).catch(() => {});
   sky.set(1, { mode: 'wide', fast: true });
-  g.go({ scene: 'title' });
+  go0({ scene: 'title' });
+  g.noIris = false;
   fonts.then(() => { g.ready = true; });
   setTimeout(() => g.stageFor('puzzle').then(() => { g.ready = true; }), 300);
 

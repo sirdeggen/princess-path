@@ -10,7 +10,7 @@ import { gifts as giftsOf, isSolved } from './progress.js';
 import { CAST } from '../../cast.js';
 import { button, reveal } from './ui/buttons.js';
 import { homeButton, kingdomButton, soundButton } from './ui/hud.js';
-import { faceCanvas } from './scene/facedraw.js';
+import { portrait } from './scene/facedraw.js';
 
 const Q = Math.PI / 2;
 const TAP_SLOP = 12;
@@ -67,7 +67,7 @@ export function createPlay(g) {
       friend = button({ icon: null, label: `Back to ${person.name}`, kind: 'coral', size: 'big', cls: 'pp-friend', aria: `Back to ${person.name}`, portrait: '<span></span>', onPress: () => { g.go(F.backToFriend(n)); } });
       friend.hidden = true;
       ui.appendChild(friend);
-      try { friend.querySelector('.pp-portrait').replaceChildren(faceCanvas('idle', 96)); } catch { /* the name is enough */ }
+      try { friend.querySelector('.pp-portrait').replaceChildren(portrait(needs.helper, person.hair, 96)); } catch { /* the name is enough */ }
     }
     g.narr.hide();
     sc.off.push(() => { sc.dead = true; });

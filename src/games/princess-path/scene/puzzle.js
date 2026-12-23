@@ -5,7 +5,7 @@ import { act, cellKey, cellsFor, footprint, network, openings, routes, searchIn,
 import { createKit, TOP } from './kit.js';
 import { blockView, bridgeView, giftMesh, leverView, liftView, lilyRing, padView, pillar, raftView, socketView, stairsView, stoneView } from './build.js';
 import { GROUND, dressing, boardTable, tableDressing, goalProp, plinth } from './set.js';
-import { makeEmber, makeFigure } from './figures.js';
+import { makeEmber, makeFigure, glowTexture } from './figures.js';
 import { lightFor } from './tokens.js';
 import { rippleRing } from './water.js';
 import { smooth } from './anim.js';
@@ -153,7 +153,7 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
     root.add(ring);
 
     // surroundings and light
-    const dr = puzzle.free ? tableDressing(kit, L) : dressing(kit, L, ch);
+    const dr = puzzle.free ? tableDressing(kit, L) : dressing(kit, L, ch, { reduced });
     ps.dressing = dr;
     ambient.add(dr.group);
     stage.setLight(L, { r: Math.max(ext.w, ext.d) * 0.9 + 4, focus });
@@ -274,8 +274,34 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
       }
       if (best) { ring.position.set(best.x, best.y, best.z); ring.visible = true; ps.breakAt = best; } else ps.breakAt = null;
     } else ps.breakAt = null;
+    updateSeams(state);
     return ps.whole;
   };
+
+  // ---- seams: where two roads touch in the picture, both ends flare
+  let seams = [];
+  function updateSeams(state) {
+    for (const g of seams) root.remove(g);
+    seams = [];
+    if (!ps.puzzle.joins || ps.puzzle.free) return;
+    const axis = VIEW_AXIS[((state.yaw % 4) + 4) % 4];
+    for (const [ka, kb] of viewJoins(state.pieces, state.yaw)) {
+      const a = ka.split(',').map(Number); const b = kb.split(',').map(Number);
+      let e = null;
+      for (let t = -2; t <= 2 && !e; t += 1) { if (!t) continue; const ex = (b[0] - a[0]) - t * axis.x; const ez = (b[2] - a[2]) - t * axis.z; const ey = (b[1] - a[1]) - t; if (ey === 0 && Math.abs(ex) + Math.abs(ez) === 1) e = { x: ex, z: ez }; }
+      if (!e) continue;
+      const g = new T.Group();
+      for (const [px, py, pz, dir] of [[a[0] + 0.5 * e.x, a[1] + 0.5, a[2] + 0.5 * e.z, 1], [b[0] - 0.5 * e.x, b[1] + 0.5, b[2] - 0.5 * e.z, -1]]) {
+        const sp = new T.Sprite(new T.SpriteMaterial({ map: glowTexture(), color: '#FFC857', transparent: true, opacity: 0.85, blending: T.AdditiveBlending, depthWrite: false, depthTest: false }));
+        sp.scale.set(0.9, 0.9, 1); sp.position.set(px, py, pz); sp.renderOrder = 9; g.add(sp);
+        const chev = new T.Mesh(new T.ConeGeometry(0.1, 0.22, 4), new T.MeshBasicMaterial({ color: '#FFE9A8', depthTest: false })); chev.position.set(px, py + 0.02, pz); chev.rotation.z = -dir * e.x * Math.PI / 2; chev.rotation.x = dir * e.z * Math.PI / 2; chev.renderOrder = 9; g.add(chev);
+      }
+      const line = new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(a[0] + 0.5 * e.x, a[1] + 0.5, a[2] + 0.5 * e.z), new T.Vector3(b[0] - 0.5 * e.x, b[1] + 0.5, b[2] - 0.5 * e.z)]), new T.LineBasicMaterial({ color: '#FFE9A8', transparent: true, opacity: 0.8 }));
+      g.add(line);
+      g.userData.t0 = performance.now();
+      root.add(g); seams.push(g);
+    }
+  }
 
   // ---- picking
   function ray(px, py) {
@@ -405,6 +431,7 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
       busy = true;
     }
     if (ripple && ripple.userData.tick(dt)) busy = true;
+    for (const g of seams) { const k = 0.8 + 0.2 * Math.sin((now - g.userData.t0) / 1000 * 5); g.children.forEach((c) => { if (c.isSprite) c.scale.setScalar(0.9 * k); }); }
     // ember: sits at the lantern, flies to a target for a while
     const aud = ps.figures.get('audrey');
     if (ember && aud) {
@@ -533,13 +560,33 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
     if (!rs) return Promise.resolve(false);
     walking = true;
     const speed = 1.1;
+    const follow = stage.reduced ? null : { t: 0, back: 0 };
+    const startView = { ...stage.view };
     const jobs = ps.puzzle.walkers.map((w, i) => ({ w, f: ps.figures.get(w.who), pts: waypoints(rs[i], state, i), idx: 0, t: 0, done: false, started: false, wait: 0, highest: null }));
     // the leader is the first walker; followers set off when the leader stands on the goal pad
     return new Promise((resolve) => {
       let courageDone = !courage;
       let pause = 0;
-      const stop = () => { ps.ticks = ps.ticks.filter((x) => x !== tick); };
+      const stop = () => { ps.ticks = ps.ticks.filter((x) => x !== tick); if (follow) ps.ticks.push(back); };
+      const aim = (z) => {
+        const f = ps.figures.get('audrey'); if (!f) return;
+        const w = new T.Vector3(); f.group.getWorldPosition(w); w.y += 0.9;
+        const F = startView.focus; const Rv = new T.Vector3(1, 0, -1).normalize(); const Uv = new T.Vector3(-1, 2, -1).normalize();
+        const d = w.clone().sub(F); const right = d.dot(Rv); const up = d.dot(Uv); const s0 = startView.s;
+        const tx = layout.W / 2; const ty = layout.H * 0.46;
+        const k = smooth(Math.min(1, follow.t));
+        const cx = startView.cx + (tx - right * s0 * z - startView.cx) * k; const cy = startView.cy + (ty + up * s0 * z - startView.cy) * k;
+        stage.zoom = 1 + (z - 1) * k; stage.setView({ cx, cy });
+      };
+      const back = (dt) => {
+        follow.back += dt / 0.8;
+        const k = 1 - smooth(Math.min(1, follow.back));
+        follow.t = k; aim(1.45);
+        if (follow.back >= 1) { stage.zoom = 1; stage.setView({ cx: startView.cx, cy: startView.cy }); ps.ticks = ps.ticks.filter((x) => x !== back); return false; }
+        return true;
+      };
       const tick = (dt) => {
+        if (follow) { follow.t = Math.min(1, follow.t + dt / 0.8); aim(1.45); }
         let alive = false;
         for (let j = 0; j < jobs.length; j += 1) {
           const job = jobs[j];

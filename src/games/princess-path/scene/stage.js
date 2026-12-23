@@ -122,6 +122,7 @@ export function createStage(host, { reduced = false, onLost = () => {}, onRestor
   function frame(now) {
     raf = 0;
     if (stopped || document.hidden) return;
+    raf = requestAnimationFrame(frame); // first, so a wake() from inside an updater cannot start a second loop
     const dt = Math.min(0.25, Math.max(0.001, (now - last) / 1000));
     last = now;
     let busy = now < dirtyUntil;
@@ -135,7 +136,6 @@ export function createStage(host, { reduced = false, onLost = () => {}, onRestor
       lastDraw = now;
       if (busy) govern(performance.now() - t0, now - lastDraw);
     }
-    raf = requestAnimationFrame(frame);
   }
 
   // Quality governor: if the 95th percentile frame time of 120 busy frames is over 20 ms, step down. Never back up.

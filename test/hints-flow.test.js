@@ -102,7 +102,7 @@ test('flow: Help goes to the help puzzle, Walk on to the gap, then back and on',
   assert.equal(F.nextAfterSolved(s, 'c1h').label, 'Back to the beacon');
   s.crossing[1] = 'help';
   assert.equal(F.nextAfterSolved(s, 'c1h').label, 'Next island');
-  assert.deepEqual(F.nextAfterSolved(s, 'c1a', { replay: true }).go, { scene: 'kingdom' });
+  assert.deepEqual(F.nextAfterSolved(s, 'c1a', { replay: true }).go, { scene: 'kingdom', from: { scene: 'rest', chapter: 1 } });
 });
 
 test('flow: the pause is offered once, at the third rest of a sitting', () => {

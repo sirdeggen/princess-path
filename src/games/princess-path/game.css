@@ -250,3 +250,5 @@
   .pp[data-scene='free'] .pp-narr { bottom: calc(var(--sai-b) + 262px); }
   .pp[data-scene='free'] .pp-act { bottom: calc(var(--sai-b) + 340px); }
 }
+
+.pp-iris { position: absolute; inset: 0; z-index: 40; pointer-events: auto; }

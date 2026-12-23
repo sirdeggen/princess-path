@@ -7,6 +7,7 @@ import { TOP, cached, contactShadow, shade } from './kit.js';
 import { glowTexture } from './figures.js';
 import { mix } from './tokens.js';
 import { rng } from './anim.js';
+import { TIME } from './glow.js';
 
 export const GROUND = -0.5; // top of the plinth
 
@@ -264,8 +265,49 @@ function boat(kit, L, scale = 1, sail = true) {
   return g;
 }
 
+function dotTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 32;
+  const g = c.getContext('2d'); const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+  const t = new THREE.CanvasTexture(c); return t;
+}
+
+/** The weather of each chapter: gulls, petals, fireflies, lantern sparks, snow and a thin aurora. Static when motion is reduced. */
+function weather(n, L, r, reduced) {
+  const g = new THREE.Group(); const ticks = [];
+  const points = (count, color, size, additive, fn, box = { x: 7, z: 7, y0: -1, y1: 5 }) => {
+    const pos = new Float32Array(count * 3); const seed = Array.from({ length: count }, () => ({ a: r() * 6.28, b: r(), c: r(), s: 0.5 + r() }));
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const mat = new THREE.PointsMaterial({ color, size, sizeAttenuation: false, map: dotTexture(), transparent: true, depthWrite: false, blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, opacity: 0.9 });
+    const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; g.add(pts);
+    const upd = (t) => { for (let i = 0; i < count; i += 1) { const q = fn(seed[i], t, box); pos[i * 3] = q[0]; pos[i * 3 + 1] = q[1]; pos[i * 3 + 2] = q[2]; } geo.attributes.position.needsUpdate = true; };
+    upd(0);
+    if (!reduced) ticks.push((dt, t) => { upd(t); void dt; return false; });
+    return pts;
+  };
+  const wrap = (v, lo, hi) => lo + (((v - lo) % (hi - lo)) + (hi - lo)) % (hi - lo);
+  if (n === 2) points(60, '#FFB5A3', 9, false, (s, t, b) => [wrap(s.b * b.x * 2 - b.x + t * 0.35 * s.s, -b.x, b.x), wrap(b.y1 - s.c * (b.y1 - b.y0) - t * 0.25 * s.s, b.y0, b.y1), s.c * b.z * 2 - b.z + Math.sin(t * 0.9 + s.a) * 0.5]);
+  else if (n === 3) points(30, '#FFE08A', 14, true, (s, t, b) => [s.b * b.x * 2 - b.x + Math.sin(t * 0.3 * s.s + s.a) * 0.8, 0.5 + s.c * 2.2 + Math.sin(t * 0.5 + s.a) * 0.2, s.c * b.z * 2 - b.z + Math.cos(t * 0.27 * s.s + s.a) * 0.8], { x: 7, z: 7, y0: 0, y1: 3 }).material.opacity = 0.85;
+  else if (n === 4) points(22, '#FFC857', 12, true, (s, t, b) => [s.b * b.x * 2 - b.x + Math.sin(t * 0.4 + s.a) * 0.3, wrap(b.y0 + s.c * 6 + t * 0.35 * s.s, b.y0, b.y1), s.a / 6.28 * b.z * 2 - b.z], { x: 6, z: 6, y0: -1.5, y1: 5.5 });
+  else if (n === 5) points(80, '#FFFFFF', 6, false, (s, t, b) => [wrap(s.b * b.x * 2 - b.x + t * 0.12 * s.s + Math.sin(t * 0.7 + s.a) * 0.3, -b.x, b.x), wrap(b.y1 - s.c * (b.y1 - b.y0) - t * 0.45 * s.s, b.y0, b.y1), s.a / 6.28 * b.z * 2 - b.z], { x: 7, z: 7, y0: -2, y1: 6 });
+  if (n === 1) {
+    for (let i = 0; i < 4; i += 1) {
+      const gull = new THREE.Group();
+      const wing = (sd) => { const w = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#FFF4E6', side: THREE.DoubleSide })); w.geometry.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, sd * 0.5, 0.04, -0.06, sd * 0.28, 0, 0.16], 3)); w.geometry.setIndex([0, 1, 2]); return w; };
+      const wl = wing(-1); const wr = wing(1); gull.add(wl, wr); g.add(gull);
+      ticks.push((dt, t) => { const k = t / 25 + i * 0.25; const a = k * 6.283; gull.position.set(Math.cos(a) * (6 + i), 3.2 + Math.sin(a * 2) * 0.4 + i * 0.3, Math.sin(a) * (5 + i * 0.8)); gull.rotation.y = -a + Math.PI; const f = reduced ? 0 : Math.sin(t * 5 + i) * 0.5; wl.rotation.z = f; wr.rotation.z = -f; return false; });
+    }
+  }
+  if (n === 5) {
+    const mat = new THREE.ShaderMaterial({ uniforms: { uTime: TIME }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float uTime; varying vec2 vUv; void main() { float band = sin(vUv.x * 9.0 + uTime * 0.25) * 0.5 + sin(vUv.x * 17.0 - uTime * 0.2) * 0.25 + 0.5; float h = smoothstep(0.0, 0.25, vUv.y) * (1.0 - smoothstep(0.35, 1.0, vUv.y)); vec3 c = mix(vec3(0.17, 0.88, 0.77), vec3(0.56, 0.35, 0.66), vUv.y); gl_FragColor = vec4(c, h * band * 0.3); #include <colorspace_fragment> }', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const au = new THREE.Mesh(new THREE.PlaneGeometry(26, 6, 1, 1), mat); au.rotation.y = Math.PI / 4; au.position.set(-12, 5.5, -12); g.add(au);
+  }
+  return { group: g, ticks };
+}
+
 /** Everything around the island for chapter n. anchors: [{ obj, fx, fy, depth }], fractions of the visible width and height. */
-export function dressing(kit, L, n, { seed = 7 } = {}) {
+export function dressing(kit, L, n, { seed = 7, reduced = false } = {}) {
   const g = new THREE.Group();
   const anchors = [];
   const ticks = [];
@@ -337,7 +379,8 @@ export function dressing(kit, L, n, { seed = 7 } = {}) {
     add(peak, 0.0, 0.12, -3.8);
     out.peak = peak;
   }
-  out.relayout = (focus, wUnits, hUnits, Hpx = 768, dpr = 1, horizon = 0.42) => { const hp = { uHorizonPx: horizon * Hpx * dpr, uResY: Hpx * dpr }; for (const m of [out.water?.material, out.cloud?.userData.mat]) if (m) { m.uniforms.uHorizonPx.value = hp.uHorizonPx; m.uniforms.uResY.value = hp.uResY; } if (out.cloud) out.cloud.userData.mat.uniforms.uCentre.value.set(focus.x, focus.z); if (out.water) { out.water.material.uniforms.uCentre.value.set(focus.x, focus.z); out.water.material.uniforms.uSunLine.value = (L.body.x - 0.5) * wUnits; } for (const a of anchors) a.obj.position.copy(groundPoint(focus, a.fx * wUnits, a.fy * hUnits, a.depth)); if (out.water) out.water.position.set(focus.x, out.water.position.y, focus.z); if (out.cloud) { out.cloud.position.set(focus.x, 0, focus.z); } };
+  const wx = weather(n, L, rng(seed * 5 + n), reduced); g.add(wx.group); ticks.push(...wx.ticks); out.weather = wx.group;
+  out.relayout = (focus, wUnits, hUnits, Hpx = 768, dpr = 1, horizon = 0.42) => { const hp = { uHorizonPx: horizon * Hpx * dpr, uResY: Hpx * dpr }; for (const m of [out.water?.material, out.cloud?.userData.mat]) if (m) { m.uniforms.uHorizonPx.value = hp.uHorizonPx; m.uniforms.uResY.value = hp.uResY; } if (out.cloud) out.cloud.userData.mat.uniforms.uCentre.value.set(focus.x, focus.z); if (out.water) { out.water.material.uniforms.uCentre.value.set(focus.x, focus.z); out.water.material.uniforms.uSunLine.value = (L.body.x - 0.5) * wUnits; } for (const a of anchors) a.obj.position.copy(groundPoint(focus, a.fx * wUnits, a.fy * hUnits, a.depth)); if (out.water) out.water.position.set(focus.x, out.water.position.y, focus.z); if (out.cloud) { out.cloud.position.set(focus.x, 0, focus.z); } wx.group.position.set(focus.x, 0, focus.z); };
   return out;
 }
 

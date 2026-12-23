@@ -115,7 +115,7 @@ export function createVista(stage, kind, opts) {
 
   stage.setLight(L, { r: 9, focus });
   if (kind === 'card' || kind === 'crossing') {
-    dress = dressing(kit, L, n, { seed: kind === 'card' ? 3 : 5 });
+    dress = dressing(kit, L, n, { seed: kind === 'card' ? 3 : 5, reduced: opts.reduced });
     ambient.add(dress.group);
   }
   const ready = fontsReady();

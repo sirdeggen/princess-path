@@ -62,11 +62,38 @@ export function drawFace(state) {
 }
 
 
-/** A small canvas copy of a face state, for portraits in the DOM. */
-export function faceCanvas(state, size = 128) {
-  if (!cache.has(state)) cache.set(state, drawFace(state));
+const HAIR_SHADE = (hex) => { const n = parseInt(hex.slice(1), 16); const k = (v) => Math.round(v * 0.82).toString(16).padStart(2, '0'); return `#${k((n >> 16) & 255)}${k((n >> 8) & 255)}${k(n & 255)}`; };
+const HEAD = { audrey: ['ponytail', 'circlet'], hugh: ['short', 'cap'], mia: ['braid', 'straw'], olivia: ['bun', null], luke: ['swept', 'goggles'], bella: ['long', null], mommy: ['long', 'crown'], daddy: ['short', null] };
+
+/** A round portrait of a person: skin, the shared face, and their own hair and hat, drawn from src/cast.js colours. */
+export function portrait(who, hair, size = 96, state = 'idle') {
   const c = document.createElement('canvas');
   c.width = c.height = size;
-  c.getContext('2d').drawImage(cache.get(state), 0, 0, size, size);
+  const g = c.getContext('2d');
+  const k = size / 256;
+  const [style, extra] = HEAD[who] || ['short', null];
+  g.fillStyle = '#FFDDBA'; g.fillRect(0, 0, size, size);
+  g.scale(k, k);
+  const skin = '#F2D0B1';
+  const dark = HAIR_SHADE(hair);
+  // hair behind the head
+  g.fillStyle = dark;
+  if (style === 'long') { g.beginPath(); g.moveTo(14, 256); g.quadraticCurveTo(0, 90, 128, 24); g.quadraticCurveTo(256, 90, 242, 256); g.closePath(); g.fill(); }
+  if (style === 'ponytail') { g.beginPath(); g.ellipse(214, 70, 34, 52, 0.5, 0, 7); g.fill(); g.fillStyle = '#F26B5B'; g.fillRect(190, 58, 22, 12); }
+  if (style === 'braid') { for (let i = 0; i < 4; i += 1) { g.beginPath(); g.ellipse(222, 120 + i * 34, 20, 22, 0, 0, 7); g.fill(); } }
+  if (style === 'bun') { g.beginPath(); g.arc(128, 26, 38, 0, 7); g.fill(); }
+  g.fillStyle = skin; g.beginPath(); g.ellipse(128, 150, 96, 100, 0, 0, 7); g.fill();
+  g.drawImage(cache.get(state) || (cache.set(state, drawFace(state)), cache.get(state)), 0, 0, 256, 256);
+  // hair on top and the fringe
+  g.fillStyle = hair;
+  g.beginPath(); g.moveTo(26, 150); g.quadraticCurveTo(14, 20, 128, 22); g.quadraticCurveTo(242, 20, 230, 150); g.quadraticCurveTo(226, 96, 190, 82); g.quadraticCurveTo(160, 64, 128, 70); g.quadraticCurveTo(96, 64, 66, 82); g.quadraticCurveTo(30, 96, 26, 150); g.fill();
+  if (style === 'swept') { g.beginPath(); g.ellipse(160, 52, 60, 24, -0.35, 0, 7); g.fill(); }
+  if (style === 'long') { g.fillRect(14, 120, 22, 136); g.fillRect(220, 120, 22, 136); }
+  g.fillStyle = dark; g.beginPath(); g.moveTo(128, 22); g.quadraticCurveTo(190, 24, 220, 90); g.quadraticCurveTo(170, 60, 128, 70); g.fill();
+  // what they wear on their heads
+  if (extra === 'circlet' || extra === 'crown') { g.strokeStyle = '#FFC857'; g.lineWidth = 12; g.beginPath(); g.moveTo(40, 74); g.quadraticCurveTo(128, 18, 216, 74); g.stroke(); g.fillStyle = '#FFE9A8'; for (const x of [88, 128, 168]) { g.beginPath(); g.moveTo(x - 10, 40 + (x === 128 ? -10 : 0)); g.lineTo(x, 12 + (x === 128 ? -8 : 4)); g.lineTo(x + 10, 40 + (x === 128 ? -10 : 0)); g.fill(); } }
+  if (extra === 'cap') { g.fillStyle = '#FFF4E6'; g.beginPath(); g.moveTo(24, 92); g.quadraticCurveTo(128, -30, 232, 92); g.closePath(); g.fill(); g.fillStyle = '#D9B98A'; g.beginPath(); g.ellipse(128, 92, 110, 18, 0, 0, 7); g.fill(); }
+  if (extra === 'straw') { g.fillStyle = '#E8C98A'; g.beginPath(); g.ellipse(128, 76, 128, 26, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(128, 40, 70, 46, 0, 0, 7); g.fill(); g.fillStyle = '#F26B5B'; g.fillRect(60, 62, 136, 12); }
+  if (extra === 'goggles') { g.fillStyle = '#E8A93A'; for (const x of [84, 172]) { g.beginPath(); g.arc(x, 62, 26, 0, 7); g.fill(); } g.fillStyle = '#9FE8F0'; for (const x of [84, 172]) { g.beginPath(); g.arc(x, 62, 16, 0, 7); g.fill(); } }
   return c;
 }

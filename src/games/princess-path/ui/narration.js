@@ -3,7 +3,8 @@
 // best effort (it can be off, missing or slow).
 import { button } from './buttons.js';
 import { line, nameOf } from '../story.js';
-import { faceCanvas } from '../scene/facedraw.js';
+import { portrait } from '../scene/facedraw.js';
+import { CAST } from '../../../cast.js';
 
 export function createNarration(host, { voice, getMode, onSpeaking = () => {} }) {
   const el = document.createElement('div');
@@ -34,7 +35,7 @@ export function createNarration(host, { voice, getMode, onSpeaking = () => {} })
       el.classList.toggle('says', Boolean(who));
       chip.textContent = who ? nameOf(who) : '';
       faceEl.replaceChildren();
-      if (who) { try { faceEl.appendChild(faceCanvas('idle', 88)); } catch { /* the chip is enough */ } }
+      if (who) { try { faceEl.appendChild(portrait(who, CAST[who].hair, 88)); } catch { /* the chip is enough */ } }
       el.classList.remove('quiet');
       return new Promise((resolve) => {
         const reading = 900 + l.text.length * 55;

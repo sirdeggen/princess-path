@@ -73,7 +73,7 @@ export function createFreePlay(g, screen) {
   function commit(noUndo = false) {
     if (!noUndo) { undo.push(prevSnap); if (undo.length > 80) undo.shift(); redo = []; }
     syncRots();
-    if (!free.slots[cur]) { free.slots[cur] = Fr.emptySlot(); free.current = cur; }
+    if (!free.slots[cur]) { free.slots[cur] = Fr.emptySlot(); free.current = cur; g.narr.say('free.saved'); }
     const s = free.slots[cur]; s.cells = Fr.toCells(board); s.joins = joins; s.at += 1;
     free.current = cur;
     g.persist();
@@ -94,7 +94,8 @@ export function createFreePlay(g, screen) {
     g.stageShow(); g.ready = true;
     syncWalk();
   }
-  function syncWalk() { const whole = ps && ps.whole && !walking; if (whole) reveal(walkB); else walkB.hidden = true; }
+  let toldWalk = false;
+  function syncWalk() { const whole = ps && ps.whole && !walking; if (whole) { reveal(walkB); if (!toldWalk) { toldWalk = true; g.narr.say('free.walk'); } } else walkB.hidden = true; }
   function setLevel(l) { level = Math.max(0, Math.min(Fr.BOARD.y - 1, l)); upB.classList.toggle('picked', level > 0); ps?.dimLevels(level); }
   function turnWorld(d) { if (!state) return; state = act(state, d > 0 ? 'R' : 'L'); ps.apply(state); g.sfx.tick(); }
   function doUndo() { if (!undo.length) return; redo.push(snapshot()); restore(undo.pop()); prevSnap = snapshot(); commit(true); rebuild(); g.sfx.tick(); }

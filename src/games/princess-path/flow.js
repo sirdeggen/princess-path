@@ -33,14 +33,14 @@ export function resumeTarget(save) {
  * back to the kingdom.
  */
 export function nextAfterSolved(save, id, { replay = false } = {}) {
-  if (replay) return { label: 'Back to the kingdom', go: { scene: 'kingdom' } };
   const n = chapterNo(id);
+  if (replay) return { label: 'Back to the kingdom', go: { scene: 'kingdom', from: { scene: 'rest', chapter: n } } };
   const c = chapterOf(n);
   const s = slot(id);
   if (s === 'a') return { label: 'Next island', go: { scene: 'puzzle', id: c.puzzles[1] } };
   if (s === 'b') return { label: 'Next', go: { scene: 'crossing', chapter: n } };
   if (s === 'h') {
-    if (isSolved(save, c.lamp)) return { label: 'Back to the kingdom', go: { scene: 'kingdom' } };
+    if (isSolved(save, c.lamp)) return { label: 'Back to the kingdom', go: { scene: 'kingdom', from: { scene: 'rest', chapter: n } } };
     return { label: save.crossing[n] === 'walkon' ? 'Back to the beacon' : 'Next island', go: { scene: 'puzzle', id: c.lamp } };
   }
   return { label: 'See the kingdom', go: { scene: 'rest', chapter: n, lit: true } };
@@ -74,7 +74,7 @@ export function createSitting() {
 
 /** Lines of a puzzle: intro lines in order, the go line, the done lines. */
 export function puzzleLines(id) {
-  return { intro: [`${id}.intro`, `${id}.intro1`, `${id}.intro2`, `${id}.intro3`], go: [`${id}.go`, `${id}.go1`, `${id}.go2`, `${id}.go3`], done: [`${id}.done`, `${id}.done1`, `${id}.done2`, `${id}.done3`] };
+  return { intro: [`${id}.intro`, `${id}.intro1`, `${id}.intro2`, `${id}.intro3`, `${id}.turn`], go: [`${id}.go`, `${id}.go1`, `${id}.go2`, `${id}.go3`], done: [`${id}.done`, `${id}.done1`, `${id}.done2`, `${id}.done3`] };
 }
 
 /** Is the gift of a beacon puzzle missing? Then its socket shows the gap. */

@@ -8,7 +8,7 @@ import { VOICE_CREDIT } from '../../sound.js';
 import { chapterOf, helperName, line } from './story.js';
 import * as F from './flow.js';
 import * as P from './progress.js';
-import { faceCanvas } from './scene/facedraw.js';
+import { portrait } from './scene/facedraw.js';
 import { createFreePlay } from './ui/free.js';
 
 const PROLOGUE = [['pro.1', 'pro.2'], ['pro.3', 'pro.4'], ['pro.5'], ['pro.6']];
@@ -190,9 +190,9 @@ export function createScreens(g, play) {
     buildVista('crossing', { chapter: n });
     const act = document.createElement('div'); act.className = 'pp-act pp-choice'; s.appendChild(act);
     const help = button({ icon: 'help', label: `Help ${person.name}`, kind: 'gold', size: 'big', aria: `Help ${person.name}`, portrait: '<span></span>', onPress: () => { g.save.crossing[n] = 'help'; g.persist(); g.go(F.afterCrossing(n, 'help')); } });
-    const walk = button({ icon: 'walkOn', label: 'Walk on', kind: 'plum', size: 'big', aria: 'Walk on', onPress: () => { g.save.crossing[n] = 'walkon'; g.persist(); g.narr.say('walkon'); g.later(() => g.go(F.afterCrossing(n, 'walkon')), 1800); } });
+    const walk = button({ icon: 'walkOn', label: 'Walk on', kind: 'plum', size: 'big', aria: 'Walk on', onPress: () => { g.save.crossing[n] = 'walkon'; g.persist(); act.querySelectorAll('.pp-btn').forEach((b) => { b.style.pointerEvents = 'none'; }); const go = () => { if (mine === g.token) g.go(F.afterCrossing(n, 'walkon')); }; g.narr.sequence([`${c.cross}.wait`, 'walkon'], { gap: 150 }).then(go); g.later(go, 7000); } });
     act.append(help, walk); act.hidden = true;
-    try { help.querySelector('.pp-portrait').replaceChildren(faceCanvas('idle', 96)); } catch { /* the name is enough */ }
+    try { help.querySelector('.pp-portrait').replaceChildren(portrait(c.helper, person.hair, 96)); } catch { /* the name is enough */ }
     const mine = g.token;
     g.narr.sequence([`${c.cross}.meet1`, `${c.cross}.meet2`, `${c.cross}.meet3`].filter((x) => line(x)), { gap: 250 }).then(() => { if (mine === g.token) { act.hidden = false; reveal(help); reveal(walk); } });
     g.later(() => { if (mine === g.token && act.hidden) { act.hidden = false; reveal(help); reveal(walk); } }, 7000);
@@ -274,6 +274,7 @@ export function createScreens(g, play) {
   function chipUI(s) {
     const chip = document.createElement('div'); chip.className = 'pp-chip'; chip.hidden = true; s.appendChild(chip);
     return function placeChip(pick) {
+      g.narr.hide();
       chip.hidden = false; chip.replaceChildren();
       const c = chapterOf(pick.chapter);
       const name = document.createElement('div'); name.className = 'name'; name.textContent = c.place;
@@ -284,7 +285,7 @@ export function createScreens(g, play) {
         btns.appendChild(button({ icon: 'go', label: 'Go here', kind: 'gold', size: 'wide', aria: 'Go here', onPress: () => g.go(chapterEntry(c.n)) }));
         if (solved.length) { const vis = document.createElement('div'); vis.className = 'visit'; for (const id of solved) vis.appendChild(button({ icon: 'walk', label: id.toUpperCase(), kind: 'plum', size: 'sq72', aria: `Visit ${id}`, onPress: () => g.go({ scene: 'puzzle', id, replay: true }) })); btns.appendChild(vis); }
       } else { const t2 = document.createElement('div'); t2.className = 'quiet'; t2.textContent = 'Not yet.'; btns.appendChild(t2); }
-      if (g.save.crossing[c.n] && !P.isSolved(g.save, c.help)) { btns.appendChild(button({ icon: 'help', label: `Help ${helperName(c.n)}`, kind: 'coral', size: 'wide', aria: `Help ${helperName(c.n)}`, onPress: () => g.go({ scene: 'puzzle', id: c.help }) })); g.narr.say('kingdom.waiting'); }
+      if (g.save.crossing[c.n] && !P.isSolved(g.save, c.help)) { btns.appendChild(button({ icon: 'help', label: `Help ${helperName(c.n)}`, kind: 'coral', size: 'wide', aria: `Help ${helperName(c.n)}`, onPress: () => g.go({ scene: 'puzzle', id: c.help }) })); const w = document.createElement('div'); w.className = 'quiet'; w.setAttribute('role', 'status'); w.textContent = line('kingdom.waiting').text; chip.insertBefore(w, btns); }
       chip.appendChild(btns);
     };
   }
@@ -295,8 +296,6 @@ export function createScreens(g, play) {
     const s = g.screen('free');
     common(s, { kingdom: false });
     free = createFreePlay(g, s);
-    g.save.resume = { scene: 'free' };
-    g.persist();
   }
   return S;
 }
