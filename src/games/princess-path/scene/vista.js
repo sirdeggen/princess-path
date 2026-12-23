@@ -1,9 +1,9 @@
 // Wide shots that are not puzzles: the prologue panels, the chapter card, the crossing. Each one is a small tableau in the
 // same faceted style, laid out for the screen shape, with Audrey at 28 percent of the screen height or more.
 import * as THREE from 'three';
-import { createKit, contactShadow, shade } from './kit.js';
-import { box, mesh } from './build.js';
-import { dressing, farPoint, groundPoint, goalProp, plinth, GROUND, cone, cyl, lam, bunting } from './set.js';
+import { createKit } from './kit.js';
+import { box } from './build.js';
+import { dressing, groundPoint, goalProp, plinth, GROUND, cone, cyl, lam } from './set.js';
 import { makeEmber, makeFigure, glowTexture } from './figures.js';
 import { lightFor } from './tokens.js';
 import { createKingdomVista } from './kingdom.js';
@@ -135,8 +135,6 @@ export function createVista(stage, kind, opts) {
     });
     layoutFn = (W, H, s) => {
       const portrait = H > W;
-      const k = Math.min(1, (W / s) / 6.4);
-      void k;
       place(isl, portrait ? -0.18 : -0.27, portrait ? 0.3 : 0.2, W, H, s, 0);
       a.group.position.copy(isl.position).add(new THREE.Vector3(0, 0.0, 0));
       far.scale.setScalar(0.7);
@@ -250,6 +248,5 @@ export function createVista(stage, kind, opts) {
   layout(opts.W, opts.H);
   for (const f of figures) f.group.rotation.y = f.faceTo ?? Math.PI / 4;
   v.figures = figures;
-  void contactShadow; void shade; void mesh; void bunting;
   return v;
 }

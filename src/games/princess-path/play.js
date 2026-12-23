@@ -2,9 +2,9 @@
 // walk, the gap, and what the buttons do next. All rules come from rules.js; all pictures from scene/puzzle.js.
 import { createHistory } from './history.js';
 import { createHintMap, createLadder, describeNext } from './hints.js';
-import { act, createState, tappable, visible as ruleVisible, cellKey, routes } from './rules.js';
+import { tappable, visible as ruleVisible } from './rules.js';
 import { puzzleById } from './puzzles.js';
-import { CHAPTERS, chapterOf, helperName } from './story.js';
+import { CHAPTERS, chapterOf } from './story.js';
 import * as F from './flow.js';
 import { gifts as giftsOf, isSolved } from './progress.js';
 import { CAST } from '../../cast.js';
@@ -234,7 +234,6 @@ export function createPlay(g) {
         if (Math.abs(d.vel) > 0.6 && q === 0) q = d.vel > 0 ? 1 : -1;
         q = Math.max(-3, Math.min(3, q));
         if (q === 0) { ps.snapWorld(); return; }
-        void w;
         gesture(Array.from({ length: Math.abs(q) }, () => (q > 0 ? 'R' : 'L')));
       }
     };
@@ -347,6 +346,5 @@ export function createPlay(g) {
     if (P.ps) { P.ps.clear(); }
     P.ps = null;
   };
-  void CHAPTERS; void helperName; void act; void createState; void cellKey; void routes;
   return P;
 }

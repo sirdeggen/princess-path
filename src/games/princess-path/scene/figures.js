@@ -2,7 +2,7 @@
 // poses (idle, glad, thinking, brave, wave, walk). Unit is one puzzle cell; Audrey is 1.7 tall.
 import * as THREE from 'three';
 import { CAST, SKIN } from '../../../cast.js';
-import { FACE_STATES, faceTexture } from './faces.js';
+import { faceTexture } from './faces.js';
 import { cached, contactShadow, shade } from './kit.js';
 import { lerp } from './anim.js';
 
@@ -316,4 +316,3 @@ export function makeEmber() {
   g.renderOrder = 5;
   return g;
 }
-export { FACE_STATES };

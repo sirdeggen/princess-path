@@ -5,11 +5,10 @@ import { homeButton, kingdomButton, skipButton, soundButton } from './ui/hud.js'
 import { createTitle } from './ui/title.js';
 import { CAST } from '../../cast.js';
 import { VOICE_CREDIT } from '../../sound.js';
-import { CHAPTERS, chapterOf, helperName, line } from './story.js';
+import { chapterOf, helperName, line } from './story.js';
 import * as F from './flow.js';
 import * as P from './progress.js';
 import { faceCanvas } from './scene/facedraw.js';
-import { icon } from './ui/icons.js';
 import { createFreePlay } from './ui/free.js';
 
 const PROLOGUE = [['pro.1', 'pro.2'], ['pro.3', 'pro.4'], ['pro.5'], ['pro.6']];
@@ -250,7 +249,6 @@ export function createScreens(g, play) {
       s.append(bl, br);
     }
     g.narr.say('kingdom.open');
-    void n;
   }
 
   function kingdom(t) {
@@ -300,6 +298,5 @@ export function createScreens(g, play) {
     g.save.resume = { scene: 'free' };
     g.persist();
   }
-  void CHAPTERS; void icon;
   return S;
 }

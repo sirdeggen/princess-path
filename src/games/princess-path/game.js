@@ -8,12 +8,9 @@ import * as F from './flow.js';
 import { createSky } from './scene/sky.js';
 import { createSfx } from './sound/sfx.js';
 import { createNarration } from './ui/narration.js';
-import { homeButton, soundButton, kingdomButton } from './ui/hud.js';
-import { button, reveal } from './ui/buttons.js';
-import { createTitle } from './ui/title.js';
 import { createPlay } from './play.js';
 import { createScreens } from './screens.js';
-import { puzzleById, PUZZLES } from './puzzles.js';
+import { puzzleById } from './puzzles.js';
 import { line } from './story.js';
 import { createHintMap } from './hints.js';
 
@@ -37,7 +34,6 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
   let stageMod = null; let stage = null; let ps = null; let stagePromise = null; let glFailed = false;
   let timers = [];
   let saveTimer = null;
-  let speakingWho = null;
 
   const g = {
     root, pp, ui, audio, onHome, save, store, sitting, sky, reduced, token: 0, ready: false, scene: 'title', chapter: 1,
@@ -46,7 +42,7 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
   const getMode = () => g.save.settings.sound;
   g.voice = createVoice({ audio, game: 'princess-path' });
   g.sfx = createSfx(audio, { getMode });
-  g.narr = createNarration(ui, { voice: g.voice, getMode, onSpeaking: (who) => { speakingWho = who; g.ps()?.setSpeaking?.('audrey', who === 'audrey'); } });
+  g.narr = createNarration(ui, { voice: g.voice, getMode, onSpeaking: (who) => { g.ps()?.setSpeaking?.('audrey', who === 'audrey'); } });
   g.applySound = () => { if (getMode() === 'silent') { g.sfx.stopBed(); } else if (g.chapterBed) g.sfx.bed(g.chapterBed); };
   g.later = (fn, ms) => { const t = setTimeout(() => { if (alive) fn(); }, ms); timers.push(t); return t; };
   g.ps = () => ps;
@@ -190,5 +186,4 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
       root.innerHTML = '';
     },
   };
-  void PUZZLES; void homeButton; void soundButton; void kingdomButton; void button; void reveal; void speakingWho; void createTitle;
 }

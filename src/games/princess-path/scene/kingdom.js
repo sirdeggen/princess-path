@@ -2,11 +2,11 @@
 // she lights stays lit here, each gift stands where it belongs, friends wave or wait with a pennant) and the resting
 // scene (the chapter just lit at the centre, 1.6 times larger, Audrey on the table edge).
 import * as THREE from 'three';
-import { createKit, contactShadow, shade } from './kit.js';
+import { createKit, shade } from './kit.js';
 import { box } from './build.js';
 import { cone, cyl, lam } from './set.js';
 import { makeFigure, glowTexture } from './figures.js';
-import { lightFor, mix } from './tokens.js';
+import { lightFor } from './tokens.js';
 import { CHAPTERS } from '../story.js';
 import * as P from '../progress.js';
 import { ISO } from '../fit.js';
@@ -165,19 +165,20 @@ export function createKingdomVista(stage, kind, opts) {
   const target = { fx: 0, fz: 0, zoom: 1 };
   function layout(W, H) {
     const portrait = H > W;
-    const sFit = Math.min((W * 0.9) / (2 * R), (H * (kind === 'rest' ? 0.5 : 0.66)) / (2 * R * 0.577 + 1.2));
+    const sFit = Math.min((W * 0.9) / (2 * R), (H * (kind === 'rest' ? 0.5 : 0.66)) / (2 * R * 0.577 + 1.2)) * (kind === 'rest' ? (portrait ? 0.97 : 0.84) : 1);
     view.s = sFit;
-    stage.setView({ W, H, s: sFit, cx: W / 2, cy: kind === 'rest' ? H * 0.44 : H * 0.5, focus });
+    stage.setView({ W, H, s: sFit, cx: kind === 'rest' && !portrait ? W * 0.6 : W / 2, cy: kind === 'rest' ? H * (portrait ? 0.4 : 0.43) : H * 0.5, focus });
     stage.resize(W, H);
     stage.pivot.position.set(0, 0, 0); root.position.set(0, 0, 0);
     stage.setLight(L, { r: 8, focus });
-    const zoom = kind === 'rest' ? (portrait ? 1.1 : 1.22) : 1;
+    const zoom = kind === 'rest' ? (portrait ? 1.0 : 1.08) : 1;
     if (audrey) {
       const u = sFit * ISO * zoom;
-      const k = Math.max(0.5, Math.min(2.6, (0.285 * H) / (1.7 * u)));
+      const k = Math.max(0.5, Math.min(2.6, (0.27 * H) / (1.7 * u)));
       audrey.group.scale.setScalar(k);
-      const a = Math.PI * (portrait ? 0.68 : 0.7); // the front edge of the table, to the left
-      audrey.group.position.set(Math.cos(a) * (R - 0.2), 0, Math.sin(a) * (R - 0.2));
+      // on the rim of the table in the foreground, clear of the place that was just lit
+      audrey.group.position.set(portrait ? -2.4 : -3.7, 0, portrait ? 3.8 : 3.4);
+      if (!audrey.stone) { audrey.stone = cyl(1.0, 1.15, 0.3, 8, lam('#FFC9A3')); audrey.stone.position.y = -0.15; audrey.stone.receiveShadow = true; audrey.group.add(audrey.stone); }
       audrey.faceTo = Math.PI / 4;
     }
     focusOn(opts.chapter && kind === 'rest' ? opts.chapter : 0, zoom, true);
@@ -185,7 +186,7 @@ export function createKingdomVista(stage, kind, opts) {
   }
   function focusOn(n, zoom, instant) {
     const p = n ? PLACES[n] : { x: 0, z: 0 };
-    target.fx = p.x * 0.5 + (kind === 'rest' ? -0.5 : 0); target.fz = p.z * 0.5 + (kind === 'rest' ? 0.7 : 0); target.zoom = zoom;
+    target.fx = p.x * (kind === 'rest' ? 0.25 : 0.5); target.fz = p.z * (kind === 'rest' ? 0.25 : 0.5); target.zoom = zoom;
     if (instant) { setCam(target.fx, target.fz, zoom); moving = null; }
     else moving = { t: 0, from: { ...cam }, to: { fx: target.fx, fz: target.fz, zoom } };
   }
@@ -259,6 +260,5 @@ function giftMini(n, kit) {
   else if (n === 4) { g.add(box(0.2, 0.03, 0.2, kit.woodLight, 0, 0, 0), box(0.02, 0.22, 0.02, kit.brass, -0.08, 0, -0.08), box(0.02, 0.22, 0.02, kit.brass, 0.08, 0, 0.08)); }
   else { g.add(box(0.02, 0.4, 0.02, kit.woodLight, -0.05, 0, 0), box(0.02, 0.4, 0.02, kit.woodLight, 0.05, 0, 0)); for (let i = 0; i < 4; i += 1) g.add(box(0.12, 0.012, 0.02, kit.wood, 0, 0.05 + i * 0.09, 0)); }
   g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  void mix; void contactShadow;
   return g;
 }

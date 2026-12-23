@@ -86,7 +86,7 @@ function flame(kit) {
 }
 
 /** A beacon tower: stacked tapered drums, a lantern room, a brazier on top. Returns the group and the brazier height. */
-function tower(kit, { h = 2.0, r = 0.34, stripes = null, roof = null, lanternR = 0.3, sides = 8, spire = false, wide = false }) {
+function tower(kit, { h = 2.0, r = 0.34, stripes = null, roof = null, lanternR = 0.3, sides = 8, spire = false }) {
   const g = new THREE.Group();
   const n = stripes ? stripes.length : 4;
   const seg = h / n;
@@ -101,7 +101,6 @@ function tower(kit, { h = 2.0, r = 0.34, stripes = null, roof = null, lanternR =
   for (let i = 0; i < sides; i += 1) { const a = (i / sides) * Math.PI * 2; const p = box(0.035, 0.36, 0.035, kit.brass, Math.cos(a) * lanternR * 0.88, topY + 0.07, Math.sin(a) * lanternR * 0.88); g.add(p); }
   const rf = cone(lanternR + 0.1, spire ? 0.8 : 0.3, sides, roof || kit.roof); rf.position.y = topY + 0.41 + (spire ? 0.4 : 0.15); g.add(rf);
   const fl = flame(kit); fl.position.y = topY + 0.24; g.add(fl);
-  void wide;
   g.userData.flame = fl; g.userData.topY = topY;
   return g;
 }
@@ -338,7 +337,6 @@ export function dressing(kit, L, n, { seed = 7 } = {}) {
     add(peak, 0.0, 0.12, -3.8);
     out.peak = peak;
   }
-  ticks.push((dt, t) => { out.flat.forEach(() => {}); void t; });
   out.relayout = (focus, wUnits, hUnits, Hpx = 768, dpr = 1, horizon = 0.42) => { const hp = { uHorizonPx: horizon * Hpx * dpr, uResY: Hpx * dpr }; for (const m of [out.water?.material, out.cloud?.userData.mat]) if (m) { m.uniforms.uHorizonPx.value = hp.uHorizonPx; m.uniforms.uResY.value = hp.uResY; } if (out.cloud) out.cloud.userData.mat.uniforms.uCentre.value.set(focus.x, focus.z); if (out.water) { out.water.material.uniforms.uCentre.value.set(focus.x, focus.z); out.water.material.uniforms.uSunLine.value = (L.body.x - 0.5) * wUnits; } for (const a of anchors) a.obj.position.copy(groundPoint(focus, a.fx * wUnits, a.fy * hUnits, a.depth)); if (out.water) out.water.position.set(focus.x, out.water.position.y, focus.z); if (out.cloud) { out.cloud.position.set(focus.x, 0, focus.z); } };
   return out;
 }

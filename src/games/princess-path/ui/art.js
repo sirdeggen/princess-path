@@ -53,11 +53,10 @@ export function audreySvg({ mood = 'idle', id = 'aud' } = {}) {
 }
 
 /** The silk banner as an SVG group: cloth between two points, sagging, with the name lettered on it. */
-export function bannerSvg(x0, x1, y, sag, h, size, { vertical = false } = {}) {
+export function bannerSvg(x0, x1, y, sag, h, size) {
   const mid = (x0 + x1) / 2;
   const top = `M${x0},${y} Q${mid},${y + sag * 2} ${x1},${y}`;
   const bot = `M${x0},${y + h} Q${mid},${y + h + sag * 2} ${x1},${y + h}`;
-  void vertical;
   return `<g class="pp-banner">
     <path d="${top} L${x1},${y + h} ${bot.replace(/^M[^Q]+/, '').replace(/^Q/, 'Q')}" fill="none"/>
     <path d="${top} L${x1},${y + h} Q${mid},${y + h + sag * 2} ${x0},${y + h}z" fill="#FFF4E6"/>

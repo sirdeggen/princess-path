@@ -80,7 +80,7 @@ function addStuds(v, kit) {
   v.inner.add(s);
 }
 
-export function padView(kit, p, { start = false, goal = false } = {}) {
+export function padView(kit, p, { start = false } = {}) {
   const v = baseView(p, kit);
   const base = mesh(cached('pad', () => new THREE.CylinderGeometry(0.43, 0.47, 0.36, 8)), kit.padStone);
   edged(base, kit);
@@ -97,7 +97,6 @@ export function padView(kit, p, { start = false, goal = false } = {}) {
     const cap = mesh(cached('lcap', () => new THREE.ConeGeometry(0.13, 0.1, 4)), kit.brass); cap.position.set(-0.3, 1.24, -0.3); cap.rotation.y = Math.PI / 4;
     v.inner.add(post, lamp, cap);
   }
-  void goal;
   v.group.userData.surface = 0.36;
   return v;
 }
@@ -256,7 +255,7 @@ export function lilyRing(kit, x, y, z) {
 }
 
 // ---- scenery: houses, towers and trees. A block's mesh stays inside its cell.
-export function blockView(kit, p, { top = true, groundDrop = 0.9, roofOf = null } = {}) {
+export function blockView(kit, p, { top = true, groundDrop = 0.9 } = {}) {
   const v = baseView(p, kit);
   const kind = p.kind || 'tower';
   const g = v.inner;
@@ -281,7 +280,6 @@ export function blockView(kit, p, { top = true, groundDrop = 0.9, roofOf = null 
       r.position.y = 1 + 0.275; g.add(r);
     }
   }
-  void roofOf;
   v.wob = 0;
   v.wobble = () => { v.wob = 0.001; };
   v.tick = (dt) => { if (!v.wob) return false; v.wob += dt; const t = v.wob / 0.25; v.inner.rotation.z = t < 1 ? Math.sin(t * Math.PI * 4) * 0.045 * (1 - t) : 0; if (t >= 1) v.wob = 0; return t < 1; };

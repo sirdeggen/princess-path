@@ -2,17 +2,16 @@
 // picks what a finger meant, and walks the figures along their routes (stairs, lifts, rafts and picture-joins).
 import * as THREE from 'three';
 import { act, cellKey, cellsFor, footprint, network, openings, routes, searchIn, viewJoins, visible as ruleVisible, VIEW_AXIS, tappable } from '../rules.js';
-import { createKit, contactShadow, TOP } from './kit.js';
+import { createKit, TOP } from './kit.js';
 import { blockView, bridgeView, giftMesh, leverView, liftView, lilyRing, padView, pillar, raftView, socketView, stairsView, stoneView } from './build.js';
 import { GROUND, dressing, boardTable, tableDressing, goalProp, plinth } from './set.js';
 import { makeEmber, makeFigure } from './figures.js';
-import { lightFor, ROAD } from './tokens.js';
+import { lightFor } from './tokens.js';
 import { rippleRing } from './water.js';
-import { easeOut, smooth } from './anim.js';
+import { smooth } from './anim.js';
 import { viewFor } from '../fit.js';
 
 const Q = Math.PI / 2;
-const ROCKY = 'rocky';
 
 const surfaceOf = (p) => (p.type === 'pad' ? 0.36 : p.type === 'lift' ? 0.36 : p.type === 'raft' ? 0.27 : TOP);
 
@@ -42,7 +41,7 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
   function clear() {
     for (const o of [...root.children]) root.remove(o);
     for (const o of [...ambient.children]) ambient.remove(o);
-    ps.views.clear(); ps.figures.clear(); ps.ticks = []; puffs = []; beads = []; ps.dressing = null; ps.props = null; ember = null; ring = null;
+    ps.views.clear(); ps.figures.clear(); ps.ticks = []; puffs = []; beads = []; ps.dressing = null; ps.props = []; ps.puzzle = null; ps.ghostMesh = null; ember = null; ring = null;
   }
 
   function cellWorld(c, state = ps.state) {
@@ -229,7 +228,6 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
       let i = 0;
       const d = new Map();
       for (const [k, par] of prev) { d.set(k, par === null ? 0 : d.get(par) + 1); i += 1; reachSet.add(k); if (!dist.has(k) || d.get(k) < dist.get(k)) { dist.set(k, d.get(k)); entry.set(k, par); } }
-      void i;
     }
     glowInfo = { reach: dist, entry, set: reachSet };
     for (const p of state.pieces) {
@@ -361,10 +359,6 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
     g.position.set(p.x, p.y + 0.3, p.z); g.userData.t = 0;
     root.add(g); puffs.push(g);
   }
-  ps.bead = (fromId, toId) => {
-    const th = (ps.threads || []).find((t) => t.lever === fromId);
-    void toId; void th;
-  };
   ps.wobble = (id) => { const v = ps.views.get(id); if (v && v.wobble) v.wobble(); };
   ps.wobbleLine = (id, state = ps.state) => {
     // wobble every block on the view line of a hidden piece
@@ -614,7 +608,6 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
   ps.root = root;
   ps.act = act;
   ps.dispose = () => { clear(); world.remove(root); stage.scene.remove(ambient); };
-  void easeOut; void contactShadow; void ROAD; void ROCKY;
   return ps;
 }
 

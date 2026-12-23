@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { TIME } from './glow.js';
 
-export function waterPlane(L, { y = -1.4, size = 60, centre = { x: 0, z: 0 }, alpha = 0.86, sunLine = 0, level = 1 } = {}) {
+export function waterPlane(L, { y = -1.4, size = 60, centre = { x: 0, z: 0 }, alpha = 0.86, sunLine = 0 } = {}) {
   const [shallow, deep] = L.water;
   const mat = new THREE.ShaderMaterial({
     uniforms: {
@@ -52,7 +52,6 @@ export function waterPlane(L, { y = -1.4, size = 60, centre = { x: 0, z: 0 }, al
   m.rotation.x = -Math.PI / 2;
   m.position.set(centre.x, y, centre.z);
   m.renderOrder = 0;
-  void level;
   return m;
 }
 
