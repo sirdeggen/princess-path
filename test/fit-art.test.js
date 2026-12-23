@@ -64,3 +64,20 @@ test('a shader directive starts its own line, so no shader fails to compile (the
     }
   }
 });
+
+test('the island hugs the road, and at every quarter turn it stays on the screen, centred on its own bounds', async () => {
+  const { platformTiles, tileRects, turns } = await import('../src/games/princess-path/fit.js');
+  const { footprint } = await import('../src/games/princess-path/rules.js');
+  for (const p of PUZZLES) {
+    const tiles = platformTiles(p);
+    for (const pc of p.pieces) for (const c of footprint(pc)) for (const [dx, dz] of [[-0.25, -0.25], [0.25, 0.25]]) assert.ok(tileRects(tiles).some((r) => c.x + dx >= r.x0 && c.x + dx <= r.x1 && c.z + dz >= r.z0 && c.z + dz <= r.z1), `${p.id} road cell ${c.x},${c.z} is on the island`);
+    for (const [W, H] of [[1024, 768], [768, 1024], [390, 844]]) {
+      const yaws = turns(p) ? [0, 1, 2, 3] : [p.view || 0];
+      for (const yaw of yaws) {
+        const v = viewFor(p, W, H, yaw); const b = boundsU(p, yaw);
+        assert.ok(v.cx + b.x0 * v.u >= 0 && v.cx + b.x1 * v.u <= W, `${p.id} ${W}x${H} yaw ${yaw} sideways`);
+        assert.ok(v.cy - b.y1 * v.u >= 0 && v.cy - b.y0 * v.u <= H - margins(W, H).bottom + 40, `${p.id} ${W}x${H} yaw ${yaw} vertically`);
+      }
+    }
+  }
+});
