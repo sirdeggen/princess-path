@@ -66,3 +66,9 @@ test('save cells round-trip and bad ones are dropped', () => {
   assert.equal(Fr.sanitizeSlots('x').length, 0);
   assert.equal(Fr.MAX_SLOTS, 8);
 });
+
+test('a saved house, tower and tree come back as the scenery she picked', () => {
+  const board = Fr.fromCells([['block', 0, 0, 0, 0], ['block', 1, 0, 0, 1], ['block', 2, 0, 0, 2]]);
+  const puzzle = Fr.toPuzzle(board);
+  assert.deepEqual(puzzle.pieces.map((p) => p.kind), ['house', 'tower', 'tree']);
+});

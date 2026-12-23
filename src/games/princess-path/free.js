@@ -108,6 +108,7 @@ export function toPuzzle(board, joins = false) {
   const pieces = board.map((p, i) => {
     const q = { id: `p${i}`, type: p.type, x: p.x, y: p.y, z: p.z, rot: p.type === 'pad' || p.type === 'block' ? 0 : p.rot };
     if (p.type === 'pad') q.fixed = true;
+    if (p.type === 'block') q.kind = BLOCKS[p.rot] || 'tower';
     if (p.group) q.link = p.group;
     if (p.type === 'lift') { q.high = p.extra; q.up = false; q.fixed = true; }
     if (p.type === 'bridge') q.down = false;
