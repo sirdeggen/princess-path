@@ -11,6 +11,7 @@ import { CHAPTERS } from '../story.js';
 import * as P from '../progress.js';
 import { ISO } from '../fit.js';
 import { easeInOut } from './anim.js';
+import { cloudSea } from './water.js';
 
 export const PLACES = {
   0: { x: -3.2, z: -2.1 }, 1: { x: -2.7, z: 1.5 }, 2: { x: -1.2, z: -0.7 }, 3: { x: 1.3, z: 1.3 }, 4: { x: 2.3, z: -1.5 }, 5: { x: 0.0, z: -3.0 },
@@ -122,45 +123,18 @@ export function createKingdomVista(stage, kind, opts) {
   top.position.y = -0.18; top.receiveShadow = true; top.castShadow = true; root.add(top);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(R + 0.02, 0.07, 5, 48), lam('#E8A93A')); rim.rotation.x = Math.PI / 2; rim.position.y = -0.02; root.add(rim);
   const leg = cyl(0.7, 1.1, 2.6, 8, wood); leg.position.y = -1.7; leg.castShadow = true; root.add(leg);
-  // the map room is a terrace of the castle at that chapter's hour: long flagstones in the chapter's own stone, the table's shadow
-  // and a pool of low light, melting into the haze where the sky begins
-  const floorMat = new THREE.ShaderMaterial({
-    uniforms: { uFog: { value: new THREE.Color(L.fog) }, uA: { value: new THREE.Color(mixHex(L.stone.top, '#FFF1E0', 0.25)) }, uB: { value: new THREE.Color(mixHex(L.stone.lit, L.stone.top, 0.45)) }, uJoint: { value: new THREE.Color(mixHex(mixHex(L.stone.shade, L.stone.lit, 0.55), '#7A4A6A', 0.2)) }, uGold: { value: new THREE.Color('#E8A93A') }, uSun: { value: new THREE.Color(L.sun.color) }, uHorizonPx: { value: 260 }, uResY: { value: 768 } },
-    vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `uniform vec3 uFog; uniform vec3 uA; uniform vec3 uB; uniform vec3 uJoint; uniform vec3 uGold; uniform vec3 uSun; uniform float uHorizonPx; uniform float uResY; varying vec3 vW;
-      float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-      void main() {
-        vec2 sc = vec2(0.42, 0.8);
-        vec2 p = vW.xz * sc; p.x += mod(floor(p.y), 2.0) * 0.5;
-        vec2 c = floor(p); vec2 f = fract(p);
-        float h = hash(c);
-        vec3 col = mix(uA, uB, h * 0.85);
-        vec2 d = min(f, 1.0 - f) / sc;
-        float jt = smoothstep(0.015, 0.075, min(d.x, d.y));
-        col += 0.07 * (1.0 - smoothstep(0.0, 0.2, f.y)) * jt;
-        col = mix(uJoint, col, jt);
-        float r = length(vW.xz);
-        col = mix(col, uGold, smoothstep(0.1, 0.0, abs(r - 7.2)) * 0.45);
-        col = mix(col, col * (uSun * 0.5 + 0.7), 0.5 * smoothstep(12.0, 2.0, r));
-        float sh = smoothstep(6.6, 3.4, length(vW.xz - vec2(1.4, -1.0))) * 0.4; col *= 1.0 - sh;
-        float yTop = uResY - gl_FragCoord.y; float below = smoothstep(uHorizonPx, uHorizonPx + 0.12 * uResY, yTop);
-        col = mix(uFog, col, mix(0.3, 1.0, below));
-        gl_FragColor = vec4(col, below);
-        #include <colorspace_fragment>
-      }`,
-    transparent: true, depthWrite: false,
-  });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.y = -2.56; floor.renderOrder = -1; root.add(floor);
-  // two standing lanterns on the terrace, in the foreground, so the room has its own warm light
+  // the map table floats over a sea of cloud in the chapter's own colours, melting into the haze where the sky begins
+  const sea$ = cloudSea({ ...L, cloud: [mixHex(L.fog, '#FFFFFF', 0.4), mixHex(L.fog, L.stone.shade, 0.5)] }, { y: -2.56, size: 90 });
+  sea$.children[0].renderOrder = -1; root.add(sea$);
+  const floorMat = sea$.userData.mat;
+  // a few drifting lanterns round the table give the room its own warm light
   const posts = [];
-  for (const [x, z] of [[6.4, 5.0], [-7.2, -3.0], [3.2, -8.0]]) {
-    const post = new THREE.Group();
-    post.add(cyl(0.07, 0.1, 1.5, 6, lam('#4B2A3A'))); post.children[0].position.y = 0.75;
-    const cap = cone(0.3, 0.26, 6, lam('#E8A93A')); cap.position.y = 1.9; post.add(cap);
-    const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.5, 6), new THREE.MeshBasicMaterial({ color: '#FFE9A8' })); lg.position.y = 1.55; post.add(lg);
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#FFC857', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); halo.scale.set(3.2, 3.2, 1); halo.position.y = 1.55; post.add(halo);
-    const pool = new THREE.Mesh(new THREE.CircleGeometry(2.2, 20), new THREE.MeshBasicMaterial({ color: '#FFC857', transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false })); pool.rotation.x = -Math.PI / 2; pool.position.y = 0.02; post.add(pool);
-    post.position.set(x, -2.56, z); root.add(post); posts.push(halo);
+  for (const [x, y, z] of [[-3.2, -1.1, -6.6], [7.2, -0.7, 1.4], [5.0, -1.3, 6.4]]) {
+    const lan = new THREE.Group();
+    const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.5, 6), new THREE.MeshBasicMaterial({ color: '#FFE9A8' })); lan.add(lg);
+    const capL = cone(0.3, 0.26, 6, lam('#E8A93A')); capL.position.y = 0.36; lan.add(capL);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#FFC857', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); halo.scale.set(3.2, 3.2, 1); lan.add(halo);
+    lan.position.set(x, y, z); root.add(lan); posts.push(halo); lan.userData.bob = y; ticks.push((dt, t) => { lan.position.y = y + Math.sin(t * 0.7 + x) * 0.12; });
   }
   // the sea, the hills
   const sea = new THREE.Mesh(new THREE.CircleGeometry(2.6, 10), lam('#2BB0A8')); sea.rotation.x = -Math.PI / 2; sea.position.set(-3.0, 0.015, 2.4); root.add(sea);
@@ -215,9 +189,9 @@ export function createKingdomVista(stage, kind, opts) {
   const target = { fx: 0, fz: 0, zoom: 1 };
   function layout(W, H) {
     const portrait = H > W;
-    const sFit = Math.min((W * 0.9) / (2 * R), (H * (kind === 'rest' ? 0.6 : 0.66)) / (2 * R * 0.577 + 1.2)) * (kind === 'rest' ? (portrait ? 1.0 : 0.98) : 1);
+    const sFit = Math.min((W * 0.9) / (2 * R), (H * (kind === 'rest' ? 0.6 : portrait ? 0.62 : 0.6)) / (2 * R * 0.577 + 1.2)) * (kind === 'rest' ? (portrait ? 1.0 : 0.98) : 1);
     view.s = sFit;
-    stage.setView({ W, H, s: sFit, cx: kind === 'rest' && !portrait ? W * 0.6 : W / 2, cy: kind === 'rest' ? H * (portrait ? 0.4 : 0.43) : H * 0.5, focus });
+    stage.setView({ W, H, s: sFit, cx: kind === 'rest' && !portrait ? W * 0.6 : W / 2, cy: kind === 'rest' ? H * (portrait ? 0.4 : 0.43) : H * (portrait ? 0.45 : 0.42), focus });
     stage.resize(W, H);
     stage.pivot.position.set(0, 0, 0); root.position.set(0, 0, 0);
     stage.setLight(L, { r: 8, focus });
