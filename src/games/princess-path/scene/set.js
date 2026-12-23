@@ -292,15 +292,20 @@ function weather(n, L, r, reduced) {
   else if (n === 4) points(22, '#FFC857', 12, true, (s, t, b) => [s.b * b.x * 2 - b.x + Math.sin(t * 0.4 + s.a) * 0.3, wrap(b.y0 + s.c * 6 + t * 0.35 * s.s, b.y0, b.y1), s.a / 6.28 * b.z * 2 - b.z], { x: 6, z: 6, y0: -1.5, y1: 5.5 });
   else if (n === 5) points(80, '#FFFFFF', 6, false, (s, t, b) => [wrap(s.b * b.x * 2 - b.x + t * 0.12 * s.s + Math.sin(t * 0.7 + s.a) * 0.3, -b.x, b.x), wrap(b.y1 - s.c * (b.y1 - b.y0) - t * 0.45 * s.s, b.y0, b.y1), s.a / 6.28 * b.z * 2 - b.z], { x: 7, z: 7, y0: -2, y1: 6 });
   if (n === 1) {
-    for (let i = 0; i < 4; i += 1) {
+    // gulls: small, far, high in the sky band and tinted by the sky so none can read as a paper shard in front of her
+    const gm = new THREE.MeshBasicMaterial({ color: '#FFE3D2', side: THREE.DoubleSide, transparent: true, opacity: 0.8, depthWrite: false });
+    for (let i = 0; i < 7; i += 1) {
       const gull = new THREE.Group();
-      const wing = (sd) => { const w = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: '#FFF4E6', side: THREE.DoubleSide })); w.geometry.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, sd * 0.5, 0.04, -0.06, sd * 0.28, 0, 0.16], 3)); w.geometry.setIndex([0, 1, 2]); return w; };
-      const wl = wing(-1); const wr = wing(1); gull.add(wl, wr); g.add(gull);
-      ticks.push((dt, t) => { const k = t / 25 + i * 0.25; const a = k * 6.283; gull.position.set(Math.cos(a) * (6 + i), 3.2 + Math.sin(a * 2) * 0.4 + i * 0.3, Math.sin(a) * (5 + i * 0.8)); gull.rotation.y = -a + Math.PI; const f = reduced ? 0 : Math.sin(t * 5 + i) * 0.5; wl.rotation.z = f; wr.rotation.z = -f; return false; });
+      const wing = (sd) => { const w = new THREE.Mesh(new THREE.BufferGeometry(), gm); w.geometry.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, sd * 0.2, 0.05, -0.05, sd * 0.1, 0, 0.07], 3)); w.geometry.setIndex([0, 1, 2]); return w; };
+      const wl = wing(-1); const wr = wing(1);
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.03, 5, 4), gm); body.scale.set(1, 0.8, 2.2);
+      gull.add(wl, wr, body); gull.renderOrder = -2; g.add(gull);
+      const R = 11 + (i % 4) * 1.6; const Y = 6 + (i % 3) * 0.7;
+      ticks.push((dt, t) => { const k = t / (34 + i * 3) + i * 0.143; const a = k * 6.283; gull.position.set(-Math.abs(Math.cos(a)) * R - 2, Y + Math.sin(a * 2) * 0.4, -Math.abs(Math.sin(a)) * R * 0.9 - 2); gull.rotation.y = -a + Math.PI; const f = reduced ? 0.25 : 0.25 + Math.sin(t * 4 + i) * 0.35; wl.rotation.z = f; wr.rotation.z = -f; return false; });
     }
   }
   if (n === 5) {
-    const mat = new THREE.ShaderMaterial({ uniforms: { uTime: TIME }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float uTime; varying vec2 vUv; void main() { float band = sin(vUv.x * 9.0 + uTime * 0.25) * 0.5 + sin(vUv.x * 17.0 - uTime * 0.2) * 0.25 + 0.5; float h = smoothstep(0.0, 0.25, vUv.y) * (1.0 - smoothstep(0.35, 1.0, vUv.y)); vec3 c = mix(vec3(0.17, 0.88, 0.77), vec3(0.56, 0.35, 0.66), vUv.y); gl_FragColor = vec4(c, h * band * 0.3); #include <colorspace_fragment> }', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const mat = new THREE.ShaderMaterial({ uniforms: { uTime: TIME }, vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: 'uniform float uTime; varying vec2 vUv; void main() { float band = sin(vUv.x * 9.0 + uTime * 0.25) * 0.5 + sin(vUv.x * 17.0 - uTime * 0.2) * 0.25 + 0.5; float h = smoothstep(0.0, 0.25, vUv.y) * (1.0 - smoothstep(0.35, 1.0, vUv.y)); vec3 c = mix(vec3(0.17, 0.88, 0.77), vec3(0.56, 0.35, 0.66), vUv.y); gl_FragColor = vec4(c, h * band * 0.3);\n#include <colorspace_fragment>\n}', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     const au = new THREE.Mesh(new THREE.PlaneGeometry(26, 6, 1, 1), mat); au.rotation.y = Math.PI / 4; au.position.set(-12, 5.5, -12); g.add(au);
   }
   return { group: g, ticks };
