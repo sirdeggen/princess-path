@@ -8,6 +8,7 @@ import { glowTexture } from './figures.js';
 import { mix } from './tokens.js';
 import { rng } from './anim.js';
 import { TIME } from './glow.js';
+import { platformTiles, tileRects } from '../fit.js';
 
 export const GROUND = -0.5; // top of the plinth
 
@@ -41,6 +42,49 @@ export function plinth(kit, ext, { margin = 0.75, thick = 0.5 } = {}) {
   const pm = [];
   for (const [x, z] of posts) { const p = box(0.07, 0.95, 0.07, kit.wood, x, GROUND, z); const cap = new THREE.Mesh(cached('postcap', () => new THREE.SphereGeometry(0.07, 6, 4)), kit.brassLight); cap.position.set(x, GROUND + 1.0, z); g.add(p, cap); pm.push(new THREE.Vector3(x, GROUND + 0.95, z)); }
   g.add(bunting(kit, pm[0], pm[1], 9), bunting(kit, pm[0], pm[2], 9));
+  if (kit.L.body.kind === 'moon') for (const p of pm) { const hs = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#FFD27A', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })); hs.scale.set(0.8, 0.8, 1); hs.position.copy(p).add(new THREE.Vector3(0, 0.08, 0)); g.add(hs); }
+  g.userData.top = GROUND;
+  return g;
+}
+
+/** The island of one puzzle: a slab that hugs the road (see fit.platformTiles), a curb, hanging rock, posts and flags. */
+export function islet(kit, puzzle, { thick = 0.5 } = {}) {
+  const g = new THREE.Group();
+  const tiles = platformTiles(puzzle);
+  const has = (i, j) => tiles.has(`${i},${j}`);
+  const pos = (i) => i * 0.5 - 0.25; // centre of tile i
+  for (const r of tileRects(tiles)) {
+    const top = box(r.x1 - r.x0, thick, r.z1 - r.z0, kit.plinth, (r.x0 + r.x1) / 2, GROUND - thick, (r.z0 + r.z1) / 2);
+    top.receiveShadow = true; top.castShadow = true; g.add(top);
+  }
+  // curb: a low pale edge on every side that has no neighbour, runs merged
+  const T = [...tiles].map((k) => k.split(',').map(Number));
+  const run = (list, along, across, mk) => {
+    const by = new Map();
+    for (const t of list) { const key = t[across]; if (!by.has(key)) by.set(key, []); by.get(key).push(t[along]); }
+    for (const [key, vals] of by) { vals.sort((a, b) => a - b); let s0 = vals[0]; let prev = s0; for (let n = 1; n <= vals.length; n += 1) { const v = vals[n]; if (v !== prev + 1) { mk(s0, prev, key); s0 = v; } prev = v; } }
+  };
+  const curb = (x, z, w, d) => { const c = box(w, 0.13, d, kit.wall, x, GROUND, z); c.castShadow = true; c.receiveShadow = true; g.add(c); };
+  const t = 0.1;
+  run(T.filter(([i, j]) => !has(i, j - 1)), 0, 1, (a, b, j) => curb(((a + b) * 0.25 - 0.25) , j * 0.5 - 0.5 + t / 2, (b - a + 1) * 0.5, t));
+  run(T.filter(([i, j]) => !has(i, j + 1)), 0, 1, (a, b, j) => curb(((a + b) * 0.25 - 0.25), j * 0.5 - t / 2, (b - a + 1) * 0.5, t));
+  run(T.filter(([i, j]) => !has(i - 1, j)), 1, 0, (a, b, i) => curb(i * 0.5 - 0.5 + t / 2, ((a + b) * 0.25 - 0.25), t, (b - a + 1) * 0.5));
+  run(T.filter(([i, j]) => !has(i + 1, j)), 1, 0, (a, b, i) => curb(i * 0.5 - t / 2, ((a + b) * 0.25 - 0.25), t, (b - a + 1) * 0.5));
+  // rock hanging underneath, a few faceted cones of different depth
+  const rk = rng(T.length * 7 + 3);
+  for (const [i, j] of T) {
+    if ((i + 2 * j) % 4 !== 0) continue;
+    const depth = 1.1 + rk() * 1.5; const r = 0.62 + rk() * 0.2;
+    const cn = new THREE.Mesh(cached(`rockc:${r.toFixed(2)}:${depth.toFixed(2)}`, () => { const k = new THREE.ConeGeometry(r, depth, 6); k.rotateX(Math.PI); return k; }), kit.rock);
+    cn.position.set(pos(i), GROUND - thick - depth / 2 + 0.02, pos(j)); cn.rotation.y = rk() * 3; cn.castShadow = true; g.add(cn);
+  }
+  // posts at the far corners (least x plus z, most x minus z, most z minus x) with strings of flags between them
+  const far = (score) => { let best = null; for (const [i, j] of T) { const v = score(i, j); if (!best || v > best.v) best = { v, i, j }; } return best; };
+  const a = far((i, j) => -(i + j) * 4 + (i - j) * 0.01); const b = far((i, j) => (i - j) * 4 - (i + j) * 0.01); const c = far((i, j) => (j - i) * 4 - (i + j) * 0.01);
+  const posts = [[a.i * 0.5 - 0.5 + 0.12, a.j * 0.5 - 0.5 + 0.12], [b.i * 0.5 + 0.0 - 0.12, b.j * 0.5 - 0.5 + 0.12], [c.i * 0.5 - 0.5 + 0.12, c.j * 0.5 - 0.12]];
+  const pm = [];
+  for (const [x, z] of posts) { const p = box(0.07, 0.95, 0.07, kit.wood, x, GROUND, z); const cap = new THREE.Mesh(cached('postcap', () => new THREE.SphereGeometry(0.07, 6, 4)), kit.brassLight); cap.position.set(x, GROUND + 1.0, z); g.add(p, cap); pm.push(new THREE.Vector3(x, GROUND + 0.95, z)); }
+  g.add(bunting(kit, pm[0], pm[1], Math.max(5, Math.round(pm[0].distanceTo(pm[1]) * 1.6))), bunting(kit, pm[0], pm[2], Math.max(5, Math.round(pm[0].distanceTo(pm[2]) * 1.6))));
   if (kit.L.body.kind === 'moon') for (const p of pm) { const hs = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#FFD27A', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })); hs.scale.set(0.8, 0.8, 1); hs.position.copy(p).add(new THREE.Vector3(0, 0.08, 0)); g.add(hs); }
   g.userData.top = GROUND;
   return g;
