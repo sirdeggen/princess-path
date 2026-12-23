@@ -62,7 +62,7 @@ What I saw: a flat cream board on a cream screen with a small floating card; the
 | `daddy` | The Keeper of the Great Beacon at the summit. Blond, short hair. Two lines. | Chapter 5, finale |
 | `hugh` | Harbour boy, auburn short hair, cap. Boat stuck on a sand bar. Gift: **plank** | Chapter 1 |
 | `mia` | Terrace gardener, black long hair. Watering can fell. Gift: **crank** (a lever) | Chapter 2 |
-| `olivia` | Reed-bed girl, pale blonde bun. Raft drifted off. Gift: **raft** | Chapter 3 |
+| `olivia` | Reed-bed girl, pale blonde braid, yellow raincoat. Raft drifted off. Gift: **raft** | Chapter 3 |
 | `luke` | Tower mechanic, dark brown swept hair, brass goggles. Turntable stuck. Gift: **lift cage** | Chapter 4 |
 | `bella` | Peak weaver, chestnut long hair. Ribbon snapped. Gift: **ladder** (a stair) | Chapter 5 |
 
@@ -404,7 +404,7 @@ One pointer controls everything; two fingers do nothing special. All of this run
 
 ### 3.7 The gap (beacon puzzle without its gift)
 
-When a beacon puzzle's gift is not held, its piece is a `socket`: a stone mount with a dashed outline of the missing piece glowing softly, the gift's small icon (plank, handle, raft, cage, ladder) bobbing above it, and a faint thread of light running off-screen toward the child. The puzzle still plays: she can turn everything else. The first time she looks at it (or taps the socket), Audrey says `cNk.gap1` and the narrator `cNk.gap2`; a button with the child's face and the words **Back to Hugh** appears. This is a single gentle, repeatable path, not a locked door. If the child's help puzzle is already done the socket cannot occur.
+When a beacon puzzle's gift is not held, its piece is a `socket`: a stone mount with a dashed outline of the missing piece glowing softly, the gift's small icon (plank, handle, raft, cage, ladder) bobbing above it, and a faint thread of light running off-screen toward the child. The puzzle still plays: she can turn everything else. The first time she looks at it (or taps the socket), Audrey says `cNk.gap1` and the narrator `cNk.gap2`; a button with the child's face and the words **Back to Hugh** appears. The button is made for the first friend whose gift is missing, however many are missing (on the finale it is whoever she walked on from). Pressing Hint on a gap puzzle with nothing left to turn says `cNk.gap2` and makes that button (or the Kingdom button) glow. This is a single gentle, repeatable path, not a locked door. If the child's help puzzle is already done the socket cannot occur.
 
 ### 3.8 Hint ladder, nudge
 
@@ -412,7 +412,7 @@ Hints use the same enumeration as `docs/design/author/space.mjs` (port it as `hi
 
 1. **Look here.** First press: the ring at the break pulses brighter, Ember flies to it and glows; line `hint.glow` ("Look where the glow stops.").
 2. **A partial step.** Second press (without any move in between): Ember circles the **piece** (or lever, raft) the next token touches, or the Turn button if the next token is a world turn, or, if the next token is a world turn that unhides a tower-hidden lever, it points at the tower (line `hint.hidden`). Lines `hint.piece`, `hint.lever`, `hint.raft`, `hint.world`.
-3. **Show me.** Third and later presses: a ghost hand does the next token itself (the piece turns, the lever throws, the world turns), line `hint.show` the first time. Pressing again does the next one. Any move by her returns the ladder to rung 1.
+3. **Show me.** Third and later presses: a ghost hand does the next token itself (the piece turns, the lever throws, the world turns), line `hint.show` the first time. Pressing again does the next one. Pressing again does the next one: after the ghost hand has moved for her the ladder stays on rung 3 (`ladder.hold`), so each further press shows the next hand. Any move of her own returns the ladder to rung 1. The map is built in slices of 5 ms from 150 ms after the board opens, so the first press never freezes the picture (rung 1 does not need it at all).
 
 No count, no cost, no change to the save. After 25 quiet seconds on a puzzle Ember wiggles once (a small spiral, no sound); after another 25 s once more; then never again on that puzzle. Any touch resets the quiet timer.
 
@@ -1255,11 +1255,13 @@ One persistent 3D scene, `scene/kingdom.js`: a model of the whole kingdom on a r
 
 ### 5.2 The resting scene
 
+
+**What the room is (round 2).** The model stands on a cloth (linen in the chapter's stone colours, an embroidered border, a gold compass) on a walnut table, on a flagstone terrace of that chapter's own stone, lit by the chapter's sun with three standing lanterns in the foreground; the haze and sky behind are the chapter's. Audrey is smaller (21 percent of the height, 17 percent in portrait) and her pose is her own each chapter: waving to Hugh (1), kneeling by the terraces (2), standing quietly at the lake (3), thinking at the tower (4), tired and glad at the peak (5, pose `tired`: arms low, head a little down). The kingdom view uses the same room.
 After each beacon: sky colour of the chapter, the beam sweeping, the model, Audrey. Narration `restN`. Three equal facet buttons (220 by 96, same colour, same size, evenly spaced; they must not be ranked by colour or position): **Stay and look** (an eye; turns the screen into the free kingdom view with the three buttons still present), **Next chapter** (a path with an arrow; goes to the next Card, never automatic), **Free play** (a stack of stones; opens the builder's table). The last chapter's resting scene replaces *Next chapter* with **Visit a chapter**.
 
 ### 5.3 Free play: the builder's table
 
-Open from the first minute (title button **Free play**), saved, no goals, no scoring. It is a drafting table in a workshop above the kingdom: dark plum wood with a compass rose engraved, the same sunset window light.
+Open from the first minute (title button **Free play**), saved, no goals, no scoring. The table is the Coral Harbour quay itself: a paved slab with the joints of its paving engraved, on the sea at four o'clock with bunting, boats and the lighthouse, not a dark room. The narration line leaves the bar a few seconds after it is said, so it never covers the stone tray.
 
 - **Board:** a 6 by 6 floor with up to 3 levels (a faint grid plus a ghost cell under the finger). Stones are the real puzzle pieces and obey the real rules. A **start pad** (with Audrey standing on it) and a **beacon pad** are two special stones in the tray (one of each at most).
 - **Tray** (the stone shelf): items appear only once learned, never shown locked: straight, corner, tee, pad, start, beacon (from the start); stairs (after c1k), bridge plus lever (after c2a), lift (after c2b), tie tool (after c3a; tap two stones in turn to tie them with a ribbon, or a lever and then a bridge or lift to tie its thread; tap the ribbon or thread to cut it), raft (after c3b; it is placed with a 3-cell water rail running north to south, and tapping the rail's end ring turns the rail east to west while the raft is still at home), tower block, house, tree (from the start); picture-joins are switched on in free play after c4a (a small toggle **Joins** with an eye icon). Landscape: tray down the left side in two columns of 84 px buttons; portrait: two rows at the bottom.
@@ -1307,15 +1309,15 @@ Text: ink `#2A1631` on cream, peach and gold (about 15 to 1); cream `#FFF4E6` on
 
 | | Ch1 Coral Harbour | Ch2 Peach Terraces | Ch3 Water Garden | Ch4 Plum Tower | Ch5 Beacon Peak |
 |---|---|---|---|---|---|
-| Sky top, mid, low | `#86C9D9` `#FFD9B5` `#FFB38F` | `#F7B88B` `#FFD39A` `#FFE7B8` | `#6B4E9B` `#F28C8C` `#FFC38F` | `#2E1F5E` `#6B3F8F` `#F08A9A` | `#140B2E` `#3B1D5A` `#8E4A7A` |
-| Sun or moon, colour, centre (x, y as fraction of the screen, landscape) | sun `#FFE9A8` (0.74, 0.34) r 0.07 | sun `#FFF0C0` (0.22, 0.38) r 0.07 | sun `#FF9A6B` half set (0.50, 0.58) r 0.09 | crescent `#FFF1C9` (0.80, 0.20) r 0.05 | full moon `#FFF4D6` (0.50, 0.17) r 0.06 |
-| Sun light: colour, position (relative to the table centre), intensity | `#FFD49A`, (8, 5.2, -10), 2.6 | `#FFC98A`, (-7, 6, 9), 2.7 | `#FF9A6B`, (-2, 3.5, -12), 2.2 | `#C9B8FF`, (8, 9, -6), 1.5 | `#DCD6FF`, (3, 11, -8), 1.7 |
-| Hemisphere sky, ground, intensity | `#FFE6D0` `#A45A6A` 2.0 | `#FFE9C8` `#9A5E5E` 2.0 | `#FFB0A0` `#5A2A63` 2.4 | `#8E7BC4` `#2A1631` 1.6 | `#7F76B8` `#2A1631` 1.4 |
-| Fog (bands and horizon) | `#FFD9BE` | `#FFE2B8` | `#F6B7B5` | `#8E6AA8` | `#5A3C7A` |
-| Water, shallow to deep | `#2BB0A8` to `#157F86` | (none: terraces) | `#3FB6B0` to `#0E5E66`, mirrors the sky | (none: cloud sea `#B79BCB` to `#6B3F8F`) | (none: cloud sea `#6D5A8C` to `#2A1631`) |
-| Stone top, lit face, shade face (author colours) | `#FFC9A3` `#FFB192` `#C8465A` | `#FFD6AE` `#F5A27A` `#B8505F` | `#E9C6C9` `#C98CA3` `#6B3F8F` | `#C9A6D9` `#8E5AA8` `#3A1D4A` | `#E8DFF2` `#B9A6D6` `#4B3A70` |
+| Sky top, mid, low | `#86C9D9` `#FFD9B5` `#FFB38F` | `#F7B88B` `#FFD39A` `#FFE7B8` | `#6B4E9B` `#F28C8C` `#FFC38F` | `#2A1A5A` `#A04F8C` `#FF9877` (a coral glow at the horizon) | `#0C1E3C` `#34306A` `#D27594` (navy to rose) |
+| Sun or moon, colour, centre (x, y as fraction of the screen, landscape) | sun `#FFE9A8` (0.74, 0.34) r 0.07 | sun `#FFF0C0` (0.22, 0.38) r 0.07 | sun `#FF9A6B` half set (0.50, 0.58) r 0.09 | crescent `#FFF1C9` (0.80, 0.20) r 0.05 | full moon `#FFF4D6` (0.20, 0.17) r 0.06 |
+| Sun light: colour, position (relative to the table centre), intensity | `#FFD49A`, (8, 5.2, -10), 2.6 | `#FFC98A`, (-7, 6, 9), 2.7 | `#FF9A6B`, (-2, 3.5, -12), 2.2 | `#FFB48C`, (8, 7, -6), 2.0 (a warm rim, not a cold one) | `#FFD9A0`, (6, 10, -8), 2.0 (gold from the beacon side) |
+| Hemisphere sky, ground, intensity | `#FFE6D0` `#A45A6A` 2.0 | `#FFE9C8` `#9A5E5E` 2.0 | `#FFB0A0` `#5A2A63` 2.4 | `#C99AD0` `#7A3A5E` 1.9 | `#9FD0E0` `#6A3A66` 1.7 |
+| Fog (bands and horizon) | `#FFD9BE` | `#FFE2B8` | `#F6B7B5` | `#C0698F` | `#7A5C94` |
+| Water, shallow to deep | `#2BB0A8` to `#157F86` | (none: terraces) | `#3FB6B0` to `#0E5E66`, mirrors the sky | (none: cloud sea `#F0A39A` to `#8E4A8A`, with far windows glinting through the thin places) | (none: cloud sea `#9FB4D4` to `#4A3A7C`, far windows glinting) |
+| Stone top, lit face, shade face (author colours) | `#FFC9A3` `#FFB192` `#C8465A` | `#FFD6AE` `#F5A27A` `#B8505F` | `#E9C6C9` `#C98CA3` `#6B3F8F` | `#E6C4DC` `#D9789A` `#4E2466` | `#EAF3F4` `#BFD2E6` `#5A4A82` |
 | Accent roofs, flags | coral `#F26B5B`, teal flag | peach-coral `#F5A27A`, plum flag | teal `#1F8F90`, gold flag | plum `#8E5AA8`, coral flag | gold `#FFC857`, cream flag |
-| Particles | gulls (4), spray | petals (60) | fireflies (30), mist | lantern sparks (20), stars (90) | snow (80), stars (140), aurora |
+| Particles | gulls (7, small, high in the sky band, placed in screen terms), spray | petals (60) | fireflies (30), mist | lantern sparks (20), stars (90), a coral horizon glow | snow (80), stars (140), aurora (a 3D band and a soft CSS curtain), a rose horizon glow |
 
 **Calibration** (spike result, same in Chrome and WebKit, three r186, flat shading, `MeshLambertMaterial`): with a base colour `#F08A6E`, hemisphere 2.2 and sun 2.6 the top face renders about `(252,127,87)`, the sun-facing side `(243,117,80)`, the shade side `(159,78,60)`. So top faces come out about 4 percent hotter than the author colour: author top colours 4 percent cooler than the targets above, and take the shade tint from the hemisphere ground colour (plum), never from black.
 
@@ -1391,7 +1393,7 @@ The page is five stacked layers inside `.pp`, bottom to top. This keeps first pa
 | audrey | 1.7 | golden blonde `#E2BD5F`, high ponytail, coral ribbon | teal tunic, plum leggings, plum cloak, coral boots, gold circlet | brass lantern with Ember |
 | hugh | 1.6 | auburn `#9C5230`, short, under a cream cap | blue-teal fisherman jersey `#1F8F90` with cream stripes, long sleeves; sand trousers; tall boots | rope coil |
 | mia | 1.6 | black `#211B19`, long, one low braid | peach smock `#F5A27A` with long sleeves over a cream blouse; long teal skirt over leggings; boots | watering can; wide straw hat |
-| olivia | 1.6 | pale blonde `#EDCF85`, bun | reed-green raincoat `#6FAF9A` with a hood down, long sleeves; leggings; rubber boots | fishing net |
+| olivia | 1.6 | pale blonde `#EDCF85`, one long braid | **yellow** raincoat `#FFC857` with a hood down, long sleeves; blue leggings `#3A5A7A`; teal rubber boots (so she never reads as Audrey's twin at the lake) | fishing net |
 | luke | 1.6 | dark brown `#4A3224`, swept | cream shirt, long sleeves, plum waistcoat `#5A2A63`; long trousers; brass goggles pushed up; boots | spanner |
 | bella | 1.6 | chestnut `#6E4128`, long, silver ribbon | lilac cloak `#C9A6D9` over a long plum dress with leggings; boots | spindle of silver thread |
 | mommy | 2.2 | light brown `#A57C55`, long | plum gown `#5A2A63` with long sleeves, gold crown | none (seen at the castle window) |
@@ -1767,7 +1769,7 @@ The design held. These are the places where building showed that the text was wr
 6. **The title is an SVG and CSS illustration, not a WebGL tableau.** Section 6.4 asks for an inline SVG Audrey so that the gate's screenshot at 1.2 s is final, and then a 3D title behind a cross-fade. The SVG title is the finished picture (banner, kingdom on its hills, quay, boats, bunting, Audrey), animated with CSS, so there is nothing to swap and no way for the 3D Audrey to differ from the one in the first frame. The 3D stage starts loading behind it and is used from the first card on. The portrait title hangs the name as a two-line pennant.
 7. **Free play shelf thumbnails are painted on a 2D canvas** (a small isometric tile drawing of the cells), not rendered by WebGL into a render target. They are cheap, never fail with a lost context, and are not saved.
 8. **The flow label after a beacon is "See the kingdom"** (section 2.3 left the label after the last puzzle of a chapter unnamed). It leads to the resting scene of that chapter.
-9. **Gaps for c5k.** All five gifts are missing there, so there is no single child to go back to: instead of a "Back to <name>" button the Kingdom button pulses and the narrator says `c5k.gap2`. Daddy stands beside the Great Beacon and says `c5k.dad`.
+9. **Gaps for any gift.** The gap screen offers **Back to <name>** for the first friend whose gift is missing: on c1k to c4k that is the chapter's own friend, on c5k it is whichever of the five she has not helped (usually Bella, who is always last). If nothing more can be turned, Hint says `cNk.gap2` and the button glows. The Kingdom button also pulses, and Daddy's `c5k.dad` follows after 9 s.
 10. **Idle rendering.** Figures, the ember and the water no longer keep the stage at full frame rate: the loop renders at 15 Hz while nothing moves (and not at all with reduced motion), and at the screen's rate while a spring, a walk, a lift or a hint is in motion.
 11. **Labels in square buttons.** 17 px labels do not fit a 72 px button with the required 10 px clear, so 72 and 64 px buttons use 15 px labels (the stated minimum) and 84 px buttons let a two-word label wrap onto two lines. "Three-way" in the free play tray is called "Fork".
 12. **The stage loop must request its next frame first.** `requestAnimationFrame` was asked for at the end of the frame, so any updater that called `stage.invalidate()` (the walk camera does, every frame) woke a second loop; each frame then started another. Walks ran several times too fast. The next frame is requested at the top of `frame()`.
@@ -1775,11 +1777,18 @@ The design held. These are the places where building showed that the text was wr
 14. **Walks follow Audrey at 1.45 times** and ease back after she arrives (not with reduced motion). The leader stops 0.34 cell in front of the goal prop and a follower 0.34 behind it, so nobody stands inside the lighthouse.
 15. **Speaker portraits are drawn with the person's own hair and hat** (colours from `src/cast.js`), so the narration bar, the Help button and the Back-to button show Hugh, Mia, Olivia, Luke, Bella, Mommy, Daddy and Audrey, not one bald face.
 
+16. **Round 2: what the two critics found and what changed.** The Beacon Peak aurora shader did not compile (a `#include` must start its own line; `test/fit-art.test.js` now checks every shader string). The gulls were big flat triangles; they are now small and cross the sky band. A road puzzle whose World turn or Undo came in the 1.7 s window before the walk never walked; the timer is now re-armed (`play.mjs` turns the world at that moment and checks that the walk still happens, and listens for console errors). Tapping a friend's place in the kingdom threw because of an `insertBefore`; fixed. The start guard (`src/ready.js`, `whenStyled`, a ResizeObserver on the stage) is in. A turn of the device mid-walk returns the camera to the re-placed board.
+17. **Night chapters keep a warm rim** (section 6.2): coral horizon glow and far windows at the Plum Tower, an aurora and a rose horizon at Beacon Peak, a gold key light, a plum sign with gold and cream lettering.
+18. **Portrait cards and crossings.** The tableau scales to the width (never more than about 4.2 world units across), rides above the narration bar, and the sign is placed clear of the tower. Phones put both children above the bar.
+19. **Faces and figures.** Children's heads are 10 percent larger, the eyes bigger, sleeves slimmer, hands mittens with a thumb, hair has a parting, a lighter facet and locks past the ears. Poses added: `tired`.
+20. **Puzzles.** c5k is twelve actions (as long as c5h) with the old lever before the crank and the raft starting at the wrong mooring; c2h and c3a each gained a spare corner stone (64 arrangements, 8 solved: more to look at, the same shortest road; it is nominally harder to stumble on, not a different puzzle). c4a stays a single world turn on purpose: it is the first puzzle that teaches the turn.
+21. **Small things.** The way on (Next, See the kingdom) moves to the bottom corner when the road is walked, the turning buttons are put away; first stones of a new idea (c1a, c2a, c3b, c4a) invite her without words after five quiet seconds; both crossing choices are plum; the kingdom chip is a plum panel with numbered Road buttons; plum chips carry the chapter's light at the rim; the sound button says Sound on, No voice, Sound off; the New game picture shows five beacons in their own colours that dim when Start again is pressed; the prologue room has floorboards, a map table with the five beacons, a book-shelf and hanging lamps; the title banner in portrait hangs like the landscape one.
+22. **Not done in round 2.** The free-play palette is still one row of plum chips with the stone's glyph (no coloured 3D icons); the title Audrey is still the SVG figure (closer to the 3D one in eye size and colours, not a render of it); tall boards (c4k, c5a, c5k) still show Audrey at about 12 percent of the height because the whole tower must fit; the first commit of this round that touched free play carries no `Co-Authored-By` line (it may not be amended).
+
 ### Not built, on purpose or for lack of time (so nobody looks for them)
 
 - The water **reflection** of the diorama (a mirrored clone) in chapters 1 and 3. The lake is a faceted water plane with glitter and the island's pillars show through it.
 - The **bead of light** that runs along a lever's thread (the thread brightens when the lever is on, and the target answers 0.35 s later).
 - **Banner as cloth in 3D.** The title banner is the SVG banner of item 6; the chapter signs of the cards are lettered boards in 3D.
-- **The visit list of the kingdom chip** shows small buttons labelled with the puzzle ids (C1A, C1B ...) instead of island pictures.
-- **Aurora, gulls, petals, fireflies, sparks and snow** are simple points and small shapes, not the full set of the particle spec (no flocks, no mist rolling in the reeds).
+- **Petals, fireflies, sparks and snow** are simple points and small shapes, not the full set of the particle spec (no flocks, no mist rolling in the reeds). Gulls are seven small shapes and the aurora a band and a CSS curtain.
 - **Gate scope.** `scripts/play.mjs` plays chapter 1's first two puzzles only; chapters 2 to 5, the crossing with both choices, the gap, the pause offer and the kingdom were played end to end with throwaway scripts in the studio's `qa/tmp/princess-path` (all 20 puzzles by real pointer input at 1024x768, chapters 1 to 3 in one continuous session, hints, free play placement, reduced motion), not by the committed script.
