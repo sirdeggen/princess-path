@@ -26,8 +26,8 @@ function letterTexture(w, h, draw) {
 const SIGNS = {
   1: { bg: '#F26B5B', fg: '#FFF4E6', edge: '#C8465A', plank: true },
   2: { bg: '#C98B5A', fg: '#FFF4E6', edge: '#8A5C3A', plank: false },
-  3: { bg: '#FFF4E6', fg: '#8E5AA8', edge: '#E8A93A', plank: false },
-  4: { bg: '#E8A93A', fg: '#3A1D4A', edge: '#FFE9A8', plank: false },
+  3: { bg: '#1B5560', fg: '#FFF4E6', accent: '#FFE9A8', edge: '#E8A93A', plank: false },
+  4: { bg: '#3A1D4A', fg: '#FFF4E6', accent: '#FFC857', edge: '#E8A93A', plank: false },
   5: { bg: '#2F1A45', fg: '#FFF4E6', accent: '#FFC857', edge: '#C9A6D9', plank: false },
 };
 
@@ -64,6 +64,41 @@ function islet(kit, w, d, h = 0) {
   const g = new THREE.Group();
   g.add(plinth(kit, { w, d }, { margin: 0.55, thick: 0.5 }));
   g.position.y = h;
+  return g;
+}
+
+
+/** Every chapter opens with its own picture: where Audrey stands, what she is looking at, how the sign hangs. Positions are
+ *  fractions of the screen from the centre (x right, y down); the portrait set rides higher so nothing meets the bar. */
+const CARDS = {
+  // 1: she has walked out along the quay; the lighthouse is far across the water
+  1: { pose: 'idle', face: 0.55, signTurn: 0, steps: { kind: 'plank', turn: -0.52, list: [0, 1, 2, 3, 4] },
+    land: { isl: [[-0.3, 0.19, 0.8], [0.3, -0.13, 0.55]], steps: [[-0.17, 0.12], [-0.07, 0.06], [0.03, 0.0], [0.13, -0.05], [0.22, -0.09]], aud: [-0.3, 0.19], beacon: [0.3, -0.13, 0.62], sign: [-0.17, -0.33, 1.05] },
+    port: { isl: [[-0.17, 0.16, 0.8], [0.26, -0.05, 0.55]], steps: [[-0.1, 0.12], [-0.03, 0.08], [0.04, 0.04], [0.1, 0.0], [0.17, -0.02]], aud: [-0.17, 0.16], beacon: [0.26, -0.05, 0.62], sign: [-0.1, -0.31, 0.72] } },
+  // 2: the terraces climb to the waterwheel; she stands low on the right and looks up the hill
+  2: { pose: 'idle', face: -0.55, signTurn: 0.5,
+    land: { isl: [[0.26, 0.22, 0.85], [0.02, 0.02, 0.7], [-0.22, -0.16, 0.6]], aud: [0.26, 0.22], beacon: [-0.22, -0.16, 0.8], sign: [0.06, -0.31, 0.74] },
+    port: { isl: [[0.14, 0.2, 0.85], [-0.02, 0.07, 0.7], [-0.14, -0.04, 0.6]], aud: [0.14, 0.2], beacon: [-0.14, -0.04, 0.8], sign: [0.08, -0.31, 0.7] } },
+  // 3: she sits on the first lily pad; pads lead across the still water to the beacon
+  3: { pose: 'kneel', face: 0.3, signTurn: 0, steps: { kind: 'pad', turn: 0, list: [0, 1, 2, 3] },
+    land: { isl: [[-0.28, 0.2, 0.55], [0.3, 0.02, 0.62]], steps: [[-0.12, 0.17], [0.0, 0.1], [0.1, 0.12], [0.18, 0.06]], aud: [-0.28, 0.2], beacon: [0.32, 0.04, 0.75], sign: [-0.1, -0.3, 0.9] },
+    port: { isl: [[-0.15, 0.15, 0.55], [0.22, 0.0, 0.62]], steps: [[-0.05, 0.12], [0.04, 0.08], [0.1, 0.08], [0.16, 0.04]], aud: [-0.15, 0.15], beacon: [0.22, 0.0, 0.75], sign: [0.0, -0.31, 0.7] } },
+  // 4: she stands at the foot of the tower and looks up; it rises out of the picture
+  4: { pose: 'thinking', face: -0.2, signTurn: 0,
+    land: { isl: [[-0.04, 0.2, 1.0]], aud: [-0.13, 0.2], beacon: [0.1, 0.2, 2.1], sign: [-0.19, -0.35, 0.78] },
+    port: { isl: [[-0.02, 0.15, 1.0]], aud: [-0.12, 0.15], beacon: [0.24, 0.15, 1.8], sign: [-0.1, -0.31, 0.7] } },
+  // 5: the whole climb in one wide shot: snowy steps winding up to the Great Beacon
+  5: { pose: 'tired', face: 0.5, signTurn: 0, steps: { kind: 'snow', turn: 0, list: [0, 1, 2, 3, 4, 5] },
+    land: { isl: [[-0.34, 0.24, 0.6], [0.36, -0.2, 0.5]], steps: [[-0.2, 0.14], [-0.04, 0.17], [0.08, 0.06], [-0.02, -0.03], [0.14, -0.11], [0.26, -0.15]], aud: [-0.34, 0.24], beacon: [0.36, -0.2, 0.85], sign: [-0.2, -0.32, 1.0] },
+    port: { isl: [[-0.19, 0.19, 0.6], [0.2, -0.12, 0.5]], steps: [[-0.1, 0.13], [0.0, 0.15], [0.07, 0.08], [0.0, 0.02], [0.1, -0.03], [0.16, -0.07]], aud: [-0.19, 0.19], beacon: [0.2, -0.12, 0.85], sign: [-0.05, -0.31, 0.7] } },
+};
+
+function stepStone(kit, kind) {
+  const g = new THREE.Group();
+  if (kind === 'plank') { g.add(box(0.95, 0.14, 0.62, kit.woodLight, 0, GROUND - 0.1, 0)); g.add(box(0.95, 0.03, 0.06, kit.wood, 0, GROUND + 0.04, 0.16), box(0.95, 0.03, 0.06, kit.wood, 0, GROUND + 0.04, -0.16)); }
+  else if (kind === 'pad') { const lp = new THREE.Mesh(cached('lilyp', () => new THREE.CylinderGeometry(0.62, 0.62, 0.06, 9)), lam('#4FA58A')); lp.position.y = GROUND + 0.1; g.add(lp); const fl = new THREE.Mesh(cached('lilyf', () => new THREE.ConeGeometry(0.14, 0.2, 6)), lam('#F5A0B8')); fl.position.set(0.18, GROUND + 0.22, 0.1); g.add(fl); }
+  else { g.add(box(1.0, 0.2, 0.8, lam('#F3EDF7'), 0, GROUND - 0.18, 0)); g.add(box(0.8, 0.05, 0.6, lam('#FFFFFF'), 0, GROUND + 0.02, 0)); }
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   return g;
 }
 
@@ -124,37 +159,39 @@ export function createVista(stage, kind, opts) {
   const ready = fontsReady();
 
   if (kind === 'card') {
-    const a = fig('audrey', 'idle'); a.faceTo = Math.PI / 4 + 0.25;
-    const isl = islet(kit, 2.2, 1.8); const beacon = goalProp(kit, `c${n}k`); props.push(beacon);
-    const far = islet(kit, 1.4, 1.4);
-    const sign = titleSign(n, n === 3 ? 'The Water Garden' : n === 4 ? 'The Plum Tower' : ['', 'Coral Harbour', 'Peach Terraces', '', '', 'Beacon Peak'][n], ['', 'A quiet quay at four o\'clock.', 'The wind smells of blossom.', 'The water is as still as glass.', 'Night is coming. The lanterns wake.', 'The highest light of all.'][n], kit);
-    root.add(isl, far, a.group, beacon.group, sign);
+    const spec = CARDS[n];
+    const a = fig('audrey', spec.pose); a.faceTo = Math.PI / 4 + spec.face;
+    const beacon = goalProp(kit, `c${n}k`); props.push(beacon);
+    const isles = spec.land.isl.map(([, , sc]) => { const g = islet(kit, 2.2, 1.8); g.scale.setScalar(sc * 0.78); return g; });
+    // stepping stones: planks on the quay, lily pads on the lake, snowy steps on the climb
+    const steps = (spec.steps ? spec.steps.list : []).map(() => stepStone(kit, spec.steps.kind));
+    const title = ['', 'Coral Harbour', 'Peach Terraces', 'The Water Garden', 'The Plum Tower', 'Beacon Peak'][n];
+    const subs = ['', 'A quiet quay at four o\'clock.', 'The wind smells of blossom.', 'The water is as still as glass.', 'Night is coming. The lanterns wake.', 'The highest light of all.'];
+    const sign = titleSign(n, title, subs[n], kit);
+    root.add(...isles, ...steps, a.group, beacon.group, sign);
     ready.then(() => {
-      sign.userData.tex.needsUpdate = true;
       // redraw once the fonts are in, so the lettering is never the fallback face
-      const fresh = titleSign(n, n === 3 ? 'The Water Garden' : n === 4 ? 'The Plum Tower' : ['', 'Coral Harbour', 'Peach Terraces', '', '', 'Beacon Peak'][n], ['', 'A quiet quay at four o\'clock.', 'The wind smells of blossom.', 'The water is as still as glass.', 'Night is coming. The lanterns wake.', 'The highest light of all.'][n], kit);
+      const fresh = titleSign(n, title, subs[n], kit);
       sign.children[0].material[4].map = fresh.children[0].material[4].map; sign.children[0].material[4].needsUpdate = true;
       stage.invalidate(300);
     });
     layoutFn = (W, H, s) => {
       const portrait = H > W; const phone = W < 600;
-      // portrait: the whole tableau rides high, so Audrey stands clear above the narration bar and the Start button
-      place(isl, portrait ? (phone ? -0.24 : -0.2) : -0.27, portrait ? 0.17 : 0.2, W, H, s, 0);
-      a.group.position.copy(isl.position).add(new THREE.Vector3(0, 0.0, 0));
-      far.scale.setScalar(0.7);
-      place(far, portrait ? 0.27 : 0.28, portrait ? (phone ? 0.0 : -0.04) : 0.02, W, H, s, 0);
-      beacon.group.scale.setScalar(0.8);
-      beacon.group.position.copy(far.position).add(new THREE.Vector3(0, 0.0, 0));
-      beacon.group.position.y = far.position.y + 0.0;
-      const sc = portrait ? Math.min(phone ? 0.74 : 0.72, (W / s) / 4.7) : Math.min(1.05, (W / s) / 6.6);
-      const sp = groundPoint(focus, (portrait ? (phone ? -0.1 : -0.13) : -0.16) * W / s, (portrait ? (phone ? 0.2 : 0.345) : 0.3) * H / s, 1.6);
-      sign.position.copy(sp); sign.rotation.y = Math.PI / 4; sign.scale.setScalar(sc);
-      a.group.position.y = isl.position.y + 0.0;
-      a.group.position.set(isl.position.x, isl.position.y + GROUND + 0.5 + 0.0, isl.position.z);
-      a.group.position.y = isl.position.y + GROUND;
-      beacon.group.position.set(far.position.x, far.position.y + GROUND, far.position.z);
+      const pick = (o) => (portrait ? (phone && o.phone ? o.phone : o.port) : o.land);
+      const L2 = pick(spec);
+      const dy = phone ? -0.075 : 0; // on a phone the tableau rides higher, so the Start button clears her feet
+      L2.isl.forEach(([fx, fy], i) => place(isles[i], fx, fy + dy, W, H, s, 0));
+      (L2.steps || []).forEach(([fx, fy], i) => { if (steps[i]) { place(steps[i], fx, fy + dy, W, H, s, 0); steps[i].rotation.y = spec.steps.turn; } });
+      const [ax, ay] = L2.aud; place(a.group, ax, ay + dy, W, H, s, GROUND);
+      const [bx, by, bs] = L2.beacon; place(beacon.group, bx, by + dy, W, H, s, GROUND); beacon.group.scale.setScalar(n === 4 ? bs : bs * 0.8);
+      const [sx, sy, ss] = L2.sign;
+      const sc = Math.min(ss, (W / s) / (phone ? 5.6 : portrait ? 4.7 : 6.2));
+      const sp = groundPoint(focus, (phone ? Math.max(-0.1, Math.min(0.0, sx)) : sx) * W / s, -(phone ? -0.17 : sy) * H / s, 1.6);
+      sign.position.copy(sp); sign.rotation.y = Math.PI / 4 + (spec.signTurn || 0); sign.scale.setScalar(sc);
+      // she looks up at a tower, or out along a path
+      a.lookY = 0;
     };
-    a.setPose('idle');
+    a.setPose(spec.pose);
   } else if (kind === 'crossing') {
     const helper = ['', 'hugh', 'mia', 'olivia', 'luke', 'bella'][n];
     const a = fig('audrey', 'idle'); const c = fig(helper, 'idle');
