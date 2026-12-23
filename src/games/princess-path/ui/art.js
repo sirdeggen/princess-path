@@ -81,7 +81,7 @@ export function titleSvg(orient, L) {
   <linearGradient id="glit-${land ? 'l' : 'p'}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A8" stop-opacity="0.9"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></linearGradient></defs>`;
   const hz = land ? 640 : 900;
   // far kingdom: hills, terraces, the lake, the plum tower, the beacon peak, the castle
-  const peakX = land ? 1320 : 790; const towerX = land ? 470 : 520; const castleX = land ? 130 : 60;
+  const peakX = land ? 1320 : 850; const towerX = land ? 470 : 520; const castleX = land ? 130 : 60;
   s += hill([[0, hz], [0, hz - 160], [200, hz - 250], [420, hz - 120], [640, hz - 210], [900, hz - 90], [1100, hz - 280], [peakX - 140, hz - 150], [peakX, hz - 240], [peakX + 120, hz - 170], [VW, hz - 160], [VW, hz]], F(fog, '#8E5AA8', 0.28));
   s += hill([[peakX, hz - 240], [peakX + 120, hz - 170], [peakX + 20, hz - 190]], F(fog, '#FFFFFF', 0.2));
   s += hill([[0, hz], [0, hz - 110], [260, hz - 150], [560, hz - 70], [900, hz - 130], [1240, hz - 80], [VW, hz - 120], [VW, hz]], F(fog, '#5A2A63', 0.45));
@@ -118,12 +118,12 @@ export function titleSvg(orient, L) {
     s += bannerSvg(towerX + 40, peakX - 70, 70, 26, 130, 112);
   } else {
     // portrait: the same hung silk as the landscape banner, two lines, 88 percent of the width of a phone, tied to two ropes
-    const py = 205; const x0 = 175; const x1 = 825; const mid = 500;
+    const py = 330; const x0 = 170; const x1 = 770; const mid = 470; // low enough to clear the part a wide portrait screen crops from the top
     s += `<g class="pp-banner"><line x1="${x0}" y1="${py}" x2="${x0 - 40}" y2="-20" stroke="#5A2A63" stroke-width="5"/><line x1="${x1}" y1="${py}" x2="${x1 + 40}" y2="-20" stroke="#5A2A63" stroke-width="5"/>
       <path d="M${x0},${py} Q${mid},${py + 56} ${x1},${py} L${x1},${py + 330} Q${mid},${py + 386} ${x0},${py + 330}z" fill="#FFF4E6"/>
       <path d="M${x0},${py} Q${mid},${py + 56} ${x1},${py} L${x1},${py + 330} Q${mid},${py + 386} ${x0},${py + 330}z" fill="url(#cloth-p)"/>
       <path d="M${x0 + 14},${py + 22} Q${mid},${py + 76} ${x1 - 14},${py + 22} M${x0 + 14},${py + 308} Q${mid},${py + 364} ${x1 - 14},${py + 308}" stroke="#E8A93A" stroke-width="4" fill="none"/>
-      <g fill="#E8A93A">${Array.from({ length: 10 }, (_, i) => { const t = (i + 0.5) / 10; const px2 = x0 + t * (x1 - x0); const py2 = py + 330 + 2 * 56 * t * (1 - t) * 2 + 2; return `<path d="M${px2 - 5},${py2}h10l-2 18h-6z"/>`; }).join('')}</g>
+      <g fill="#E8A93A">${Array.from({ length: 10 }, (_, i) => { const t = (i + 0.5) / 10; const px2 = x0 + t * (x1 - x0); const py2 = py + 330 + 2 * 56 * t * (1 - t) + 2; return `<path d="M${px2 - 5},${py2}h10l-2 18h-6z"/>`; }).join('')}</g>
       <circle cx="${x0}" cy="${py}" r="11" fill="#FFC857"/><circle cx="${x1}" cy="${py}" r="11" fill="#FFC857"/></g>`;
     s += `<text class="pp-banner-text" font-size="132" x="${mid}" y="${py + 150}" text-anchor="middle">Princess</text><text class="pp-banner-text" font-size="150" x="${mid}" y="${py + 290}" text-anchor="middle">Path</text>`;
   }
