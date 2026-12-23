@@ -77,8 +77,8 @@ export function boundsU(puzzle, yaw = puzzle.view || 0) {
   for (const { c, p } of cells) {
     for (const [dx, dz] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) put(c.x + dx, c.y + 0.3, c.z + dz, p.type === 'block' ? 1.6 : 0);
   }
-  for (const w of puzzle.walkers) { put(w.from[0], w.from[1] + 0.36, w.from[2], 1.95); put(w.to[0], w.to[1] + 0.36, w.to[2], 0.4); }
-  if (!puzzle.fixedExtent) {
+  for (const w of puzzle.walkers) { put(w.from[0], w.from[1] + 0.36, w.from[2], 1.95); put(w.to[0], w.to[1] + 0.36, w.to[2], puzzle.kind === 'beacon' ? 1.9 : 0.4); }
+  if (!puzzle.fixedExtent && puzzle.chapter !== 3) { // the lake has no island under the road
     // the island itself: its far corners (a shade inside the rim) and the underside of its slab
     for (const r of tileRects(platformTiles(puzzle))) for (const [x, z] of [[r.x0, r.z0], [r.x1, r.z0], [r.x0, r.z1 + 0.0], [r.x1, r.z1]]) put(x, -0.7, z);
   }
