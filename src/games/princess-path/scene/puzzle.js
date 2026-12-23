@@ -139,6 +139,12 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
         ps.figures.set(who, f); root.add(f.group);
       });
     }
+    if (puzzle.id === 'c5k' && goal) {
+      const dad = makeFigure('daddy', kit);
+      dad.group.position.set(goal.to[0] + 0.7, goal.to[1] + 0.36, goal.to[2] + 0.5);
+      dad.setPose('idle'); dad.faceTo = Math.PI / 4;
+      ps.figures.set('daddy', dad); root.add(dad.group);
+    }
     ember = makeEmber();
     root.add(ember);
     ripple = rippleRing(); root.add(ripple);
@@ -595,7 +601,7 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
   function setDepth(f, off) { f.group.traverse((o) => { if (o.isMesh || o.isSprite) { o.material.depthTest = !off; if (off) o.renderOrder = 20; else o.renderOrder = 0; } }); }
 
   /** The goal reacts: the beacon lights, the boat floats, the can is lifted. */
-  ps.arrive = (kind) => { const aud = ps.figures.get('audrey'); aud?.setPose('glad'); if (ps.goalProp?.beacon) ps.goalProp.light(true); void kind; };
+  ps.arrive = (kind) => { const aud = ps.figures.get('audrey'); aud?.setPose('glad'); ps.figures.get('daddy')?.setPose('wave'); for (const [who, f] of ps.figures) if (who !== 'audrey' && who !== 'daddy' && kind === 'help') f.setPose('glad'); if (ps.goalProp?.beacon) ps.goalProp.light(true); void kind; };
   ps.reset = (state) => { apply(state, { instant: true }); for (const f of ps.figures.values()) { const w = ps.puzzle.walkers.find((x) => x.who === f.id); if (w) { f.group.position.copy(cellWorld({ x: w.from[0], y: w.from[1], z: w.from[2] }, state)); f.setPose(f.id === 'audrey' ? 'thinking' : 'idle'); f.walkingNow = false; f.walking = false; } } };
 
   ps.yawTurns = () => yawTurns;

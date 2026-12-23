@@ -61,7 +61,7 @@ export function bannerSvg(x0, x1, y, sag, h, size, { vertical = false } = {}) {
   return `<g class="pp-banner">
     <path d="${top} L${x1},${y + h} ${bot.replace(/^M[^Q]+/, '').replace(/^Q/, 'Q')}" fill="none"/>
     <path d="${top} L${x1},${y + h} Q${mid},${y + h + sag * 2} ${x0},${y + h}z" fill="#FFF4E6"/>
-    <path d="${top} L${x1},${y + h} Q${mid},${y + h + sag * 2} ${x0},${y + h}z" fill="url(#cloth)"/>
+    <path d="${top} L${x1},${y + h} Q${mid},${y + h + sag * 2} ${x0},${y + h}z" fill="url(#cloth-l)"/>
     <path id="bannerLine" d="M${x0 + 20},${y + h * 0.78} Q${mid},${y + h * 0.78 + sag * 2} ${x1 - 20},${y + h * 0.78}" fill="none"/>
     <text class="pp-banner-text" font-size="${size}"><textPath href="#bannerLine" startOffset="50%" text-anchor="middle">Princess Path</textPath></text>
     <path d="M${x0},${y + h} Q${mid},${y + h + sag * 2} ${x1},${y + h}" stroke="#E8A93A" stroke-width="5" fill="none" transform="translate(0 4)"/>
@@ -77,12 +77,12 @@ export function titleSvg(orient, L) {
   const F = (a, b, t) => mix(a, b, t);
   const hill = (pts, fill) => tri(pts, fill);
   let s = `<svg class="pp-title-art" viewBox="0 0 ${VW} ${VH}" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-  <defs><linearGradient id="cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/><stop offset="1" stop-color="#F5D9BE" stop-opacity="0.55"/></linearGradient>
-  <linearGradient id="seaG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FD0C8"/><stop offset="1" stop-color="#157F86"/></linearGradient>
-  <linearGradient id="glit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A8" stop-opacity="0.9"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></linearGradient></defs>`;
+  <defs><linearGradient id="cloth-${land ? 'l' : 'p'}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/><stop offset="1" stop-color="#F5D9BE" stop-opacity="0.55"/></linearGradient>
+  <linearGradient id="seaG-${land ? 'l' : 'p'}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7FD0C8"/><stop offset="1" stop-color="#157F86"/></linearGradient>
+  <linearGradient id="glit-${land ? 'l' : 'p'}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE9A8" stop-opacity="0.9"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></linearGradient></defs>`;
   const hz = land ? 640 : 900;
   // far kingdom: hills, terraces, the lake, the plum tower, the beacon peak, the castle
-  const peakX = land ? 1360 : 800; const towerX = land ? 470 : 250; const castleX = land ? 130 : 90;
+  const peakX = land ? 1320 : 790; const towerX = land ? 470 : 520; const castleX = land ? 130 : 60;
   s += hill([[0, hz], [0, hz - 160], [200, hz - 250], [420, hz - 120], [640, hz - 210], [900, hz - 90], [1100, hz - 280], [peakX - 140, hz - 230], [peakX, hz - 330], [peakX + 120, hz - 250], [VW, hz - 160], [VW, hz]], F(fog, '#8E5AA8', 0.28));
   s += hill([[peakX, hz - 330], [peakX + 120, hz - 250], [peakX + 20, hz - 270]], F(fog, '#FFFFFF', 0.2));
   s += hill([[0, hz], [0, hz - 110], [260, hz - 150], [560, hz - 70], [900, hz - 130], [1240, hz - 80], [VW, hz - 120], [VW, hz]], F(fog, '#5A2A63', 0.45));
@@ -99,9 +99,9 @@ export function titleSvg(orient, L) {
   // lake with a shine
   s += `<polygon points="${[[620, hz - 20], [880, hz - 20], [940, hz + 10], [560, hz + 10]].map((p) => p.join(',')).join(' ')}" fill="#3FB6B0"/><polygon points="${[[680, hz - 14], [840, hz - 14], [860, hz]].map((p) => p.join(',')).join(' ')}" fill="#8FDCD3" opacity="0.7"/>`;
   // the sea
-  s += `<polygon points="0,${hz} ${VW},${hz} ${VW},${VH} 0,${VH}" fill="url(#seaG)"/>`;
+  s += `<polygon points="0,${hz} ${VW},${hz} ${VW},${VH} 0,${VH}" fill="url(#seaG-${land ? 'l' : 'p'})"/>`;
   const sunX = (land ? 0.74 : 0.78) * VW;
-  s += `<polygon points="${sunX - 60},${hz} ${sunX + 60},${hz} ${sunX + 150},${VH} ${sunX - 150},${VH}" fill="url(#glit)" opacity="0.5"/>`;
+  s += `<polygon points="${sunX - 60},${hz} ${sunX + 60},${hz} ${sunX + 150},${VH} ${sunX - 150},${VH}" fill="url(#glit-${land ? 'l' : 'p'})" opacity="0.5"/>`;
   for (let i = 0; i < 26; i += 1) { const y = hz + 16 + i * ((VH - hz - 120) / 26); const w = 40 + i * 10; const x = sunX + Math.sin(i * 2.3) * (30 + i * 6); s += `<rect x="${x - w / 2}" y="${y}" width="${w}" height="${3 + i * 0.25}" rx="2" fill="#FFF4E6" opacity="${0.35 - i * 0.008}"/>`; }
   // sails on the water
   const boat = (x, y, sc, body, sail) => `<g class="pp-boat" transform="translate(${x} ${y}) scale(${sc})"><polygon points="-70,0 70,0 52,24 -52,24" fill="${body}"/><polygon points="-70,0 70,0 66,-8 -66,-8" fill="#FFF4E6"/><rect x="-3" y="-190" width="6" height="190" fill="#FFF4E6"/><polygon points="6,-186 6,-20 96,-20" fill="${sail}"/><polygon points="-6,-170 -6,-20 -70,-20" fill="#FFF4E6"/></g>`;
@@ -114,13 +114,13 @@ export function titleSvg(orient, L) {
   s += `<path class="pp-bunting" d="M${qx + 37},${qy - 60} Q${qx + qw / 2},${qy + 30} ${qx + qw - 32},${qy - 66}" stroke="#5A2A63" stroke-width="3" fill="none"/>`;
   for (let i = 1; i < 10; i += 1) { const t = i / 10; const px = (qx + 37) * (1 - t) * (1 - t) + 2 * (1 - t) * t * (qx + qw / 2) + t * t * (qx + qw - 32); const py = (qy - 60) * (1 - t) * (1 - t) + 2 * (1 - t) * t * (qy + 30) + t * t * (qy - 66); s += `<polygon class="pp-flagtri" points="${px - 13},${py} ${px + 13},${py} ${px},${py + 32}" fill="${['#F26B5B', '#2BB0A8', '#FFE9A8', '#FFF4E6', '#F5A27A'][i % 5]}"/>`; }
   if (land) {
-    s += `<line x1="${towerX + 38}" y1="${hz - 440}" x2="${towerX + 40}" y2="200" stroke="#5A2A63" stroke-width="3"/><line x1="${peakX}" y1="${hz - 470}" x2="${peakX}" y2="170" stroke="#5A2A63" stroke-width="3"/>`;
-    s += bannerSvg(towerX + 40, peakX, 70, 26, 130, 112);
+    s += `<line x1="${towerX + 38}" y1="${hz - 440}" x2="${towerX + 40}" y2="200" stroke="#5A2A63" stroke-width="3"/><line x1="${peakX - 20}" y1="${hz - 440}" x2="${peakX - 70}" y2="150" stroke="#5A2A63" stroke-width="3"/>`;
+    s += bannerSvg(towerX + 40, peakX - 70, 70, 26, 130, 112);
   } else {
-    const px = 70; const py = 60;
-    s += `<line x1="${px - 20}" y1="${py}" x2="${px + 380}" y2="${py}" stroke="#5A2A63" stroke-width="8" stroke-linecap="round"/><circle cx="${px - 20}" cy="${py}" r="12" fill="#FFC857"/><circle cx="${px + 380}" cy="${py}" r="12" fill="#FFC857"/>`;
-    s += `<polygon class="pp-banner" points="${px},${py} ${px + 360},${py} ${px + 360},${py + 470} ${px + 180},${py + 400} ${px},${py + 470}" fill="#FFF4E6"/><polygon points="${px},${py} ${px + 360},${py} ${px + 360},${py + 470} ${px + 180},${py + 400} ${px},${py + 470}" fill="url(#cloth)"/><polygon points="${px},${py + 470} ${px + 180},${py + 400} ${px + 360},${py + 470} ${px + 360},${py + 490} ${px + 180},${py + 420} ${px},${py + 490}" fill="#E8A93A"/>`;
-    s += `<text class="pp-banner-text" font-size="104" x="${px + 180}" y="${py + 170}" text-anchor="middle">Princess</text><text class="pp-banner-text" font-size="124" x="${px + 180}" y="${py + 320}" text-anchor="middle">Path</text>`;
+    const px = 60; const py = 330;
+    s += `<line x1="${px - 30}" y1="${py}" x2="${px + 400}" y2="${py}" stroke="#5A2A63" stroke-width="8" stroke-linecap="round"/><circle cx="${px - 30}" cy="${py}" r="12" fill="#FFC857"/><circle cx="${px + 400}" cy="${py}" r="12" fill="#FFC857"/><line x1="${px + 400}" y1="${py}" x2="${peakX - 20}" y2="${hz - 330}" stroke="#5A2A63" stroke-width="3"/>`;
+    s += `<g class="pp-banner"><polygon points="${px},${py} ${px + 370},${py} ${px + 370},${py + 430} ${px + 185},${py + 360} ${px},${py + 430}" fill="#FFF4E6"/><polygon points="${px},${py} ${px + 370},${py} ${px + 370},${py + 430} ${px + 185},${py + 360} ${px},${py + 430}" fill="url(#cloth-${land ? 'l' : 'p'})"/><polygon points="${px},${py + 430} ${px + 185},${py + 360} ${px + 370},${py + 430} ${px + 370},${py + 448} ${px + 185},${py + 378} ${px},${py + 448}" fill="#E8A93A"/></g>`;
+    s += `<text class="pp-banner-text" font-size="96" x="${px + 185}" y="${py + 150}" text-anchor="middle">Princess</text><text class="pp-banner-text" font-size="118" x="${px + 185}" y="${py + 290}" text-anchor="middle">Path</text>`;
   }
   s += '</svg>';
   return s;

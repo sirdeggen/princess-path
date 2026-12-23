@@ -62,7 +62,7 @@ export function createPlay(g) {
     next.hidden = true;
     act$.append(go, next);
     let friend = null;
-    if (gap) {
+    if (gap && puzzle.needs.length === 1) {
       const person = CAST[needs.helper];
       friend = button({ icon: null, label: `Back to ${person.name}`, kind: 'coral', size: 'big', cls: 'pp-friend', aria: `Back to ${person.name}`, portrait: '<span></span>', onPress: () => { g.go(F.backToFriend(n)); } });
       friend.hidden = true;
@@ -327,14 +327,13 @@ export function createPlay(g) {
     const seq = [];
     if (mend && g.line(`${id}.back`)) seq.push(`${id}.back`);
     if (!replay || true) seq.push(...intro);
-    if (gap) {
-      later(() => { friend.hidden = false; reveal(friend); }, 600);
-    }
+    if (friend) later(() => { friend.hidden = false; reveal(friend); }, 600);
+    if (gap && !friend) later(() => { const kb = g.ui.querySelector('[aria-label="Kingdom"]'); if (kb) { kb.classList.add('pp-nudge'); later(() => kb.classList.remove('pp-nudge'), 6000); } }, 1200);
     g.narr.sequence(seq, { gap: 200 }).then(async (ok) => {
       if (!ok || sc.dead) return;
       if (gap) { await g.narr.sequence([`${id.slice(0, 2)}k.gap1`, `${id.slice(0, 2)}k.gap2`], { gap: 200 }); }
     });
-    if (puzzle.kind === 'beacon' && puzzle.id === 'c5k' && F.giftMissing(g.save, id)) later(() => g.narr.say('c5k.dad'), 100);
+    if (puzzle.id === 'c5k' && gap) later(() => g.narr.say('c5k.dad'), 9000);
     if (ps.whole) enterWhole();
     g.fire('puzzle');
   };

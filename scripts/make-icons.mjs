@@ -21,20 +21,24 @@ function blend(img, x, y, r, g, b, a) {
   img.data[i + 3] = out * 255;
 }
 
-const PAPER = [245, 239, 228, 255];
-const BIRCH = [230, 213, 184, 255];
-const OAK = [201, 167, 124, 255];
-const WALNUT = [94, 70, 50, 255];
-const SAGE = [157, 176, 143, 255];
-const OCHRE = [212, 168, 87, 255];
+const hex = (h, a = 255) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16), a];
 
-function fillSolid(img, color) {
-  const [r, g, b, a] = color;
-  for (let i = 0; i < img.data.length; i += 4) {
-    img.data[i] = r;
-    img.data[i + 1] = g;
-    img.data[i + 2] = b;
-    img.data[i + 3] = a;
+/** A vertical gradient over the whole image: stops are [position 0..1, '#rrggbb']. */
+function fillGradient(img, stops) {
+  for (let y = 0; y < img.h; y += 1) {
+    const t = y / (img.h - 1);
+    let i = 0;
+    while (i < stops.length - 2 && t > stops[i + 1][0]) i += 1;
+    const [t0, c0] = stops[i];
+    const [t1, c1] = stops[i + 1];
+    const k = Math.max(0, Math.min(1, (t - t0) / (t1 - t0)));
+    const a = hex(c0);
+    const b = hex(c1);
+    for (let x = 0; x < img.w; x += 1) {
+      const o = (y * img.w + x) * 4;
+      for (let c = 0; c < 3; c += 1) img.data[o + c] = a[c] + (b[c] - a[c]) * k;
+      img.data[o + 3] = 255;
+    }
   }
 }
 
@@ -115,35 +119,31 @@ function fillPoly(img, pts, color) {
   }
 }
 
+/** The icon: a sunset sky, two faceted teal hills, a path of cream stones up to a beacon with a gold flame. */
 function drawScene(img, pad) {
-  const s = img.w;
-  const u = (n) => pad + (n / 100) * (s - pad * 2);
-  const span = s - pad * 2;
-  fillCircle(img, u(68), u(28), span * 0.1, OCHRE);
-  fillEllipse(img, u(50), u(74), span * 0.4, span * 0.14, SAGE);
-  fillPoly(img, [
-    [u(30), u(58)],
-    [u(70), u(58)],
-    [u(70), u(82)],
-    [u(30), u(82)],
-  ], PAPER);
-  fillPoly(img, [
-    [u(24), u(60)],
-    [u(50), u(36)],
-    [u(76), u(60)],
-  ], OAK);
-  fillPoly(img, [
-    [u(45), u(68)],
-    [u(55), u(68)],
-    [u(55), u(82)],
-    [u(45), u(82)],
-  ], WALNUT);
+  const span = img.w - pad * 2;
+  const u = (n) => pad + (n / 100) * span;
+  const poly = (pts, color) => fillPoly(img, pts.map(([x, y]) => [u(x), u(y)]), hex(color));
+  fillCircle(img, u(68), u(33), span * 0.2, hex('#FFE9A8', 60));
+  fillCircle(img, u(68), u(33), span * 0.146, hex('#FFE9A8'));
+  poly([[-60, 160], [-60, 68], [0, 68], [26, 52], [50, 68], [72, 58], [100, 74], [160, 74], [160, 160]], '#2BB0A8');
+  poly([[-60, 160], [-60, 82], [0, 82], [30, 72], [60, 84], [100, 70], [160, 70], [160, 160]], '#0E5E66');
+  for (const [cx, cy] of [[22, 88], [36, 82], [50, 86], [63, 79], [74, 73]]) poly([[cx, cy - 4], [cx + 5, cy], [cx, cy + 4], [cx - 5, cy]], '#FFF4E6');
+  // the beacon tower: lit face and shade face, a coral roof band, a gold flame and three rays
+  poly([[23, 62], [34, 58], [34, 36], [23, 40]], '#FFF4E6');
+  poly([[34, 58], [44, 62], [44, 40], [34, 36]], '#F5A27A');
+  poly([[21, 41], [34, 28], [47, 41], [34, 36]], '#F26B5B');
+  poly([[34, 12], [40, 22], [34, 30], [28, 22]], '#FFC857');
+  poly([[34, 17], [37, 23], [34, 27], [31, 23]], '#FFF4D6');
+  poly([[22, 14], [27, 18], [26, 20], [21, 16]], '#FFC857');
+  poly([[46, 14], [41, 18], [42, 20], [47, 16]], '#FFC857');
+  poly([[33, 3], [35, 3], [35, 9], [33, 9]], '#FFC857');
 }
 
 function render(size, maskable) {
   const img = create(size, size);
-  fillSolid(img, BIRCH);
-  drawScene(img, maskable ? size * 0.18 : size * 0.08);
+  fillGradient(img, [[0, '#FFB38F'], [0.55, '#F26B5B'], [1, '#5A2A63']]);
+  drawScene(img, maskable ? size * 0.12 : 0);
   return img;
 }
 

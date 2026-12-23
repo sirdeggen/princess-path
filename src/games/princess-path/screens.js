@@ -210,7 +210,9 @@ export function createScreens(g, play) {
     g.persist();
     let offerPause = false;
     if (t.lit) offerPause = g.sitting.rested() && n >= 3;
-    buildVista('rest', { chapter: n, lit: true });
+    let placeChipR = null; let rv = null;
+    buildVista('rest', { chapter: n, lit: true, onPick: (pick) => placeChipR?.(pick) }).then((v) => { rv = v; });
+    placeChipR = chipUI(s);
     const row = document.createElement('div'); row.className = 'pp-restrow'; s.appendChild(row);
     const fill = (pause) => {
       row.replaceChildren();
@@ -232,10 +234,22 @@ export function createScreens(g, play) {
     if (n === 5 && t.lit && !g.save.story.finale) { g.save.story.finale = true; g.persist(); g.later(() => g.narr.sequence(['fin.1', 'fin.2', 'fin.3', c.rest], { gap: 500 }), 1500); }
   }
   function restAct(id, n) {
-    if (id === 'stay') g.go({ scene: 'kingdom', from: { scene: 'rest', chapter: n } });
+    if (id === 'stay') stay(n);
     else if (id === 'next') g.go(F.restNext(n));
     else if (id === 'visit') g.go({ scene: 'kingdom', from: { scene: 'rest', chapter: n } });
     else g.go({ scene: 'free' });
+  }
+
+  function stay(n) {
+    const s = g.screenEl;
+    g.narr.hide();
+    if (!s.querySelector('.pp-turnl')) {
+      const bl = document.createElement('div'); bl.className = 'pp-bl pp-turnl'; bl.appendChild(button({ icon: 'turnLeft', label: 'Turn left', kind: 'plum', size: 'sq84', repeat: true, onPress: () => vista?.turn(-1) }));
+      const br = document.createElement('div'); br.className = 'pp-br'; br.appendChild(button({ icon: 'turnRight', label: 'Turn right', kind: 'plum', size: 'sq84', repeat: true, onPress: () => vista?.turn(1) }));
+      s.append(bl, br);
+    }
+    g.narr.say('kingdom.open');
+    void n;
   }
 
   function kingdom(t) {
@@ -246,10 +260,21 @@ export function createScreens(g, play) {
     common(s, { kingdom: false });
     const close = button({ icon: 'close', label: 'Close', kind: 'gold', size: 'sq72', aria: 'Close', cls: 'pp-closek', onPress: () => g.go(from.scene === 'puzzle' ? { scene: 'puzzle', id: from.id } : from.scene === 'rest' ? { scene: 'rest', chapter: from.chapter } : { scene: 'title' }) });
     s.appendChild(close);
-    buildVista('kingdom', { chapter: n, onPick: (pick) => placeChip(pick) });
+    let kv = null;
+    buildVista('kingdom', { chapter: n, onPick: (pick) => placeChip(pick) }).then((v) => { kv = v; });
     g.narr.say('kingdom.open');
+    const bl = document.createElement('div'); bl.className = 'pp-bl'; bl.appendChild(button({ icon: 'turnLeft', label: 'Turn left', kind: 'plum', size: 'sq84', repeat: true, onPress: () => kv?.turn(-1) }));
+    const br = document.createElement('div'); br.className = 'pp-br'; br.appendChild(button({ icon: 'turnRight', label: 'Turn right', kind: 'plum', size: 'sq84', repeat: true, onPress: () => kv?.turn(1) }));
+    s.append(bl, br);
+    const placeChip = chipUI(s);
+    S.placeChip = placeChip;
+  }
+
+
+  /** The plum chip that names a place on the model and offers Visit and Go here. */
+  function chipUI(s) {
     const chip = document.createElement('div'); chip.className = 'pp-chip'; chip.hidden = true; s.appendChild(chip);
-    function placeChip(pick) {
+    return function placeChip(pick) {
       chip.hidden = false; chip.replaceChildren();
       const c = chapterOf(pick.chapter);
       const name = document.createElement('div'); name.className = 'name'; name.textContent = c.place;
@@ -257,14 +282,12 @@ export function createScreens(g, play) {
       const btns = document.createElement('div'); btns.className = 'btns';
       if (P.openChapter(g.save, c.n)) {
         const solved = c.puzzles.filter((id) => P.isSolved(g.save, id));
-        const goHere = button({ icon: 'go', label: 'Go here', kind: 'gold', size: 'wide', aria: 'Go here', onPress: () => g.go(chapterEntry(c.n)) });
-        btns.appendChild(goHere);
+        btns.appendChild(button({ icon: 'go', label: 'Go here', kind: 'gold', size: 'wide', aria: 'Go here', onPress: () => g.go(chapterEntry(c.n)) }));
         if (solved.length) { const vis = document.createElement('div'); vis.className = 'visit'; for (const id of solved) vis.appendChild(button({ icon: 'walk', label: id.toUpperCase(), kind: 'plum', size: 'sq72', aria: `Visit ${id}`, onPress: () => g.go({ scene: 'puzzle', id, replay: true }) })); btns.appendChild(vis); }
       } else { const t2 = document.createElement('div'); t2.className = 'quiet'; t2.textContent = 'Not yet.'; btns.appendChild(t2); }
-      if (g.save.crossing[c.n] && !P.isSolved(g.save, c.help)) { const w = button({ icon: 'help', label: `Help ${helperName(c.n)}`, kind: 'coral', size: 'wide', aria: `Help ${helperName(c.n)}`, onPress: () => g.go({ scene: 'puzzle', id: c.help }) }); btns.appendChild(w); g.narr.say('kingdom.waiting'); }
+      if (g.save.crossing[c.n] && !P.isSolved(g.save, c.help)) { btns.appendChild(button({ icon: 'help', label: `Help ${helperName(c.n)}`, kind: 'coral', size: 'wide', aria: `Help ${helperName(c.n)}`, onPress: () => g.go({ scene: 'puzzle', id: c.help }) })); g.narr.say('kingdom.waiting'); }
       chip.appendChild(btns);
-    }
-    S.placeChip = placeChip;
+    };
   }
 
   function freePlay() {
