@@ -145,7 +145,7 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
     const t = target || { scene: 'title' };
     g.target = t;
     switch (t.scene) {
-      case 'puzzle': g.chapter = puzzleById(t.id)?.chapter || g.chapter; play.enter(t.id, { replay: t.replay, mend: t.mend }); break;
+      case 'puzzle': g.chapter = puzzleById(t.id)?.chapter || g.chapter; play.enter(t.id, { replay: t.replay, mend: t.mend, back: t.back }); break;
       default: screens.enter(t); break;
     }
   };

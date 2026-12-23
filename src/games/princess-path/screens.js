@@ -203,8 +203,10 @@ export function createScreens(g, play) {
     act.append(help, walk); act.hidden = true;
     try { help.querySelector('.pp-portrait').replaceChildren(portrait(c.helper, person.hair, 96)); } catch { /* the name is enough */ }
     const mine = g.token;
-    g.narr.sequence([`${c.cross}.meet1`, `${c.cross}.meet2`, `${c.cross}.meet3`].filter((x) => line(x)), { gap: 250 }).then(() => { if (mine === g.token) { act.hidden = false; reveal(help); reveal(walk); } });
-    g.later(() => { if (mine === g.token && act.hidden) { act.hidden = false; reveal(help); reveal(walk); } }, 7000);
+    // a child who already knows what she wants does not wait for the whole story: the choices appear after the first line
+    const showChoices = () => { if (mine === g.token && act.hidden) { act.hidden = false; reveal(help); reveal(walk); } };
+    g.narr.sequence([`${c.cross}.meet1`, `${c.cross}.meet2`, `${c.cross}.meet3`].filter((x) => line(x)), { gap: 250 }).then(showChoices);
+    g.later(showChoices, 1700);
   }
 
   // ---- resting scene and the kingdom view
@@ -256,6 +258,14 @@ export function createScreens(g, play) {
       const bl = document.createElement('div'); bl.className = 'pp-bl pp-turnl'; bl.appendChild(button({ icon: 'turnLeft', label: 'Turn left', kind: 'plum', size: 'sq84', repeat: true, onPress: () => vista?.turn(-1) }));
       const br = document.createElement('div'); br.className = 'pp-br'; br.appendChild(button({ icon: 'turnRight', label: 'Turn right', kind: 'plum', size: 'sq84', repeat: true, onPress: () => vista?.turn(1) }));
       s.append(bl, br);
+    }
+    // the three choices step aside while she looks; a small pill brings them back
+    const row = s.querySelector('.pp-restrow');
+    if (row && !s.querySelector('.pp-choosepill')) {
+      row.classList.add('away');
+      const pill = document.createElement('div'); pill.className = 'pp-restrow pp-choosepill';
+      pill.appendChild(button({ icon: 'go', label: 'Choose', kind: 'plum', size: 'wide', aria: 'Choose', onPress: () => { pill.remove(); row.classList.remove('away'); g.narr.hide(); } }));
+      s.appendChild(pill); reveal(pill.firstChild);
     }
     g.narr.say('kingdom.open');
   }

@@ -33,7 +33,7 @@ function cleanResume(raw) {
   if (Number.isInteger(raw.chapter) && raw.chapter >= 1 && raw.chapter <= 5) r.chapter = raw.chapter;
   if (raw.scene === 'puzzle' && !r.id) return null;
   if ((raw.scene === 'card' || raw.scene === 'crossing' || raw.scene === 'rest') && !r.chapter) return null;
-  if (raw.scene === 'puzzle') r.moves = cleanMoves(raw.moves);
+  if (raw.scene === 'puzzle') { r.moves = cleanMoves(raw.moves); if (typeof raw.back === 'string' && PUZZLE_IDS.includes(raw.back) && raw.back !== r.id) r.back = raw.back; }
   return r;
 }
 

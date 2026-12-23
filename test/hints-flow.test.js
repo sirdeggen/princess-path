@@ -153,3 +153,16 @@ test('the gap button goes to any friend still missing, not only when exactly one
   assert.equal(F.missingFriend(save, c5k), null);
   assert.equal(F.missingFriend(P.defaultSave(), puzzleById('c1a')), null);
 });
+
+test('flow: a friend mended from a gap at another beacon leads back to that beacon, and the save keeps the way back', () => {
+  const s = P.defaultSave();
+  s.crossing[1] = 'walkon'; s.puzzles.c1k = 1;
+  assert.deepEqual(F.backToFriend(1, 'c5k'), { scene: 'puzzle', id: 'c1h', mend: true, back: 'c5k' });
+  const nx = F.nextAfterSolved(s, 'c1h', { back: 'c5k' });
+  assert.equal(nx.label, 'Back to the beacon');
+  assert.deepEqual(nx.go, { scene: 'puzzle', id: 'c5k' });
+  assert.equal(F.nextAfterSolved(s, 'c1h').label, 'Back to the kingdom');
+  const r = P.sanitize({ v: 2, resume: { scene: 'puzzle', id: 'c1h', moves: [], back: 'c5k' } }).resume;
+  assert.equal(r.back, 'c5k');
+  assert.equal(P.sanitize({ v: 2, resume: { scene: 'puzzle', id: 'c1h', moves: [], back: 'zz' } }).resume.back, undefined);
+});

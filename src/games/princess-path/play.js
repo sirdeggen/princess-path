@@ -22,7 +22,7 @@ export function createPlay(g) {
     get state() { return P.hist ? P.hist.state : null; },
   };
 
-  P.enter = async (id, { replay = false, mend = false } = {}) => {
+  P.enter = async (id, { replay = false, mend = false, back = null } = {}) => {
     P.exit();
     const puzzle = puzzleById(id);
     if (!puzzle) { g.go({ scene: 'title' }); return; }
@@ -34,8 +34,9 @@ export function createPlay(g) {
     const held = giftsOf(g.save);
     const gifts = held;
     const saved = g.save.resume && g.save.resume.scene === 'puzzle' && g.save.resume.id === id && !replay ? g.save.resume.moves : [];
+    const comeFrom = back || (g.save.resume && g.save.resume.scene === 'puzzle' && g.save.resume.id === id && !replay ? g.save.resume.back : null) || null;
     const hist = createHistory(puzzle, gifts, saved);
-    P.id = id; P.puzzle = puzzle; P.hist = hist; P.replay = replay; P.phase = 'play'; P.active = true; P.n = n;
+    P.id = id; P.puzzle = puzzle; P.hist = hist; P.replay = replay; P.phase = 'loading'; P.active = true; P.n = n;
     g.sky.set(n, { mode: 'puzzle' });
     g.sfx.bed(n);
     const gap = F.giftMissing(g.save, id);
@@ -64,7 +65,7 @@ export function createPlay(g) {
     let friend = null;
     if (gap && needs) {
       const person = CAST[needs.helper];
-      friend = button({ icon: null, label: `Back to ${person.name}`, kind: 'coral', size: 'big', cls: 'pp-friend', aria: `Back to ${person.name}`, portrait: '<span></span>', onPress: () => { g.go(F.backToFriend(needs.n)); } });
+      friend = button({ icon: null, label: `Back to ${person.name}`, kind: 'coral', size: 'big', cls: 'pp-friend', aria: `Back to ${person.name}`, portrait: '<span></span>', onPress: () => { g.go(F.backToFriend(needs.n, id)); } });
       friend.hidden = true;
       ui.appendChild(friend);
       try { friend.querySelector('.pp-portrait').replaceChildren(portrait(needs.helper, person.hair, 96)); } catch { /* the name is enough */ }
@@ -162,7 +163,7 @@ export function createPlay(g) {
     }
     function save() {
       if (P.replay) return;
-      g.save.resume = { scene: 'puzzle', id, moves: hist.moves.map((m) => [...m]) };
+      g.save.resume = { scene: 'puzzle', id, moves: hist.moves.map((m) => [...m]), ...(comeFrom ? { back: comeFrom } : {}) };
       g.persist();
     }
     function changed() {
@@ -311,6 +312,8 @@ export function createPlay(g) {
     async function startWalk() {
       if (walking || !ps.whole) return;
       walking = true; P.phase = 'walk'; go.hidden = true; clearTimeout(wholeTimer);
+      // the walk is hers alone: the turning, Undo and Hint buttons rest until she arrives
+      bl.classList.add('dim'); br.classList.add('dim');
       ps.setPose('audrey', 'idle');
       if (puzzle.kind === 'help') {
         await Promise.race([g.narr.sequence([`${id}.go1`, `${id}.go2`], { gap: 120 }), new Promise((r) => later(r, 4800))]);
@@ -331,12 +334,12 @@ export function createPlay(g) {
       if (puzzle.kind === 'beacon') g.sfx.beacon(); else if (puzzle.kind === 'help') g.sfx.gift(); else g.sfx.whole();
       if (!P.replay) {
         g.save.puzzles[id] = 1;
-        g.save.resume = { scene: 'puzzle', id, moves: [] };
+        g.save.resume = { scene: 'puzzle', id, moves: [], ...(comeFrom ? { back: comeFrom } : {}) };
         g.persist();
       }
       const lines = F.puzzleLines(id).done.filter((x) => g.line(x));
       g.narr.sequence(lines, { gap: 300 });
-      const nx = F.nextAfterSolved(g.save, id, { replay: P.replay });
+      const nx = F.nextAfterSolved(g.save, id, { replay: P.replay, back: comeFrom });
       next.querySelector('.pp-lab').textContent = nx.label;
       next.setAttribute('aria-label', nx.label);
       later(() => reveal(next), 1500);
@@ -359,6 +362,9 @@ export function createPlay(g) {
       if (gap) { await g.narr.sequence([`${id.slice(0, 2)}k.gap1`, `${id.slice(0, 2)}k.gap2`], { gap: 200 }); }
     });
     if (puzzle.id === 'c5k' && gap) later(() => g.narr.say('c5k.dad'), 9000);
+    // she may touch the board once the screen has settled (the shared tap guard ignores new fingers for a moment)
+    if (!P.replay) save();
+    later(() => { if (P.phase === 'loading') P.phase = 'play'; }, 340);
     if (ps.whole) enterWhole();
     g.fire('puzzle');
   };

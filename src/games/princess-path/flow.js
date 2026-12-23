@@ -32,7 +32,7 @@ export function resumeTarget(save) {
  * After a puzzle is finished, the one button that appears: { label, go }. Replays (opened from the kingdom) go
  * back to the kingdom.
  */
-export function nextAfterSolved(save, id, { replay = false } = {}) {
+export function nextAfterSolved(save, id, { replay = false, back = null } = {}) {
   const n = chapterNo(id);
   if (replay) return { label: 'Back to the kingdom', go: { scene: 'kingdom', from: { scene: 'rest', chapter: n } } };
   const c = chapterOf(n);
@@ -40,6 +40,8 @@ export function nextAfterSolved(save, id, { replay = false } = {}) {
   if (s === 'a') return { label: 'Next island', go: { scene: 'puzzle', id: c.puzzles[1] } };
   if (s === 'b') return { label: 'Next', go: { scene: 'crossing', chapter: n } };
   if (s === 'h') {
+    // she came here from a gap at another beacon: the way on is back to that beacon
+    if (back && !isSolved(save, back)) return { label: 'Back to the beacon', go: { scene: 'puzzle', id: back } };
     if (isSolved(save, c.lamp)) return { label: 'Back to the kingdom', go: { scene: 'kingdom', from: { scene: 'rest', chapter: n } } };
     return { label: save.crossing[n] === 'walkon' ? 'Back to the beacon' : 'Next island', go: { scene: 'puzzle', id: c.lamp } };
   }
@@ -49,8 +51,8 @@ export function nextAfterSolved(save, id, { replay = false } = {}) {
 /** After the crossing choice. */
 export const afterCrossing = (n, choice) => ({ scene: 'puzzle', id: chapterOf(n).puzzles[choice === 'help' ? 2 : 3] });
 
-/** The button on a gap: back to the child, who is at the crossing of that chapter. */
-export const backToFriend = (n) => ({ scene: 'puzzle', id: chapterOf(n).help, mend: true });
+/** The button on a gap: back to the child, who is at the crossing of that chapter. `from` is the beacon she left. */
+export const backToFriend = (n, from = null) => ({ scene: 'puzzle', id: chapterOf(n).help, mend: true, ...(from ? { back: from } : {}) });
 
 /** The three equal buttons of a resting scene. The last chapter swaps the middle one. */
 export function restButtons(n) {
