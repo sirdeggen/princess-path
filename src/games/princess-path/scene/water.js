@@ -2,6 +2,7 @@
 // fog colour at the far edge so it melts into the CSS sky. Also the cloud sea of the two high chapters.
 import * as THREE from 'three';
 import { TIME } from './glow.js';
+import { mix } from './tokens.js';
 
 export function waterPlane(L, { y = -1.4, size = 60, centre = { x: 0, z: 0 }, alpha = 0.86, sunLine = 0 } = {}) {
   const [shallow, deep] = L.water;
@@ -104,4 +105,14 @@ export function cloudSea(L, { y = -2.6, size = 70 } = {}) {
   g.userData.mat = mat;
   g.userData.tick = () => false;
   return g;
+}
+
+/** A cloud sea for any chapter: the two high chapters have their own colours, the others take them from their haze. */
+export function cloudSeaFor(L, opts) {
+  const cloud = L.cloud || [mix(L.fog, '#FFFFFF', 0.4), mix(L.fog, L.stone.shade, 0.5)];
+  return cloudSea({ ...L, cloud }, opts);
+}
+/** Keep the cloud sea's horizon in step with the screen. */
+export function cloudHorizon(sea, H, ratio, share = 0.3) {
+  const u = sea.userData.mat.uniforms; u.uHorizonPx.value = share * H * ratio; u.uResY.value = H * ratio;
 }

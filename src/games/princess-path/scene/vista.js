@@ -1,7 +1,8 @@
 // Wide shots that are not puzzles: the prologue panels, the chapter card, the crossing. Each one is a small tableau in the
 // same faceted style, laid out for the screen shape, with Audrey at 28 percent of the screen height or more.
 import * as THREE from 'three';
-import { createKit } from './kit.js';
+import { createKit, cached } from './kit.js';
+import { cloudSeaFor, cloudHorizon } from './water.js';
 import { box } from './build.js';
 import { dressing, groundPoint, goalProp, plinth, GROUND, cone, cyl, lam } from './set.js';
 import { makeEmber, makeFigure, glowTexture } from './figures.js';
@@ -101,6 +102,7 @@ export function createVista(stage, kind, opts) {
     stage.setYaw(0, true);
     layoutFn(W, H, s);
     v.afterLayout?.(W, H, s);
+    if (v.sea) cloudHorizon(v.sea, H, stage.renderer.getPixelRatio(), 0.34);
     if (dress) dress.relayout(focus, W / s, H / s, H, stage.renderer.getPixelRatio(), 0.45);
     stage.invalidate(600);
   }
@@ -194,6 +196,8 @@ export function createVista(stage, kind, opts) {
     if (room) {
       // the tower room: a tiled floor, two walls, an arched window on the north wall, a hearth, a rug
       // long warm floorboards, not a chessboard: the room is a place people live in
+      const seaP = cloudSeaFor(L, { y: -2.4, size: 90 }); root.add(seaP); v.sea = seaP;
+      const rockP = new THREE.Mesh(cached('prorock', () => { const k = new THREE.ConeGeometry(3.7, 3.4, 8); k.rotateX(Math.PI); return k; }), kit.rock); rockP.position.set(0, -0.45 - 1.7, 0); rockP.castShadow = true; root.add(rockP);
       const boards = ['#C98B5A', '#BE7F52', '#D49A68', '#C48458'].map((c) => lam(c));
       for (let j = -3; j <= 3; j += 1) root.add(box(7, 0.3, 0.97, boards[(j + 3) % 4], 0, -0.3, j));
       const wallShape = new THREE.Shape(); wallShape.moveTo(-3.5, 0); wallShape.lineTo(3.5, 0); wallShape.lineTo(3.5, 4.8); wallShape.lineTo(-3.5, 4.8); wallShape.closePath();
@@ -217,7 +221,7 @@ export function createVista(stage, kind, opts) {
       shelf.add(box(0.5, 2.4, 2.0, lam('#6B3F2E'), 0, 0, 0));
       for (let r = 0; r < 4; r += 1) { for (let b = 0; b < 8; b += 1) { const bh = 0.36 + ((b * 7 + r) % 3) * 0.06; shelf.add(box(0.3, bh, 0.14, lam(['#F26B5B', '#2BB0A8', '#FFC857', '#8E5AA8', '#F5A27A'][(b + r * 2) % 5]), 0.27, 0.1 + r * 0.55, -0.85 + b * 0.22)); } shelf.add(box(0.46, 0.04, 1.96, lam('#4A2A20'), 0, 0.02 + r * 0.55, 0)); }
       shelf.position.set(-3.3, 0, 2.2); root.add(shelf);
-      for (const [lx, lz] of [[-1.3, 0.9], [1.9, -0.8]]) {
+      for (const [lx, lz] of [[-2.5, 0.2], [1.9, -0.8]]) {
         const cord = box(0.02, 1.7, 0.02, kit.brass, lx, 3.2, lz); root.add(cord);
         const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), new THREE.MeshBasicMaterial({ color: '#FFE9A8' })); lamp.position.set(lx, 3.1, lz); root.add(lamp);
         const lh = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#FFC857', transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false })); lh.scale.set(2.2, 2.2, 1); lh.position.set(lx, 3.1, lz); root.add(lh);
@@ -232,9 +236,9 @@ export function createVista(stage, kind, opts) {
         const wc = stage.project(new THREE.Vector3(0, 1.9, -3.8));
         beacons.forEach((t, i) => { const rx = (wc.x - W / 2) / s + (i - 2) * 0.34; const uy = (H / 2 - wc.y) / s - 0.35 + Math.sin(i * 1.7) * 0.12; t.position.copy(groundPoint(focus, rx, uy, -2.4)); t.scale.setScalar(1.0); });
       };
-      m.group.position.set(panel === 0 ? -0.9 : -0.5, 0, panel === 0 ? -2.6 : 0.0);
+      m.group.position.set(panel === 0 ? 1.45 : -0.5, 0, panel === 0 ? 0.55 : 0.0);
       a.group.position.set(0.9, 0, 0.7);
-      if (panel === 0) { m.faceTo = Math.PI * 0.62; a.group.visible = false; m.setPose('idle'); }
+      if (panel === 0) { m.faceTo = Math.PI / 4 + 0.35; a.group.visible = false; m.setPose('idle'); }
       else if (panel === 1) { m.faceTo = Math.PI * 0.75; a.faceTo = -Math.PI * 0.25; m.group.position.set(-0.75, 0, 0.75); a.group.position.set(0.55, 0, -0.55); }
       else { m.group.visible = false; a.group.position.set(-0.9, 0, 0.4); }
     }

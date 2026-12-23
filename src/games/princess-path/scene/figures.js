@@ -121,7 +121,7 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
   torso.add(chest);
   if (spec.topStyle === 'vest') { torso.add(at(cyl(0.23, 0.265, 0.1, lam(spec.top), 8), 0, bodyH + 0.08, 0)); }
   if (spec.topStyle === 'jersey') for (let i = 0; i < 4; i += 1) torso.add(at(cyl(0.275 - i * 0.008, 0.28 - i * 0.008, 0.03, lam('#FFF4E6'), 8), 0, 0.08 + i * 0.09, 0));
-  const beltY = spec.topStyle === 'gown' ? 0.1 : 0.4; const beltR = 0.25 + (bottomR - 0.25) * Math.max(0, (bodyH - beltY - (spec.topStyle === 'gown' ? -0.5 : 0)) / bodyH) + 0.014;
+  const beltY = spec.topStyle === 'gown' ? 0.1 : 0.4; const beltR = 0.25 + (bottomR - 0.25) * Math.max(0, (bodyH + (spec.topStyle === 'gown' ? -0.5 : 0) - beltY) / bodyH) + 0.014;
   const belt = at(cyl(beltR, beltR + 0.004, 0.05, lam(spec.topStyle === 'tunic' ? '#E8A93A' : '#5A3A2E'), 8), 0, beltY, 0);
   if (['tunic', 'dress', 'gown', 'vest'].includes(spec.topStyle)) torso.add(belt);
   if (spec.buttons) for (let i = 0; i < 3; i += 1) torso.add(at(sphere(0.022, lam('#FFC857'), 5, 4), 0, 0.12 + i * 0.14, 0.34 - i * 0.0));
@@ -198,10 +198,11 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
     c.position.set(0, 0.145, 0.0); c.rotation.x = -0.08;
     headG.add(c);
   } else if (spec.crown === 'crown') {
+    // a small smooth crown that sits on the hair like a circlet, with five low points: it never pokes through the fringe
     const c = new THREE.Group();
-    const ring = new THREE.Mesh(cached('crn', () => new THREE.CylinderGeometry(0.255, 0.275, 0.1, 10, 1, true)), lam('#FFC857', { side: THREE.DoubleSide })); c.add(ring);
-    for (let i = 0; i < 5; i += 1) { const a = i * (PI * 2 / 5); const t = new THREE.Mesh(cached('crnt', () => new THREE.ConeGeometry(0.045, 0.14, 4)), lam('#FFE9A8')); t.position.set(Math.cos(a) * 0.26, 0.11, Math.sin(a) * 0.26); c.add(t); }
-    c.position.set(0, 0.2, 0); headG.add(c);
+    const ring = new THREE.Mesh(cached('crn', () => new THREE.CylinderGeometry(0.205, 0.225, 0.07, 12, 1, true)), lam('#FFC857', { side: THREE.DoubleSide })); c.add(ring);
+    for (let i = 0; i < 5; i += 1) { const a = i * (PI * 2 / 5) + 0.3; const t = new THREE.Mesh(cached('crnt', () => new THREE.ConeGeometry(0.036, 0.1, 6)), lam('#FFE9A8')); t.position.set(Math.cos(a) * 0.215, 0.08, Math.sin(a) * 0.215); c.add(t); const gem = new THREE.Mesh(cached('crng', () => new THREE.IcosahedronGeometry(0.02, 0)), lam('#F26B5B')); gem.position.set(Math.cos(a) * 0.226, 0.0, Math.sin(a) * 0.226); c.add(gem); }
+    c.position.set(0, 0.215, -0.02); c.rotation.x = -0.12; headG.add(c);
   }
   if (spec.hat === 'cap') {
     const cap = new THREE.Mesh(cached('capdome', () => new THREE.SphereGeometry(0.34, 12, 8, 0, PI * 2, 0, 0.98)), lam('#FFF4E6')); cap.position.y = 0.03;

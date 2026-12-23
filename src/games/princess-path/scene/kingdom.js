@@ -11,7 +11,7 @@ import { CHAPTERS } from '../story.js';
 import * as P from '../progress.js';
 import { ISO } from '../fit.js';
 import { easeInOut } from './anim.js';
-import { cloudSea } from './water.js';
+import { cloudSeaFor, cloudHorizon } from './water.js';
 
 export const PLACES = {
   0: { x: -3.2, z: -2.1 }, 1: { x: -2.7, z: 1.5 }, 2: { x: -1.2, z: -0.7 }, 3: { x: 1.3, z: 1.3 }, 4: { x: 2.3, z: -1.5 }, 5: { x: 0.0, z: -3.0 },
@@ -124,9 +124,8 @@ export function createKingdomVista(stage, kind, opts) {
   const rim = new THREE.Mesh(new THREE.TorusGeometry(R + 0.02, 0.07, 5, 48), lam('#E8A93A')); rim.rotation.x = Math.PI / 2; rim.position.y = -0.02; root.add(rim);
   const leg = cyl(0.7, 1.1, 2.6, 8, wood); leg.position.y = -1.7; leg.castShadow = true; root.add(leg);
   // the map table floats over a sea of cloud in the chapter's own colours, melting into the haze where the sky begins
-  const sea$ = cloudSea({ ...L, cloud: [mixHex(L.fog, '#FFFFFF', 0.4), mixHex(L.fog, L.stone.shade, 0.5)] }, { y: -2.56, size: 90 });
+  const sea$ = cloudSeaFor(L, { y: -2.56, size: 90 });
   sea$.children[0].renderOrder = -1; root.add(sea$);
-  const floorMat = sea$.userData.mat;
   // a few drifting lanterns round the table give the room its own warm light
   const posts = [];
   for (const [x, y, z] of [[-3.2, -1.1, -6.6], [7.2, -0.7, 1.4], [5.0, -1.3, 6.4]]) {
@@ -195,7 +194,7 @@ export function createKingdomVista(stage, kind, opts) {
     stage.resize(W, H);
     stage.pivot.position.set(0, 0, 0); root.position.set(0, 0, 0);
     stage.setLight(L, { r: 8, focus });
-    floorMat.uniforms.uHorizonPx.value = (kind === 'rest' ? 0.3 : 0.28) * H * stage.renderer.getPixelRatio(); floorMat.uniforms.uResY.value = H * stage.renderer.getPixelRatio();
+    cloudHorizon(sea$, H, stage.renderer.getPixelRatio(), kind === 'rest' ? 0.3 : 0.28);
     const zoom = kind === 'rest' ? (portrait ? 1.0 : 1.08) : 1;
     if (audrey) {
       const u = sFit * ISO * zoom;
