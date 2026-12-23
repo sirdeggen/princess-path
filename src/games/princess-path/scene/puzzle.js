@@ -561,7 +561,8 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
     walking = true;
     const speed = 1.1;
     const follow = stage.reduced ? null : { t: 0, back: 0 };
-    const startView = { ...stage.view };
+    // live: a turn of the device mid-walk re-places the board, and the camera must return to where the board now is
+    const startView = { get cx() { return ps.view.cx; }, get cy() { return ps.view.cy; }, get s() { return ps.view.s; }, get focus() { return ps.view.focus; } };
     const jobs = ps.puzzle.walkers.map((w, i) => ({ w, f: ps.figures.get(w.who), pts: waypoints(rs[i], state, i), idx: 0, t: 0, done: false, started: false, wait: 0, highest: null }));
     // the leader is the first walker; followers set off when the leader stands on the goal pad
     return new Promise((resolve) => {
