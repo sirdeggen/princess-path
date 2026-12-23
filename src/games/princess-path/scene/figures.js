@@ -38,7 +38,7 @@ function hairParts(kind, color, ribbon) {
   fringe(-0.17, 0.17, 0.25, 1.3, 0.5); fringe(0.0, 0.2, 0.28, 1.35, 0); fringe(0.18, 0.17, 0.25, 1.25, -0.55);
   // a parting, a lighter facet where the sun catches the crown, and locks that fall past the ears
   const hi = lam(lighten(color, 0.22));
-  const part = new THREE.Mesh(cached('hairhi', () => new THREE.IcosahedronGeometry(0.09, 0)), hi); part.position.set(-0.07, 0.28, 0.17); part.scale.set(1.5, 0.45, 0.9); part.rotation.z = 0.35; g.add(part);
+  const part = new THREE.Mesh(cached('hairhi', () => new THREE.IcosahedronGeometry(0.09, 0)), hi); part.position.set(-0.07, 0.28, 0.17); part.scale.set(1.5, 0.45, 0.9); part.rotation.z = 0.35; g.add(part); g.userData.part = part;
   if (kind === 'ponytail' || kind === 'bun' || kind === 'braid' || kind === 'long') for (const sd of [-1, 1]) { const lock = new THREE.Mesh(cached('lock', () => new THREE.CapsuleGeometry(0.05, 0.14, 3, 6)), m); lock.position.set(sd * 0.285, -0.04, 0.07); lock.rotation.z = sd * 0.12; g.add(lock); }
   const tail = new THREE.Group();
   if (kind === 'ponytail') {
@@ -78,7 +78,12 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
   const spec = PEOPLE[id];
   const person = CAST[id];
   const scale = spec.h / 1.7;
-  const skin = lam(SKIN);
+  const skin = lam(SKIN, { emissiveIntensity: 0.3 });
+  // the cold chapters: the same dress and ponytail, with a scarf from the tower on and mittens on the peak
+  const cold = id === 'audrey' && kit.L && (kit.L.particles === 'sparks' || kit.L.particles === 'snow');
+  const mittens = id === 'audrey' && kit.L && kit.L.particles === 'snow';
+  const handMat = mittens ? lam('#FFF4E6') : skin;
+  const noShadow = []; // hat brims never throw a shadow over a child's eyes
   const top = lam(spec.top); const sleeve = lam(spec.sleeve); const cuff = lam(spec.cuff); const legsM = lam(spec.legs); const boots = lam(spec.boots);
   const root = new THREE.Group();
   const body = new THREE.Group();
@@ -125,6 +130,14 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
   torso.add(neck);
   const collar = at(new THREE.Mesh(cached('collar', () => new THREE.TorusGeometry(0.115, 0.035, 5, 10)), lam(spec.cuff)), 0, neckY - 0.04, 0); collar.rotation.x = PI / 2; torso.add(collar);
 
+  if (cold) {
+    const sc = lam(mittens ? '#FFF4E6' : '#F26B5B');
+    const wrap = new THREE.Mesh(cached('scarf', () => new THREE.TorusGeometry(0.15, 0.06, 6, 10)), sc); wrap.rotation.x = PI / 2; wrap.position.set(0, neckY - 0.03, 0.0); wrap.scale.set(1.15, 1, 1); torso.add(wrap);
+    const stripe = new THREE.Mesh(cached('scarfs', () => new THREE.TorusGeometry(0.155, 0.02, 4, 10)), lam(mittens ? '#F26B5B' : '#FFF4E6')); stripe.rotation.x = PI / 2; stripe.position.set(0, neckY - 0.05, 0.0); stripe.scale.set(1.15, 1, 1); torso.add(stripe);
+    const tail = new THREE.Mesh(cached('scarft', () => new THREE.BoxGeometry(0.1, 0.32, 0.04)), sc); tail.position.set(0.1, neckY - 0.22, 0.2); tail.rotation.z = -0.1; torso.add(tail);
+    const fringe = new THREE.Mesh(cached('scarff', () => new THREE.BoxGeometry(0.1, 0.04, 0.045)), lam(mittens ? '#F26B5B' : '#FFF4E6')); fringe.position.set(0.1, neckY - 0.4, 0.2); torso.add(fringe);
+  }
+
   // cloak (a bent plane behind), springs a little
   let cloak = null;
   if (spec.cloak) {
@@ -143,16 +156,18 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
   // arms: shoulder > upper arm > elbow > forearm > hand
   const arms = [];
   for (const s of [-1, 1]) {
-    const sh = at(new THREE.Group(), s * 0.27, neckY - 0.1, 0);
-    const up = at(caps(0.068, 0.12, sleeve), 0, -0.14, 0);
-    const el = at(new THREE.Group(), 0, -0.3, 0);
-    const fo = at(caps(0.063, 0.1, sleeve), 0, -0.13, 0);
-    const cf = at(cyl(0.082, 0.082, 0.05, cuff, 8), 0, -0.27, 0);
-    const hand = at(sphere(0.078, skin, 8, 6), 0, -0.34, 0); hand.scale.set(0.9, 1.1, 0.8);
-    const thumb = at(sphere(0.032, skin, 6, 4), -s * 0.055, -0.31, 0.035); thumb.scale.set(0.9, 1.3, 0.9); hand.userData.thumb = thumb;
-    el.add(fo, cf, hand, thumb);
+    const sh = at(new THREE.Group(), s * 0.245, neckY - 0.1, 0);
+    // one continuous limb: the shoulder puff, an upper arm that reaches the elbow, a forearm that starts inside it, a cuff, a hand
+    const up = at(caps(0.068, 0.17, sleeve), 0, -0.14, 0);
+    const el = at(new THREE.Group(), 0, -0.27, 0);
+    const elbow = at(sphere(0.066, sleeve, 8, 6), 0, 0, 0);
+    const fo = at(caps(0.063, 0.1, sleeve), 0, -0.12, 0);
+    const cf = at(cyl(0.078, 0.086, 0.045, cuff, 8), 0, -0.25, 0);
+    const hand = at(sphere(mittens ? 0.1 : 0.082, handMat, 8, 6), 0, -0.325, 0); hand.scale.set(0.92, 1.1, 0.85);
+    const thumb = at(sphere(mittens ? 0.045 : 0.034, handMat, 6, 4), -s * 0.06, -0.3, 0.04); thumb.scale.set(0.9, 1.3, 0.9); hand.userData.thumb = thumb;
+    el.add(elbow, fo, cf, hand, thumb);
     sh.add(up, el);
-    const shoulder = at(sphere(0.066, sleeve, 8, 6), 0, -0.01, 0); sh.add(shoulder);
+    const shoulder = at(sphere(0.085, sleeve, 8, 6), 0, 0.0, 0); sh.add(shoulder);
     torso.add(sh);
     arms.push({ sh, el, hand });
   }
@@ -165,7 +180,7 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
   head.scale.set(1, 0.96, 0.95);
   headG.add(head);
   headG.scale.setScalar(headScale);
-  const faceMat = new THREE.MeshLambertMaterial({ map: faceTexture('idle'), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const faceMat = new THREE.MeshLambertMaterial({ map: faceTexture('idle'), emissive: '#FFFFFF', emissiveMap: faceTexture('idle'), emissiveIntensity: 0.34, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const face = new THREE.Mesh(cached('facepatch', () => new THREE.SphereGeometry(0.296, 20, 14, PI / 2 - 0.82, 1.64, PI / 2 - 0.8, 1.45)), faceMat);
   face.scale.set(1, 0.96, 0.95);
   face.rotation.y = 0;
@@ -174,6 +189,7 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
   headG.add(earL, earR);
   const hair = hairParts(spec.hair, person.hair, spec.ribbon);
   hair.scale.set(1, 0.99, 0.98);
+  if (spec.hat) hair.userData.part.visible = false; // the lighter crown facet would poke through a hat
   headG.add(hair);
   if (spec.crown === 'circlet') {
     const c = new THREE.Group();
@@ -189,13 +205,13 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
   }
   if (spec.hat === 'cap') {
     const cap = new THREE.Mesh(cached('capdome', () => new THREE.SphereGeometry(0.34, 12, 8, 0, PI * 2, 0, 0.98)), lam('#FFF4E6')); cap.position.y = 0.03;
-    const brim = new THREE.Mesh(cached('capbrim', () => new THREE.CylinderGeometry(0.17, 0.18, 0.03, 8, 1, false, -0.8, 1.6)), lam('#D9B98A')); brim.position.set(0, 0.2, 0.28); brim.rotation.x = -0.28; brim.scale.set(1.25, 1, 0.8);
-    headG.add(cap, brim);
+    const brim = new THREE.Mesh(cached('capbrim', () => new THREE.CylinderGeometry(0.17, 0.18, 0.03, 8, 1, false, -0.8, 1.6)), lam('#D9B98A')); brim.position.set(0, 0.225, 0.27); brim.rotation.x = -0.3; brim.scale.set(1.2, 1, 0.6);
+    headG.add(cap, brim); noShadow.push(brim);
   } else if (spec.hat === 'straw') {
     const brim = new THREE.Mesh(cached('strawbrim', () => new THREE.CylinderGeometry(0.5, 0.54, 0.035, 14)), lam('#E8C98A')); brim.position.set(0, 0.3, -0.03); brim.rotation.x = -0.2;
     const dome = new THREE.Mesh(cached('strawdome', () => new THREE.CylinderGeometry(0.26, 0.3, 0.2, 12)), lam('#E8C98A')); dome.position.set(0, 0.4, -0.02);
     const band = new THREE.Mesh(cached('strawband', () => new THREE.CylinderGeometry(0.305, 0.305, 0.05, 12)), lam('#F26B5B')); band.position.set(0, 0.34, -0.02);
-    headG.add(brim, dome, band);
+    headG.add(brim, dome, band); noShadow.push(brim);
   }
   if (spec.hood) {
     const hd = new THREE.Mesh(cached('hood', () => new THREE.SphereGeometry(0.22, 8, 6)), lam(spec.top)); hd.position.set(0, neckY - 0.05, -0.16); hd.scale.set(1.3, 0.8, 0.7); torso.add(hd);
@@ -219,7 +235,10 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
     const baseL = new THREE.Mesh(cached('lbase', () => new THREE.CylinderGeometry(0.095, 0.08, 0.04, 6)), lam('#E8A93A')); baseL.position.y = -0.38;
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#FFD27A', transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
     halo.scale.set(0.9, 0.9, 1); halo.position.y = -0.27;
-    lantern.add(ring, cap, glass, baseL, halo);
+    // the handle: a bail over the cap and a short hook up into the closed hand, so it hangs from her fingers
+    const bail = new THREE.Mesh(cached('lbail', () => new THREE.TorusGeometry(0.07, 0.011, 4, 10, PI)), lam('#E8A93A')); bail.position.y = -0.15;
+    const hook = new THREE.Mesh(cached('lhook', () => new THREE.CylinderGeometry(0.011, 0.011, 0.1, 4)), lam('#E8A93A')); hook.position.y = -0.04;
+    lantern.add(ring, cap, glass, baseL, halo, bail, hook);
     lantern.userData.halo = halo;
     carried.add(lantern);
   } else if (spec.prop === 'can') {
@@ -242,12 +261,13 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
   shade(body, true, true);
   shade(shadow, false, false);
   face.castShadow = false; face.receiveShadow = false;
+  for (const b of noShadow) b.castShadow = false;
 
   const F = {
     id, group: root, body, torso, headG, face, faceMat, lantern, carried, arms, legs, cloak, hair, glass, shadow, spec, scale,
     pose: 'idle', face$: 'idle', walking: false, t: Math.random() * 6, walkT: 0, blinkAt: 2 + Math.random() * 3, blink: 0, talk: 0, lookYaw: 0, hop: 0, hopT: 1,
     target: { x: 0, y: 0 }, bob: 0, speaking: false, lookAt: null,
-    setFace(state) { if (F.face$ !== state) { F.face$ = state; faceMat.map = faceTexture(state); faceMat.needsUpdate = true; } },
+    setFace(state) { if (F.face$ !== state) { F.face$ = state; faceMat.map = faceTexture(state); faceMat.emissiveMap = faceMat.map; faceMat.needsUpdate = true; } },
     setPose(name) { if (F.pose !== name) { F.pose = name; F.poseT = 0; if (name === 'glad') { F.hopT = 0; } } },
     /** Face the camera by looking toward a yaw (radians of the figure itself). */
     update(dt, now, o = {}) {
@@ -273,10 +293,10 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
       else if (pose === 'glad') { const k = Math.min(1, (F.poseT = (F.poseT || 0) + dt) / 0.25); set(L, -0.3, -0.55 * k - 0.12, -0.35); set(R, -0.3, 0.55 * k + 0.12, -0.35); }
       else if (pose === 'thinking') { set(L, -1.05, -0.25, -2.15); set(R, 0.05, 0.14, -0.2); }
       else if (pose === 'brave') { set(R, -0.55, 0.05, -1.1); set(L, -0.55, -0.15, -1.15); }
-      else if (pose === 'wave') { set(R, 0, 2.35, -0.25); R.el.rotation.z = Math.sin(t * 9) * 0.35; set(L, 0.05, -0.14, -0.2); }
+      else if (pose === 'wave') { const Wv = spec.lantern ? L : R; const Ov = spec.lantern ? R : L; const sg = spec.lantern ? -1 : 1; set(Wv, 0, sg * 2.35, -0.25); Wv.el.rotation.z = Math.sin(t * 9) * 0.35 * sg; set(Ov, 0.05, -sg * 0.14, -0.2); } // the hand with the lantern keeps it hanging
       else if (pose === 'kneel') { set(R, -0.95, 0.12, -0.55); set(L, -0.7, -0.15, -0.5); }
       else if (pose === 'tired') { set(L, 0.12, -0.1, -0.12); set(R, 0.12, 0.1, -0.12); }
-      if (pose !== 'wave') R.el.rotation.z = 0;
+      if (pose !== 'wave') { R.el.rotation.z = 0; L.el.rotation.z = 0; }
       // lantern swings from the right hand
       if (lantern) { lantern.rotation.z = Math.sin(t * 1.7) * 0.07 + (w ? Math.sin(F.walkT * PI) * 0.12 : 0); lantern.rotation.x = Math.sin(t * 1.3) * 0.04; lantern.userData.halo.material.opacity = 0.7 + Math.sin(t * 7.3) * 0.08 + Math.sin(t * 3.1) * 0.06; }
       if (cloak) { cloak.rotation.x = 0.12 + (w ? 0.3 : 0.0) + Math.sin(t * 1.4) * 0.03; cloak.userData.lower.rotation.x = (w ? 0.35 : 0.05) + Math.sin(t * 1.9) * 0.05; }

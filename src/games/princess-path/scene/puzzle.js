@@ -488,7 +488,7 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
       const goal = flying ? emberGoal.clone().add(new T.Vector3(Math.sin(clock.t * 2.2) * 0.18, 0.5 + Math.sin(clock.t * 3.1) * 0.08, Math.cos(clock.t * 2.2) * 0.18)) : home.clone().add(new T.Vector3(Math.sin(clock.t * 0.9) * 0.08, Math.sin(clock.t * 1.7) * 0.05, Math.cos(clock.t * 0.9) * 0.08));
       ember.position.lerp(goal, Math.min(1, dt * (flying ? 3.5 : 6)));
       // it grows while it shows the way, so a child can see where it points
-      const es = ember.scale.x + ((flying ? 3.4 : 1.5) - ember.scale.x) * Math.min(1, dt * 5); ember.scale.setScalar(es);
+      const es = ember.scale.x + ((flying ? 3.4 : 1.1) - ember.scale.x) * Math.min(1, dt * 5); ember.scale.setScalar(es);
       ember.userData.tick(clock.t);
       if (!flying) emberGoal = null; else busy = true;
     }
