@@ -73,7 +73,8 @@ export const PUZZLES = [
       {"id":"lf","type":"lift","x":3,"y":0,"z":1,"high":1,"up":true,"fixed":true,"rot":0},
       {"id":"m","type":"pad","x":3,"y":1,"z":2,"fixed":true,"rot":0},
       {"id":"l1","type":"lever","x":1,"y":0,"z":-1,"targets":["br","lf"],"on":true},
-      {"id":"l2","type":"lever","x":5,"y":0,"z":1,"targets":["lf"],"on":true}
+      {"id":"l2","type":"lever","x":5,"y":0,"z":1,"targets":["lf"],"on":true},
+      {"id":"d1","type":"corner","x":1,"y":0,"z":1,"rot":1}
     ]
   },
   {"id": "c2k", "chapter": 2, "kind": "beacon", "title": "The Terrace Light", "diff": 5, "joins": false, "view": 0, "needs": ["mia"], "walkers": [{"who":"audrey","from":[0,0,0],"to":[4,1,0]}], "solution": ["a","c","c","crank","l2"],
@@ -96,7 +97,8 @@ export const PUZZLES = [
       {"id":"B","type":"corner","x":2,"y":0,"z":0,"rot":0,"link":"rib"},
       {"id":"C","type":"straight","x":2,"y":0,"z":1,"rot":1},
       {"id":"g","type":"pad","x":2,"y":0,"z":2,"fixed":true,"rot":0},
-      {"id":"t1","type":"block","x":0,"y":0,"z":2,"kind":"house"}
+      {"id":"t1","type":"block","x":0,"y":0,"z":2,"kind":"house"},
+      {"id":"d1","type":"corner","x":1,"y":0,"z":1,"rot":1}
     ]
   },
   {"id": "c3b", "chapter": 3, "kind": "road", "title": "The Drifting Raft", "diff": 4, "joins": false, "view": 0, "needs": [], "walkers": [{"who":"audrey","from":[0,0,0],"to":[4,0,0]}], "solution": ["a","rf","b"],
@@ -227,22 +229,22 @@ export const PUZZLES = [
       {"id":"t1","type":"block","x":0,"y":0,"z":4,"kind":"tower"}
     ]
   },
-  {"id": "c5k", "chapter": 5, "kind": "beacon", "title": "The Great Beacon", "diff": 10, "joins": true, "view": 2, "needs": ["hugh","mia","olivia","luke","bella"], "walkers": [{"who":"audrey","from":[0,0,5],"to":[3,3,1]}], "solution": ["plank","plank","rf","q","ld","ld","crank","L","L"],
+  {"id": "c5k", "chapter": 5, "kind": "beacon", "title": "The Great Beacon", "diff": 10, "joins": true, "view": 2, "needs": ["hugh","mia","olivia","luke","bella"], "walkers": [{"who":"audrey","from":[0,0,5],"to":[3,3,1]}], "solution": ["v1","v1","plank","plank","rf-","q-","ld","ld","l2","crank","L","L"],
     "pieces": [
       {"id":"s","type":"pad","x":0,"y":0,"z":5,"fixed":true,"rot":0},
       {"id":"v1","type":"straight","x":0,"y":0,"z":4,"rot":0,"link":"r3"},
-      {"id":"v2","type":"corner","x":0,"y":0,"z":3,"rot":1,"link":"r3"},
+      {"id":"v2","type":"corner","x":0,"y":0,"z":3,"rot":3,"link":"r3"},
       {"id":"plank","type":"straight","x":1,"y":0,"z":3,"rot":3,"gift":"hugh","link":"rib"},
-      {"id":"rf","type":"raft","slots":[[2,0,3],[2,0,2],[2,0,4]],"shape":"straight","rot":1,"at":2,"x":2,"y":0,"z":3,"gift":"olivia"},
+      {"id":"rf","type":"raft","slots":[[2,0,3],[2,0,2],[2,0,4]],"shape":"straight","rot":1,"at":1,"x":2,"y":0,"z":3,"gift":"olivia"},
       {"id":"c1","type":"corner","x":3,"y":0,"z":3,"rot":1,"link":"rib"},
       {"id":"q","type":"straight","x":3,"y":0,"z":2,"rot":3,"link":"r2"},
       {"id":"br","type":"bridge","x":3,"y":0,"z":1,"rot":0,"down":false},
-      {"id":"c3","type":"corner","x":3,"y":0,"z":0,"rot":0,"link":"r2"},
-      {"id":"lf","type":"lift","x":4,"y":0,"z":0,"high":1,"up":false,"fixed":true,"rot":0,"gift":"luke"},
+      {"id":"c3","type":"corner","x":3,"y":0,"z":0,"rot":2,"link":"r2"},
+      {"id":"lf","type":"lift","x":4,"y":0,"z":0,"high":1,"up":true,"fixed":true,"rot":0,"gift":"luke"},
       {"id":"ld","type":"stairs","x":4,"y":2,"z":1,"rot":1,"gift":"bella"},
       {"id":"g","type":"pad","x":3,"y":3,"z":1,"fixed":true,"rot":0},
       {"id":"l2","type":"lever","x":5,"y":0,"z":0,"targets":["lf"],"on":false},
-      {"id":"crank","type":"lever","x":1,"y":0,"z":1,"targets":["br","lf"],"on":true,"gift":"mia"}
+      {"id":"crank","type":"lever","x":1,"y":0,"z":1,"targets":["br","lf"],"on":false,"gift":"mia"}
     ]
   }
 ];

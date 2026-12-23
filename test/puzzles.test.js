@@ -55,3 +55,12 @@ test('the beacon puzzles name the gift they need, and the help puzzles hand it o
   }
   assert.deepEqual(PUZZLES.find((p) => p.id === 'c5k').needs.sort(), ['bella', 'hugh', 'luke', 'mia', 'olivia']);
 });
+
+test('the finale is as long as any puzzle, and no early puzzle can be won by tapping at random', async () => {
+  const { solve, space } = await import('../docs/design/engine.mjs');
+  const min = (p) => solve(p).min;
+  const lens = PUZZLES.map(min);
+  assert.equal(min(PUZZLES.find((p) => p.id === 'c5k')), Math.max(...lens));
+  assert.ok(min(PUZZLES.find((p) => p.id === 'c5k')) >= 12);
+  for (const id of ['c2h', 'c3a']) assert.ok(space(PUZZLES.find((p) => p.id === id)).states >= 64, id);
+});

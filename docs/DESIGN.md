@@ -628,14 +628,14 @@ y=1
 
 Chapter 2, Peach Terraces, help puzzle, difficulty 5. **New idea:** One lever moves two things; a second lever puts one of them back. Order of pulls is the puzzle.
 
-Measured by `docs/design/verify.mjs`: shortest solution 3 actions, 16 arrangements, 2 of them solved, glow-following does NOT solve it, extent 6x4x2 cells.
+Measured by `docs/design/verify.mjs`: shortest solution 3 actions, 64 arrangements, 8 of them solved (a spare corner stone at the lower left turns freely and joins nothing), glow-following does NOT solve it, extent 6x4x2 cells.
 
 ```text
 x 0..5 left to right, z -1..2 top (north) to bottom
 y=0
 .  Y  .  .  .  .
 O  │  x  O  .  .
-.  .  .  U  .  Y
+.  ┌  .  U  .  Y
 .  .  .  .  .  .
 
 y=1
@@ -659,7 +659,8 @@ y=1
   {"id":"lf","type":"lift","x":3,"y":0,"z":1,"high":1,"up":true,"fixed":true,"rot":0},
   {"id":"m","type":"pad","x":3,"y":1,"z":2,"fixed":true,"rot":0},
   {"id":"l1","type":"lever","x":1,"y":0,"z":-1,"targets":["br","lf"],"on":true},
-  {"id":"l2","type":"lever","x":5,"y":0,"z":1,"targets":["lf"],"on":true}
+  {"id":"l2","type":"lever","x":5,"y":0,"z":1,"targets":["lf"],"on":true},
+  {"id":"d1","type":"corner","x":1,"y":0,"z":1,"rot":1}
 ]
 }
 ```
@@ -709,13 +710,13 @@ y=1
 
 Chapter 3, The Water Garden, road puzzle, difficulty 5. **New idea:** A ribbon ties two stones: turning one turns the other. Fix the first and the second is wrong.
 
-Measured by `docs/design/verify.mjs`: shortest solution 3 actions, 16 arrangements, 2 of them solved, glow-following does NOT solve it, extent 3x3x1 cells.
+Measured by `docs/design/verify.mjs`: shortest solution 3 actions, 64 arrangements, 8 of them solved (a spare corner stone in the middle of the garden turns freely and joins nothing), glow-following does NOT solve it, extent 3x3x1 cells.
 
 ```text
 x 0..2 left to right, z 0..2 top (north) to bottom
 y=0
 O  ─  └
-.  .  ─
+.  ┌  ─
 #  .  O
 ```
 
@@ -731,7 +732,8 @@ O  ─  └
   {"id":"B","type":"corner","x":2,"y":0,"z":0,"rot":0,"link":"rib"},
   {"id":"C","type":"straight","x":2,"y":0,"z":1,"rot":1},
   {"id":"g","type":"pad","x":2,"y":0,"z":2,"fixed":true,"rot":0},
-  {"id":"t1","type":"block","x":0,"y":0,"z":2,"kind":"house"}
+  {"id":"t1","type":"block","x":0,"y":0,"z":2,"kind":"house"},
+  {"id":"d1","type":"corner","x":1,"y":0,"z":1,"rot":1}
 ]
 }
 ```
@@ -1170,18 +1172,18 @@ y=1
 
 #### c5k The Great Beacon
 
-Chapter 5, Beacon Peak, beacon puzzle, difficulty 10. **New idea:** Every gift is needed: plank, crank, raft, lift cage, ladder. Three ribbons tie stones along the road; the last gap is a seam that exists only when the world is turned the right way round.
+Chapter 5, Beacon Peak, beacon puzzle, difficulty 10. **New idea:** Every gift is needed: plank, crank, raft, lift cage, ladder. Three ribbons tie stones along the road; the old lever must be pulled before the crank, the raft starts at the wrong mooring, and the last gap is a seam that exists only when the world is turned the right way round. It is as long as the longest puzzle of the game (twelve actions, two quarter turns of the world) and the only one where the order of two levers decides.
 
-Measured by `docs/design/verify.mjs`: shortest solution 9 actions, 12288 arrangements, 1 of them solved, glow-following does NOT solve it, needs the picture-join: yes, every gift is needed, extent 6x6x4 cells.
+Measured by `docs/design/verify.mjs`: shortest solution 12 actions, 12288 arrangements, 1 of them solved, glow-following does NOT solve it, needs the picture-join: yes, every gift is needed, extent 6x6x4 cells.
 
 ```text
 x 0..5 left to right, z 0..5 top (north) to bottom
 y=0
-.  .  .  └  U* Y
+.  .  .  ┐  U* Y
 .  Y* .  x  .  .
-.  .  .  ─  .  .
-┌  ─* .  ┌  .  .
-│  .  ~* .  .  .
+.  .  ~* ─  .  .
+┘  ─* .  ┌  .  .
+│  .  .  .  .  .
 O  .  .  .  .  .
 
 y=1
@@ -1214,22 +1216,22 @@ y=3
 "id":"c5k","chapter":5,"kind":"beacon","title":"The Great Beacon","diff":10,
 "joins":true,"view":2,"needs":["hugh","mia","olivia","luke","bella"],
 "walkers":[{"who":"audrey","from":[0,0,5],"to":[3,3,1]}],
-"solution":["plank","plank","rf","q","ld","ld","crank","L","L"],
+"solution":["v1","v1","plank","plank","rf-","q-","ld","ld","l2","crank","L","L"],
 "pieces":[
   {"id":"s","type":"pad","x":0,"y":0,"z":5,"fixed":true,"rot":0},
   {"id":"v1","type":"straight","x":0,"y":0,"z":4,"rot":0,"link":"r3"},
-  {"id":"v2","type":"corner","x":0,"y":0,"z":3,"rot":1,"link":"r3"},
+  {"id":"v2","type":"corner","x":0,"y":0,"z":3,"rot":3,"link":"r3"},
   {"id":"plank","type":"straight","x":1,"y":0,"z":3,"rot":3,"gift":"hugh","link":"rib"},
-  {"id":"rf","type":"raft","slots":[[2,0,3],[2,0,2],[2,0,4]],"shape":"straight","rot":1,"at":2,"x":2,"y":0,"z":3,"gift":"olivia"},
+  {"id":"rf","type":"raft","slots":[[2,0,3],[2,0,2],[2,0,4]],"shape":"straight","rot":1,"at":1,"x":2,"y":0,"z":3,"gift":"olivia"},
   {"id":"c1","type":"corner","x":3,"y":0,"z":3,"rot":1,"link":"rib"},
   {"id":"q","type":"straight","x":3,"y":0,"z":2,"rot":3,"link":"r2"},
   {"id":"br","type":"bridge","x":3,"y":0,"z":1,"rot":0,"down":false},
-  {"id":"c3","type":"corner","x":3,"y":0,"z":0,"rot":0,"link":"r2"},
-  {"id":"lf","type":"lift","x":4,"y":0,"z":0,"high":1,"up":false,"fixed":true,"rot":0,"gift":"luke"},
+  {"id":"c3","type":"corner","x":3,"y":0,"z":0,"rot":2,"link":"r2"},
+  {"id":"lf","type":"lift","x":4,"y":0,"z":0,"high":1,"up":true,"fixed":true,"rot":0,"gift":"luke"},
   {"id":"ld","type":"stairs","x":4,"y":2,"z":1,"rot":1,"gift":"bella"},
   {"id":"g","type":"pad","x":3,"y":3,"z":1,"fixed":true,"rot":0},
   {"id":"l2","type":"lever","x":5,"y":0,"z":0,"targets":["lf"],"on":false},
-  {"id":"crank","type":"lever","x":1,"y":0,"z":1,"targets":["br","lf"],"on":true,"gift":"mia"}
+  {"id":"crank","type":"lever","x":1,"y":0,"z":1,"targets":["br","lf"],"on":false,"gift":"mia"}
 ]
 }
 ```
