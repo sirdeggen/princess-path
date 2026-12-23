@@ -6,11 +6,14 @@ import { createTitle } from './ui/title.js';
 import { CAST } from '../../cast.js';
 import { VOICE_CREDIT } from '../../sound.js';
 import { chapterOf, helperName, line } from './story.js';
+import { puzzleById } from './puzzles.js';
 import * as F from './flow.js';
 import * as P from './progress.js';
 import { portrait } from './scene/facedraw.js';
 import { createFreePlay } from './ui/free.js';
 
+const VISIT = { road: 'Road', help: 'Friend', beacon: 'Beacon' };
+const VISIT_ICON = { road: 'joins', help: 'help', beacon: 'kingdom' };
 const PROLOGUE = [['pro.1', 'pro.2'], ['pro.3', 'pro.4'], ['pro.5'], ['pro.6']];
 
 export function createScreens(g, play) {
@@ -283,10 +286,10 @@ export function createScreens(g, play) {
       if (P.openChapter(g.save, c.n)) {
         const solved = c.puzzles.filter((id) => P.isSolved(g.save, id));
         btns.appendChild(button({ icon: 'go', label: 'Go here', kind: 'gold', size: 'wide', aria: 'Go here', onPress: () => g.go(chapterEntry(c.n)) }));
-        if (solved.length) { const vis = document.createElement('div'); vis.className = 'visit'; for (const id of solved) vis.appendChild(button({ icon: 'walk', label: id.toUpperCase(), kind: 'plum', size: 'sq72', aria: `Visit ${id}`, onPress: () => g.go({ scene: 'puzzle', id, replay: true }) })); btns.appendChild(vis); }
+        if (solved.length) { const vis = document.createElement('div'); vis.className = 'visit'; for (const id of solved) vis.appendChild(button({ icon: VISIT_ICON[puzzleById(id)?.kind] || 'walk', label: VISIT[puzzleById(id)?.kind] || 'Visit', kind: 'plum', size: 'sq72', aria: `Visit ${VISIT[puzzleById(id)?.kind] || id}`, onPress: () => g.go({ scene: 'puzzle', id, replay: true }) })); btns.appendChild(vis); }
       } else { const t2 = document.createElement('div'); t2.className = 'quiet'; t2.textContent = 'Not yet.'; btns.appendChild(t2); }
-      if (g.save.crossing[c.n] && !P.isSolved(g.save, c.help)) { btns.appendChild(button({ icon: 'help', label: `Help ${helperName(c.n)}`, kind: 'coral', size: 'wide', aria: `Help ${helperName(c.n)}`, onPress: () => g.go({ scene: 'puzzle', id: c.help }) })); const w = document.createElement('div'); w.className = 'quiet'; w.setAttribute('role', 'status'); w.textContent = line('kingdom.waiting').text; chip.insertBefore(w, btns); }
       chip.appendChild(btns);
+      if (g.save.crossing[c.n] && !P.isSolved(g.save, c.help)) { btns.appendChild(button({ icon: 'help', label: `Help ${helperName(c.n)}`, kind: 'coral', size: 'wide', aria: `Help ${helperName(c.n)}`, onPress: () => g.go({ scene: 'puzzle', id: c.help }) })); const w = document.createElement('div'); w.className = 'quiet'; w.setAttribute('role', 'status'); w.textContent = line('kingdom.waiting').text; chip.insertBefore(w, btns); }
     };
   }
 
