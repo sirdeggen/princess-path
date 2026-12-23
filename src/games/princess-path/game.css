@@ -284,3 +284,5 @@
 
 /* once a puzzle is done the way on sits in the bottom corner, not over the lit road */
 @media (orientation: landscape) and (min-width: 761px) { .pp-act.done { left: auto; right: calc(var(--sai-r) + 10px); transform: none; bottom: calc(var(--sai-b) + 18px); } }
+
+@media (orientation: portrait), (max-width: 760px) { .pp[data-scene='puzzle'] .pp-act.done { left: auto; right: calc(var(--sai-r) + 14px); transform: none; } }
