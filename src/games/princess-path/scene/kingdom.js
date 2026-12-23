@@ -228,7 +228,7 @@ export function createKingdomVista(stage, kind, opts) {
       const k = Math.max(0.5, Math.min(2.6, (portrait ? 0.17 : 0.21) * H / (1.7 * u)));
       audrey.group.scale.setScalar(k);
       // on the rim of the table in the foreground, clear of the place that was just lit
-      audrey.group.position.set(portrait ? -1.2 : -3.7, 0, portrait ? 4.1 : 3.4);
+      audrey.group.position.set(portrait ? (W < 600 ? 0.9 : -1.2) : -3.7, 0, portrait ? (W < 600 ? 4.3 : 4.1) : 3.4); // on a phone she stands well inside the edge
       if (!audrey.stone) { audrey.stone = cyl(0.8, 0.95, 0.3, 8, lam(mixHex(L.stone.lit, '#FFF1E0', 0.3))); audrey.stone.position.y = 0.0; audrey.stone.receiveShadow = true; audrey.stone.scale.setScalar(1 / k); audrey.group.add(audrey.stone); }
       audrey.faceTo = Math.PI / 4;
     }
