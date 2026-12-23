@@ -102,6 +102,18 @@ export function createPlay(g) {
     }, 1000);
     sc.off.push(() => clearInterval(tickQuiet));
 
+    // the first stone of a new idea invites her without words: after a few quiet seconds Ember drifts to the piece (or the turn buttons glow) until her first move
+    const CUES = { c1a: { piece: 'a' }, c2a: { piece: 'lv' }, c3b: { piece: 'rf' }, c4a: { buttons: true } };
+    const cue = CUES[id];
+    let acted = false;
+    function cueOnce(k) {
+      if (!cue || acted || sc.dead || P.phase !== 'play' || k > 4) return;
+      if (cue.piece) { const w = ps.worldOf(cue.piece); if (w) ps.emberTo(w, 1400); }
+      if (cue.buttons) for (const b of [turnL, turnR]) { b.classList.add('pp-nudge'); later(() => b.classList.remove('pp-nudge'), 2600); }
+      later(() => cueOnce(k + 1), 9000);
+    }
+    if (cue && !P.replay) later(() => cueOnce(0), 5000);
+
     function nudge() { if (ps.breakAt) ps.emberTo(new ps.THREE.Vector3(ps.breakAt.x, ps.breakAt.y, ps.breakAt.z), 1400); else ps.emberTo(ps.worldOf(hist.state.pieces.find((p) => tappable(p))?.id || 's') || new ps.THREE.Vector3(), 1400); }
 
     // ---- gestures
@@ -120,7 +132,7 @@ export function createPlay(g) {
     function litCount(state) { return ps.litSize ? ps.litSize(state) : 0; }
     function gesture(tokens) {
       if (!['play', 'whole'].includes(P.phase) || walking) return false;
-      quiet(); ladder.reset();
+      quiet(); ladder.reset(); acted = true;
       const before = hist.state;
       const next$ = hist.push(tokens);
       if (!next$) return false;

@@ -141,7 +141,7 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
     }
     if (puzzle.id === 'c5k' && goal) {
       const dad = makeFigure('daddy', kit);
-      dad.group.position.set(goal.to[0] + 0.7, goal.to[1] + 0.36, goal.to[2] + 0.5);
+      dad.group.position.set(goal.to[0] + 0.62, goal.to[1] + 0.36, goal.to[2] - 0.62); // to her right on the screen, never in front of her
       dad.setPose('idle'); dad.faceTo = Math.PI / 4;
       ps.figures.set('daddy', dad); root.add(dad.group);
     }

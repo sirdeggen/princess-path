@@ -193,7 +193,9 @@ export function createVista(stage, kind, opts) {
     focus.set(0, [1.5, 0.9, 0.5, 0.6][panel], [-0.8, -0.2, 0, -0.4][panel]);
     if (room) {
       // the tower room: a tiled floor, two walls, an arched window on the north wall, a hearth, a rug
-      for (let i = -3; i <= 3; i += 1) for (let j = -3; j <= 3; j += 1) root.add(box(1, 0.3, 1, (i + j) % 2 ? kit.stoneFlat : kit.stoneAltFlatFlat, i, -0.3, j));
+      // long warm floorboards, not a chessboard: the room is a place people live in
+      const boards = ['#C98B5A', '#BE7F52', '#D49A68', '#C48458'].map((c) => lam(c));
+      for (let j = -3; j <= 3; j += 1) root.add(box(7, 0.3, 0.97, boards[(j + 3) % 4], 0, -0.3, j));
       const wallShape = new THREE.Shape(); wallShape.moveTo(-3.5, 0); wallShape.lineTo(3.5, 0); wallShape.lineTo(3.5, 4.8); wallShape.lineTo(-3.5, 4.8); wallShape.closePath();
       const hole = new THREE.Path(); hole.moveTo(-1.0, 1.3); hole.lineTo(1.0, 1.3); hole.lineTo(1.0, 3.0); hole.absarc(0, 3.0, 1.0, 0, Math.PI, false); hole.lineTo(-1.0, 1.3); wallShape.holes.push(hole);
       const north = new THREE.Mesh(new THREE.ExtrudeGeometry(wallShape, { depth: 0.45, bevelEnabled: false }), kit.wall);
@@ -202,7 +204,24 @@ export function createVista(stage, kind, opts) {
       root.add(box(2.4, 0.16, 0.7, kit.stoneAltFlat, 0, 1.2, -3.7)); // the sill
       const tap = box(0.05, 1.6, 2.4, lam('#C8465A'), -3.5, 1.8, -1.0); root.add(tap); root.add(box(0.06, 0.14, 2.6, kit.brass, -3.5, 3.45, -1.0));
       const hearth = box(1.6, 1.2, 0.8, kit.wallShade, 2.2, 0, -3.5); root.add(hearth); root.add(box(1.1, 0.7, 0.1, lam('#2A1631'), 2.2, 0.12, -3.1));
-      const rug = box(2.6, 0.03, 2.0, lam('#8E5AA8'), 0.2, 0.0, 0.5); root.add(rug); root.add(box(2.1, 0.035, 1.5, lam('#C9A6D9'), 0.2, 0.0, 0.5));
+      const rug = box(3.2, 0.03, 2.6, lam('#2BB0A8'), 0.1, 0.0, 0.2); root.add(rug); root.add(box(2.8, 0.035, 2.2, lam('#F26B5B'), 0.1, 0.0, 0.2)); root.add(box(2.5, 0.04, 1.9, lam('#FFE2C6'), 0.1, 0.0, 0.2));
+      // the Queen's map table with the five beacons marked on it, a book-shelf and two hanging lamps
+      const wood = lam('#7A4A3A');
+      const table = new THREE.Group();
+      table.add(box(1.9, 0.12, 1.1, wood, 0, 0.5, 0), box(1.96, 0.03, 1.16, lam('#2BB0A8'), 0, 0.62, 0));
+      for (const [lx, lz] of [[-0.8, -0.45], [0.8, -0.45], [-0.8, 0.45], [0.8, 0.45]]) table.add(box(0.1, 0.5, 0.1, wood, lx, 0, lz));
+      table.add(box(1.7, 0.02, 0.9, lam('#FFE2C6'), 0, 0.655, 0));
+      [['#F26B5B', -0.7, 0.18], ['#F5A27A', -0.35, -0.2], ['#2BB0A8', 0.0, 0.14], ['#8E5AA8', 0.38, -0.18], ['#FFC857', 0.72, 0.1]].forEach(([c, mx, mz]) => { const m = cyl(0.05, 0.07, 0.26, 6, lam(c)); m.position.set(mx, 0.8, mz); table.add(m); const k = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 0), new THREE.MeshBasicMaterial({ color: '#4B3A70' })); k.position.set(mx, 0.98, mz); table.add(k); });
+      table.position.set(0.1, 0, 0.2); root.add(table);
+      const shelf = new THREE.Group();
+      shelf.add(box(0.5, 2.4, 2.0, lam('#6B3F2E'), 0, 0, 0));
+      for (let r = 0; r < 4; r += 1) { for (let b = 0; b < 8; b += 1) { const bh = 0.36 + ((b * 7 + r) % 3) * 0.06; shelf.add(box(0.3, bh, 0.14, lam(['#F26B5B', '#2BB0A8', '#FFC857', '#8E5AA8', '#F5A27A'][(b + r * 2) % 5]), 0.27, 0.1 + r * 0.55, -0.85 + b * 0.22)); } shelf.add(box(0.46, 0.04, 1.96, lam('#4A2A20'), 0, 0.02 + r * 0.55, 0)); }
+      shelf.position.set(-3.3, 0, 2.2); root.add(shelf);
+      for (const [lx, lz] of [[-1.3, 0.9], [1.9, -0.8]]) {
+        const cord = box(0.02, 1.7, 0.02, kit.brass, lx, 3.2, lz); root.add(cord);
+        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), new THREE.MeshBasicMaterial({ color: '#FFE9A8' })); lamp.position.set(lx, 3.1, lz); root.add(lamp);
+        const lh = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#FFC857', transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false })); lh.scale.set(2.2, 2.2, 1); lh.position.set(lx, 3.1, lz); root.add(lh);
+      }
       const fire = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#FF9A4A', transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })); fire.scale.set(1.5, 1.7, 1); fire.position.set(2.2, 0.7, -3.0); root.add(fire);
       ticks.push((dt, t) => { fire.scale.set(1.4 + Math.sin(t * 9) * 0.1, 1.6 + Math.sin(t * 7) * 0.15, 1); return panel < 2; });
       // five dark beacons far away, seen through the arch: put in screen space once the view is known
@@ -213,9 +232,9 @@ export function createVista(stage, kind, opts) {
         const wc = stage.project(new THREE.Vector3(0, 1.9, -3.8));
         beacons.forEach((t, i) => { const rx = (wc.x - W / 2) / s + (i - 2) * 0.34; const uy = (H / 2 - wc.y) / s - 0.35 + Math.sin(i * 1.7) * 0.12; t.position.copy(groundPoint(focus, rx, uy, -2.4)); t.scale.setScalar(1.0); });
       };
-      m.group.position.set(panel === 0 ? -0.2 : -0.5, 0, panel === 0 ? -3.0 : 0.0);
+      m.group.position.set(panel === 0 ? -0.9 : -0.5, 0, panel === 0 ? -2.6 : 0.0);
       a.group.position.set(0.9, 0, 0.7);
-      if (panel === 0) { m.faceTo = -Math.PI * 0.62; a.group.visible = false; m.setPose('idle'); }
+      if (panel === 0) { m.faceTo = Math.PI * 0.62; a.group.visible = false; m.setPose('idle'); }
       else if (panel === 1) { m.faceTo = Math.PI * 0.75; a.faceTo = -Math.PI * 0.25; m.group.position.set(-0.75, 0, 0.75); a.group.position.set(0.55, 0, -0.55); }
       else { m.group.visible = false; a.group.position.set(-0.9, 0, 0.4); }
     }
@@ -227,7 +246,7 @@ export function createVista(stage, kind, opts) {
       for (let i = 0; i < 6; i += 1) { const bar = box(0.04, 0.62, 0.04, kit.brass, Math.cos(i * 1.047) * 0.34, 0.3, Math.sin(i * 1.047) * 0.34); big.add(bar); }
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#FFD27A', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); halo.scale.set(3, 3, 1); halo.position.y = 0.6; big.add(halo);
       const ember = makeEmber(); ember.scale.setScalar(2.4); ember.position.y = 0.62; big.add(ember);
-      big.scale.setScalar(1.5); big.position.set(0.9, 0.0, 0.5);
+      big.scale.setScalar(1.2); big.position.set(0.1, 0.66, 0.2);
       root.add(big);
       ticks.push((dt, t) => { ember.userData.tick(t); ember.position.x = Math.sin(t * 1.6) * 0.1; ember.position.y = 0.62 + Math.sin(t * 2.3) * 0.06; halo.material.opacity = 0.7 + Math.sin(t * 5) * 0.1; return true; });
     } else if (panel === 3) {

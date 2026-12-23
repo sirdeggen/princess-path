@@ -104,7 +104,7 @@ export function createSky(host, { reduced = false } = {}) {
     set(num, { mode = 'wide', fast = false } = {}) {
       const L = lightFor(num);
       if (current && n === num && sky.mode === mode) return;
-      n = num; sky.mode = mode;
+      n = num; sky.mode = mode; host.dataset.ch = String(num);
       const layer = document.createElement('div');
       layer.className = 'pp-skylayer';
       const b = L.body;
