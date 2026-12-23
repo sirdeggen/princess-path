@@ -293,8 +293,15 @@ function weather(n, L, r, reduced) {
       const wl = wing(-1); const wr = wing(1);
       const body = new THREE.Mesh(new THREE.SphereGeometry(0.03, 5, 4), gm); body.scale.set(1, 0.8, 2.2);
       gull.add(wl, wr, body); gull.renderOrder = -2; g.add(gull);
-      const R = 11 + (i % 4) * 1.6; const Y = 6 + (i % 3) * 0.7;
-      ticks.push((dt, t) => { const k = t / (34 + i * 3) + i * 0.143; const a = k * 6.283; gull.position.set(-Math.abs(Math.cos(a)) * R - 2, Y + Math.sin(a * 2) * 0.4, -Math.abs(Math.sin(a)) * R * 0.9 - 2); gull.rotation.y = -a + Math.PI; const f = reduced ? 0.25 : 0.25 + Math.sin(t * 4 + i) * 0.35; wl.rotation.z = f; wr.rotation.z = -f; return false; });
+      // placed in screen terms (right, up, far behind), so they cross the sky band above the horizon and never the island
+      const spd = 0.018 + (i % 3) * 0.004; const lane = 1.9 + (i % 4) * 0.42;
+      const Rv = new THREE.Vector3(1, 0, -1).normalize(); const Uv = new THREE.Vector3(-1, 2, -1).normalize(); const Vv = new THREE.Vector3(1, 1, 1).normalize();
+      const fly = (dt, t) => {
+        const k = (((t * spd + i * 0.143) % 1) + 1) % 1; const right = -6.5 + k * 13; const up = lane + Math.sin(t * 0.9 + i * 2) * 0.18;
+        gull.position.set(0, 0, 0).addScaledVector(Rv, right).addScaledVector(Uv, up).addScaledVector(Vv, -16);
+        gull.rotation.y = Math.PI * 0.75; const f = reduced ? 0.25 : 0.25 + Math.sin(t * 4 + i) * 0.35; wl.rotation.z = f; wr.rotation.z = -f; return false;
+      };
+      fly(0, i * 7); ticks.push(fly); // placed once even when motion is reduced
     }
   }
   if (n === 5) {

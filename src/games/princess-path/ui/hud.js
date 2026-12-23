@@ -10,7 +10,7 @@ const SOUND_NEXT = { all: 'novoice', novoice: 'silent', silent: 'all' };
 const SOUND_UI = { all: { icon: 'sound', label: 'Sound on' }, novoice: { icon: 'noVoice', label: 'No voice' }, silent: { icon: 'silent', label: 'Sound off' } };
 
 export function soundButton(g) {
-  const b = button({ icon: 'sound', label: 'Sound', kind: 'plum', size: 'sq72', cls: 'pp-sound', aria: 'Sound on. Tap to change.', onPress: () => {
+  const b = button({ icon: 'sound', label: 'Sound', kind: 'plum', size: 'sq84', cls: 'tight pp-sound', aria: 'Sound on. Tap to change.', onPress: () => {
     g.save.settings.sound = SOUND_NEXT[g.save.settings.sound] || 'all';
     g.persist();
     g.applySound();
@@ -22,7 +22,7 @@ export function soundButton(g) {
     const s = SOUND_UI[g.save.settings.sound] || SOUND_UI.all;
     b.querySelector('.pp-face').innerHTML = `${''}`;
     b.innerHTML = '';
-    const fresh = button({ icon: s.icon, label: s.label, kind: 'plum', size: 'sq72' });
+    const fresh = button({ icon: s.icon, label: s.label, kind: 'plum', size: 'sq84', cls: 'tight pp-sound' });
     b.innerHTML = fresh.innerHTML;
     b.setAttribute('aria-label', `${s.label}. Tap to change.`);
   };

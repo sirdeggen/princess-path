@@ -9,6 +9,7 @@ import { makeEmber, makeFigure, glowTexture } from './figures.js';
 import { lightFor } from './tokens.js';
 import { rippleRing } from './water.js';
 import { smooth } from './anim.js';
+import { box } from './build.js';
 import { viewFor } from '../fit.js';
 
 const Q = Math.PI / 2;
@@ -133,7 +134,10 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
         if (ps.figures.has(who)) return;
         const f = makeFigure(who, kit);
         const w = puzzle.walkers[0];
-        if (ch === 3) f.group.position.set(w.from[0] - 0.3, w.from[1] + 0.36, w.from[2] + 0.45); // the lake has no quay: she waits on the start pad
+        if (ch === 3) { // the lake has no quay: she waits on a small wooden float beside the start pad
+          const fx = w.from[0] - 1.55; const fz = w.from[2] + 0.85; const fl = box(0.95, 0.1, 0.95, kit.woodLight, fx, w.from[1] + 0.26, fz); fl.castShadow = true; fl.receiveShadow = true; root.add(fl);
+          f.group.position.set(fx, w.from[1] + 0.36, fz);
+        }
         else f.group.position.set(w.from[0] - 0.95, GROUND + (w.from[1] ? 0 : 0), w.from[2] + 0.55 + i * 0.7);
         f.setPose('wave'); f.heading = Math.PI / 4; f.group.rotation.y = f.heading;
         ps.figures.set(who, f); root.add(f.group);
@@ -141,7 +145,7 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
     }
     if (puzzle.id === 'c5k' && goal) {
       const dad = makeFigure('daddy', kit);
-      dad.group.position.set(goal.to[0] + 0.62, goal.to[1] + 0.36, goal.to[2] - 0.62); // to her right on the screen, never in front of her
+      dad.group.position.set(goal.to[0] + 0.3, goal.to[1] + 0.36, goal.to[2] - 0.3); // to her right on the screen, never in front of her
       dad.setPose('idle'); dad.faceTo = Math.PI / 4;
       ps.figures.set('daddy', dad); root.add(dad.group);
     }
