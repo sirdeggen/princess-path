@@ -9,7 +9,7 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
   const until = (fn, arg, timeout = 30000) => page.waitForFunction(fn, arg, { timeout, polling: 100 });
   const press = async (label, timeout = 15000) => {
     await until((l) => !!window.__sparkleTest.button(l), label, timeout);
-    await page.waitForTimeout(120);
+    await page.waitForTimeout(460);
     const b = await button(label);
     assert(b, `button ${label} is not there`);
     await tap(b.x, b.y);

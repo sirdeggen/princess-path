@@ -286,8 +286,20 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
     const proxies = []; const blocks = [];
     for (const v of ps.views.values()) { if (v.proxy) proxies.push(v.proxy); if (v.type === 'block') v.group.traverse((o) => { if (o.isMesh) { o.userData.bid = v.id; blocks.push(o); } }); }
     const hits = rc.intersectObjects([...proxies, ...blocks], false);
-    let nearestBlock = null; let nearestProxy = null;
-    for (const h of hits) { if (h.object.userData.bid && !nearestBlock) nearestBlock = h; if (h.object.userData.pid && !nearestProxy) nearestProxy = h; }
+    let nearestBlock = null; const cands = [];
+    for (const h of hits) {
+      if (h.object.userData.bid && !nearestBlock) nearestBlock = h;
+      if (h.object.userData.pid && !cands.some((c) => c.id === h.object.userData.pid)) cands.push({ id: h.object.userData.pid, distance: h.distance });
+    }
+    // the proxies are bigger than their stones, so a neighbour's box can be in the way: the finger meant the stone
+    // whose top face is nearest to it on the screen
+    let nearestProxy = null; let nd = 1e9;
+    for (const c of cands) {
+      const piece = state.pieces.find((p) => p.id === c.id); if (!piece) continue;
+      const q = ps.screenOfPiece(piece); if (!q) continue;
+      const d = Math.hypot(q.x - px, q.y - py);
+      if (d < nd) { nd = d; nearestProxy = { object: { userData: { pid: c.id } }, distance: c.distance }; }
+    }
     if (nearestProxy) {
       const piece = state.pieces.find((p) => p.id === nearestProxy.object.userData.pid);
       if (nearestBlock && nearestBlock.distance < nearestProxy.distance - 0.01 && piece && !ruleVisible(state, piece)) return { kind: 'block', id: nearestBlock.object.userData.bid };
