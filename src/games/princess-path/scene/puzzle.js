@@ -401,9 +401,9 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
         f.group.rotation.y = lerpAngle(f.group.rotation.y, f.heading, Math.min(1, dt * 8));
       }
       f.update(dt, now, { lookY: f.lookY });
-      busy = true;
+      if (f.walking || f.walkingNow || f.speaking || f.hopT < 1 || f.pose === 'wave') busy = true;
     }
-    for (const p of ps.props) { p.tick(dt, clock.t); if (p.beacon) busy = true; }
+    for (const p of ps.props) { p.tick(dt, clock.t); if (p.beacon && p.lit && p.lightT < 1) busy = true; }
     for (let i = puffs.length - 1; i >= 0; i -= 1) {
       const g = puffs[i]; g.userData.t += dt / 0.45; const k = g.userData.t;
       g.children.forEach((m) => { m.position.set(m.userData.d[0] * k * 0.45, k * 0.25, m.userData.d[1] * k * 0.45); m.material.opacity = 0.7 * (1 - k); m.scale.setScalar(1 + k); });
@@ -420,8 +420,7 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
       const goal = flying ? emberGoal.clone().add(new T.Vector3(Math.sin(clock.t * 2.2) * 0.18, 0.5 + Math.sin(clock.t * 3.1) * 0.08, Math.cos(clock.t * 2.2) * 0.18)) : home.clone().add(new T.Vector3(Math.sin(clock.t * 0.9) * 0.08, Math.sin(clock.t * 1.7) * 0.05, Math.cos(clock.t * 0.9) * 0.08));
       ember.position.lerp(goal, Math.min(1, dt * (flying ? 3.5 : 6)));
       ember.userData.tick(clock.t);
-      if (!flying) emberGoal = null;
-      busy = true;
+      if (!flying) emberGoal = null; else busy = true;
     }
     // ring pulse
     if (ring && ring.visible) {
@@ -433,7 +432,6 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
     }
     ringBoost = Math.max(0, ringBoost - dt * 0.4);
     for (const t of ps.dressing ? ps.dressing.ticks : []) t(dt, clock.t);
-    if (ps.dressing && ps.dressing.water) busy = true;
     if (ps.dressing) { for (const a of ps.dressing.anchors) { if (a.obj.userData.bob !== undefined) a.obj.position.y += Math.sin(clock.t + a.fx * 9) * 0.0008; } }
     for (const t of ps.ticks) if (t(dt, now)) busy = true;
     return busy;

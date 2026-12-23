@@ -200,8 +200,8 @@ export function createKingdomVista(stage, kind, opts) {
   const off = stage.onFrame((dt, now) => {
     const t = now / 1000;
     let busy = false;
-    for (const m of Object.values(minis)) { m.tick(t); if (m.group.children.length) busy = true; }
-    for (const f of figures) { f.group.rotation.y += ((f.faceTo ?? Math.PI / 4) - f.group.rotation.y) * Math.min(1, dt * 6); f.update(dt, now); busy = true; }
+    for (const m of Object.values(minis)) m.tick(t);
+    for (const f of figures) { f.group.rotation.y += ((f.faceTo ?? Math.PI / 4) - f.group.rotation.y) * Math.min(1, dt * 6); f.update(dt, now); if (f.pose === 'glad' || f.pose === 'wave' || f.hopT < 1) busy = true; }
     for (const tk of ticks) tk(dt, t);
     if (spark) { spark.position.y = spark.userData.base + Math.sin(t * 2.2) * 0.07; spark.material.opacity = 0.65 + Math.sin(t * 5) * 0.25; }
     if (moving) { moving.t = Math.min(1, moving.t + dt / (reduced ? 0.2 : 1.2)); const k = easeInOut(moving.t); setCam(moving.from.fx + (moving.to.fx - moving.from.fx) * k, moving.from.fz + (moving.to.fz - moving.from.fz) * k, moving.from.zoom + (moving.to.zoom - moving.from.zoom) * k); if (moving.t >= 1) moving = null; busy = true; }

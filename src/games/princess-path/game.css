@@ -125,7 +125,7 @@
   .pp-btn.sq84 { width: 76px; height: 76px; }
   .pp-act { flex-direction: column; gap: 14px; }
 }
-@media (prefers-reduced-motion: reduce) { .pp-mist { animation: none; } .pp-btn.shown { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pp-mist, .pp-aud-wrap .pp-lantern, .pp-title .pp-boat, .pp-title .pp-flame, .pp-stars .g { animation: none !important; } .pp-btn.shown { animation: none; } .pp-btn { transition: none; } }
 
 /* ---- title */
 .pp-title { position: absolute; inset: 0; z-index: 2; pointer-events: none; }

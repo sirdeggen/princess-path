@@ -104,10 +104,10 @@ export function createVista(stage, kind, opts) {
 
   const off = stage.onFrame((dt, now) => {
     let busy = false;
-    for (const f of figures) { f.group.rotation.y += (f.faceTo - f.group.rotation.y) * Math.min(1, dt * 6); f.update(dt, now, { lookY: f.lookY }); busy = true; }
-    for (const p of props) { p.tick?.(dt, now / 1000); if (p.beacon) busy = true; }
+    for (const f of figures) { f.group.rotation.y += (f.faceTo - f.group.rotation.y) * Math.min(1, dt * 6); f.update(dt, now, { lookY: f.lookY }); if (f.pose === 'glad' || f.pose === 'wave' || f.hopT < 1) busy = true; }
+    for (const p of props) { p.tick?.(dt, now / 1000); }
     for (const t of ticks) if (t(dt, now / 1000)) busy = true;
-    if (dress) { for (const t of dress.ticks) t(dt, now / 1000); if (dress.water) busy = true; }
+    if (dress) { for (const t of dress.ticks) t(dt, now / 1000); }
     return busy;
   });
 
