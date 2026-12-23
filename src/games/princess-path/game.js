@@ -103,6 +103,7 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
     g.narr.cancel();
     g.later = (fn, ms) => { const t = setTimeout(() => { if (alive) fn(); }, ms); timers.push(t); return t; };
     play.exit();
+    screens.leave();
     hushPointers(300);
     ui.querySelectorAll('.pp-ghost').forEach((e) => e.remove());
     document.querySelectorAll('.pp-stage-hit').forEach((e) => e.remove());

@@ -58,6 +58,7 @@ export function createScreens(g, play) {
       default: return title();
     }
   };
+  S.leave = reset;
   S.resize = () => { vista?.resize?.(window.innerWidth, window.innerHeight); free?.resize?.(); };
   S.destroy = reset;
 

@@ -77,6 +77,7 @@ export function createVista(stage, kind, opts) {
   const v = { kind, dispose() { off(); stage.world.remove(root); stage.scene.remove(ambient); stage.zoom = 1; }, resize: (W, H) => layout(W, H) };
   let layoutFn = () => {};
   let dress = null;
+  let prologueScale = 1;
 
   const focus = new THREE.Vector3(0, 0, 0);
   const lift = n === 3 ? 0.85 : 0; // the lake's islets stand a little above the water
@@ -90,7 +91,7 @@ export function createVista(stage, kind, opts) {
   const fig = (id, pose = 'idle') => { const f = makeFigure(id, kit); f.setPose(pose); figures.push(f); root.add(f.group); return f; };
 
   function layout(W, H) {
-    const s = (AUDREY_SHARE * H) / (1.7 * ISO) * (kind === 'prologue' ? 1.0 : 1.0);
+    const s = (AUDREY_SHARE * H) / (1.7 * ISO) * (kind === 'prologue' ? prologueScale : 1.0);
     stage.setView({ W, H, s, cx: W / 2, cy: H / 2, focus });
     stage.resize(W, H);
     stage.pivot.position.set(0, 0, 0); root.position.set(0, 0, 0);
@@ -98,6 +99,7 @@ export function createVista(stage, kind, opts) {
     stage.zoom = 1;
     stage.setYaw(0, true);
     layoutFn(W, H, s);
+    v.afterLayout?.(W, H, s);
     if (dress) dress.relayout(focus, W / s, H / s, H, stage.renderer.getPixelRatio(), 0.45);
     stage.invalidate(600);
   }
@@ -138,12 +140,13 @@ export function createVista(stage, kind, opts) {
       place(isl, portrait ? -0.18 : -0.27, portrait ? 0.3 : 0.2, W, H, s, 0);
       a.group.position.copy(isl.position).add(new THREE.Vector3(0, 0.0, 0));
       far.scale.setScalar(0.7);
-      place(far, portrait ? 0.27 : 0.28, portrait ? -0.12 : 0.02, W, H, s, 0);
+      place(far, portrait ? 0.27 : 0.28, portrait ? -0.02 : 0.02, W, H, s, 0);
       beacon.group.scale.setScalar(0.8);
       beacon.group.position.copy(far.position).add(new THREE.Vector3(0, 0.0, 0));
       beacon.group.position.y = far.position.y + 0.0;
-      const sp = groundPoint(focus, (portrait ? 0 : 0.02) * W / s, (portrait ? 0.3 : 0.24) * H / s, 1.6);
-      sign.position.copy(sp); sign.rotation.y = Math.PI / 4; sign.scale.setScalar(Math.min(1.1, (W / s) / 4.2));
+      const sc = portrait ? Math.min(0.78, (W / s) / 4.6) : Math.min(1.05, (W / s) / 6.6);
+      const sp = groundPoint(focus, (portrait ? -0.06 : -0.16) * W / s, (portrait ? 0.335 : 0.3) * H / s, 1.6);
+      sign.position.copy(sp); sign.rotation.y = Math.PI / 4; sign.scale.setScalar(sc);
       a.group.position.y = isl.position.y + 0.0;
       a.group.position.set(isl.position.x, isl.position.y + GROUND + 0.5 + 0.0, isl.position.z);
       a.group.position.y = isl.position.y + GROUND;
@@ -172,7 +175,7 @@ export function createVista(stage, kind, opts) {
       beacon.group.scale.setScalar(0.8);
       a.group.position.set(isl1.position.x, isl1.position.y + GROUND, isl1.position.z); a.faceTo = Math.PI / 4 + 0.3;
       c.group.position.set(isl2.position.x - 0.3, isl2.position.y + GROUND, isl2.position.z + 0.1); c.faceTo = Math.PI / 4 - 0.5;
-      stuck.position.set(isl2.position.x + 0.7, isl2.position.y + GROUND + (n === 3 ? 0.1 : 0.05), isl2.position.z - 0.4);
+      stuck.position.set(isl2.position.x + (n === 3 ? 1.6 : 0.7), isl2.position.y + (n === 3 ? 0.12 : GROUND + 0.05), isl2.position.z + (n === 3 ? 1.3 : -0.4));
       beacon.group.position.set(hill.position.x, hill.position.y + GROUND, hill.position.z);
     };
     a.setPose('thinking'); c.setPose('idle');
@@ -182,57 +185,66 @@ export function createVista(stage, kind, opts) {
 
   function buildPrologue(panel) {
     const a = fig('audrey', panel === 2 ? 'glad' : 'idle');
-    const m = fig('mommy', panel === 3 ? 'wave' : 'idle');
+    const m = fig('mommy', panel === 1 ? 'kneel' : 'idle');
     a.faceTo = Math.PI / 4; m.faceTo = Math.PI / 4;
-    const floor = box(7, 0.3, 7, kit.plinth, 0, -0.3, 0); root.add(floor);
-    for (let i = -3; i <= 3; i += 1) root.add(box(0.02, 0.01, 7, kit.stoneAlt, i + 0.5, 0, 0));
-    if (panel <= 1) {
-      // the tower room: a back wall with an arched window, the five dark beacons far off
-      const wallShape = new THREE.Shape(); wallShape.moveTo(-3.5, 0); wallShape.lineTo(3.5, 0); wallShape.lineTo(3.5, 5); wallShape.lineTo(-3.5, 5); wallShape.closePath();
-      const hole = new THREE.Path(); hole.moveTo(-0.9, 1.2); hole.lineTo(0.9, 1.2); hole.lineTo(0.9, 3.0); hole.absarc(0, 3.0, 0.9, 0, Math.PI, false); hole.lineTo(-0.9, 1.2); wallShape.holes.push(hole);
-      const wall = new THREE.Mesh(new THREE.ExtrudeGeometry(wallShape, { depth: 0.4, bevelEnabled: false }), kit.wall);
-      wall.position.set(-3, -0.3, -3.2); wall.rotation.y = Math.PI / 2 * 0 - Math.PI / 2 + Math.PI / 2; wall.castShadow = true; wall.receiveShadow = true;
-      const w1 = wall.clone(); w1.rotation.y = 0; w1.position.set(0, -0.3, -3.6); w1.scale.set(1, 1, 1);
-      root.add(w1);
-      const wall2 = new THREE.Mesh(new THREE.BoxGeometry(0.4, 5, 7), kit.wallShade); wall2.position.set(-3.6, 2.2, 0); root.add(wall2);
-      // far hills with five unlit beacons, seen through the arch
-      for (let i = 0; i < 5; i += 1) { const t = cyl(0.07, 0.1, 0.5 + (i % 2) * 0.15, 6, lam('#3A1D4A')); t.position.set(-1.6 + i * 0.8, 1.3 + (i % 3) * 0.25, -7); t.scale.setScalar(1.5); root.add(t); const cap = cone(0.14, 0.18, 6, lam('#5A2A63')); cap.position.set(t.position.x, t.position.y + 0.4, -7); root.add(cap); }
-      const hearth = box(1.2, 1.0, 0.6, kit.wallShade, 2.4, -0.3, -3.1); root.add(hearth);
-      const rug = box(2.2, 0.02, 1.6, lam('#8E5AA8'), 0, 0.0, 0.4); root.add(rug);
+    const room = panel <= 2;
+    const scaleOf = [0.5, 0.74, 0.95, 0.6][panel];
+    focus.set(0, [1.5, 0.9, 0.5, 0.6][panel], [-0.8, -0.2, 0, -0.4][panel]);
+    if (room) {
+      // the tower room: a tiled floor, two walls, an arched window on the north wall, a hearth, a rug
+      for (let i = -3; i <= 3; i += 1) for (let j = -3; j <= 3; j += 1) root.add(box(1, 0.3, 1, (i + j) % 2 ? kit.stoneFlat : kit.stoneAltFlatFlat, i, -0.3, j));
+      const wallShape = new THREE.Shape(); wallShape.moveTo(-3.5, 0); wallShape.lineTo(3.5, 0); wallShape.lineTo(3.5, 4.8); wallShape.lineTo(-3.5, 4.8); wallShape.closePath();
+      const hole = new THREE.Path(); hole.moveTo(-1.0, 1.3); hole.lineTo(1.0, 1.3); hole.lineTo(1.0, 3.0); hole.absarc(0, 3.0, 1.0, 0, Math.PI, false); hole.lineTo(-1.0, 1.3); wallShape.holes.push(hole);
+      const north = new THREE.Mesh(new THREE.ExtrudeGeometry(wallShape, { depth: 0.45, bevelEnabled: false }), kit.wall);
+      north.position.set(0, 0, -4.0); north.castShadow = true; north.receiveShadow = true; root.add(north);
+      const west = new THREE.Mesh(new THREE.BoxGeometry(0.45, 4.8, 8), kit.wallShade); west.position.set(-3.75, 2.4, 0); west.castShadow = true; west.receiveShadow = true; root.add(west);
+      root.add(box(2.4, 0.16, 0.7, kit.stoneAltFlat, 0, 1.2, -3.7)); // the sill
+      const tap = box(0.05, 1.6, 2.4, lam('#C8465A'), -3.5, 1.8, -1.0); root.add(tap); root.add(box(0.06, 0.14, 2.6, kit.brass, -3.5, 3.45, -1.0));
+      const hearth = box(1.6, 1.2, 0.8, kit.wallShade, 2.2, 0, -3.5); root.add(hearth); root.add(box(1.1, 0.7, 0.1, lam('#2A1631'), 2.2, 0.12, -3.1));
+      const rug = box(2.6, 0.03, 2.0, lam('#8E5AA8'), 0.2, 0.0, 0.5); root.add(rug); root.add(box(2.1, 0.035, 1.5, lam('#C9A6D9'), 0.2, 0.0, 0.5));
+      const fire = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#FF9A4A', transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false })); fire.scale.set(1.5, 1.7, 1); fire.position.set(2.2, 0.7, -3.0); root.add(fire);
+      ticks.push((dt, t) => { fire.scale.set(1.4 + Math.sin(t * 9) * 0.1, 1.6 + Math.sin(t * 7) * 0.15, 1); return panel < 2; });
+      // five dark beacons far away, seen through the arch: put in screen space once the view is known
+      const beacons = [];
+      for (let i = 0; i < 5; i += 1) { const t = new THREE.Group(); const body = cyl(0.06, 0.09, 0.5 + (i % 2) * 0.14, 6, lam('#3A1D4A')); body.position.y = 0.25; const cap = cone(0.12, 0.16, 6, lam('#5A2A63')); cap.position.y = 0.55 + (i % 2) * 0.14; const coal = new THREE.Mesh(new THREE.IcosahedronGeometry(0.045, 0), new THREE.MeshBasicMaterial({ color: '#4B3A70' })); coal.position.y = 0.66 + (i % 2) * 0.14; t.add(body, cap, coal); root.add(t); beacons.push(t); }
+      v.afterLayout = (W, H, s) => {
+        stage.scene.updateMatrixWorld(true);
+        const wc = stage.project(new THREE.Vector3(0, 1.9, -3.8));
+        beacons.forEach((t, i) => { const rx = (wc.x - W / 2) / s + (i - 2) * 0.34; const uy = (H / 2 - wc.y) / s - 0.35 + Math.sin(i * 1.7) * 0.12; t.position.copy(groundPoint(focus, rx, uy, -2.4)); t.scale.setScalar(1.0); });
+      };
+      m.group.position.set(panel === 0 ? -0.2 : -0.5, 0, panel === 0 ? -3.0 : 0.0);
+      a.group.position.set(0.9, 0, 0.7);
+      if (panel === 0) { m.faceTo = -Math.PI * 0.72; a.group.visible = false; m.setPose('idle'); }
+      else if (panel === 1) { m.faceTo = Math.PI / 4 + 1.0; a.faceTo = Math.PI / 4 - 2.2; m.group.position.set(-0.55, 0, 0.1); a.group.position.set(0.55, 0, 0.55); }
+      else { m.group.visible = false; a.group.position.set(-0.9, 0, 0.4); }
     }
-    if (panel === 0) {
-      layoutFn = (W, H, s) => { place(m.group, 0.0, 0.02, W, H, s, 0); m.group.position.y = 0; a.group.visible = false; m.faceTo = Math.PI / 4 - 0.8; m.setPose('idle'); };
-    } else if (panel === 1) {
-      layoutFn = (W, H, s) => { m.group.position.set(-0.3, 0, 0.2); a.group.position.set(0.9, 0, 0.9); m.faceTo = Math.PI / 4 + 0.9; a.faceTo = Math.PI / 4 - 2.3; m.torso.rotation.x = 0.22; };
-      ticks.push(() => { m.torso.rotation.x = 0.22; return false; });
-    } else if (panel === 2) {
-      layoutFn = (W, H, s) => { a.group.position.set(-0.8, 0, 0.3); m.group.visible = false; };
+    if (panel === 2) {
       const big = new THREE.Group();
-      const body = cyl(0.3, 0.36, 0.6, 6, lam('#FFE9A8')); big.add(body); body.material = new THREE.MeshBasicMaterial({ color: '#FFE9A8' }); body.position.y = 0.6;
+      const body = cyl(0.3, 0.36, 0.6, 6, new THREE.MeshBasicMaterial({ color: '#FFE9A8' })); body.position.y = 0.6; big.add(body);
       const capL = cone(0.46, 0.3, 6, kit.brass); capL.position.y = 1.05; big.add(capL);
       const baseL = cyl(0.38, 0.32, 0.12, 6, kit.brass); baseL.position.y = 0.28; big.add(baseL);
+      for (let i = 0; i < 6; i += 1) { const bar = box(0.04, 0.62, 0.04, kit.brass, Math.cos(i * 1.047) * 0.34, 0.3, Math.sin(i * 1.047) * 0.34); big.add(bar); }
       const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#FFD27A', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); halo.scale.set(3, 3, 1); halo.position.y = 0.6; big.add(halo);
       const ember = makeEmber(); ember.scale.setScalar(2.4); ember.position.y = 0.62; big.add(ember);
-      big.scale.setScalar(1.7); big.position.set(1.2, 0, 0.5);
+      big.scale.setScalar(1.5); big.position.set(0.9, 0.0, 0.5);
       root.add(big);
       ticks.push((dt, t) => { ember.userData.tick(t); ember.position.x = Math.sin(t * 1.6) * 0.1; ember.position.y = 0.62 + Math.sin(t * 2.3) * 0.06; halo.material.opacity = 0.7 + Math.sin(t * 5) * 0.1; return true; });
-      const hearth = box(1.4, 1.2, 0.7, kit.wallShade, 2.6, -0.3, -2.4); root.add(hearth);
-      const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#FF9A4A', transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })); fl.scale.set(1.6, 1.8, 1); fl.position.set(2.6, 1.2, -2.1); root.add(fl);
-      ticks.push((dt, t) => { fl.scale.set(1.5 + Math.sin(t * 9) * 0.1, 1.7 + Math.sin(t * 7) * 0.15, 1); return true; });
-    } else {
-      // the castle gate and the first path
-      const gateShape = new THREE.Shape(); gateShape.moveTo(-1.6, 0); gateShape.lineTo(1.6, 0); gateShape.lineTo(1.6, 3.6); gateShape.lineTo(-1.6, 3.6); gateShape.closePath();
-      const gh = new THREE.Path(); gh.moveTo(-0.8, 0); gh.lineTo(0.8, 0); gh.lineTo(0.8, 1.7); gh.absarc(0, 1.7, 0.8, 0, Math.PI, false); gh.lineTo(-0.8, 0); gateShape.holes.push(gh);
-      const gate = new THREE.Mesh(new THREE.ExtrudeGeometry(gateShape, { depth: 0.6, bevelEnabled: false }), kit.wall); gate.position.set(-1.0, -0.3, -2.2); gate.castShadow = true; gate.receiveShadow = true; root.add(gate);
-      for (const x of [-2.6, 0.6]) { const tw = cyl(0.55, 0.65, 4.4, 8, kit.wallShade); tw.position.set(x, 1.9, -2.0); tw.castShadow = true; root.add(tw); const rf = cone(0.8, 0.9, 8, kit.roof); rf.position.set(x, 4.5, -2.0); root.add(rf); }
-      for (let i = 0; i < 6; i += 1) root.add(box(0.9 - i * 0.04, 0.12, 0.9, kit.stone, 1.3 + i * 0.55, -0.3 + 0.0 - i * 0.04, 0.4 + i * 0.5));
-      layoutFn = (W, H, s) => { a.group.position.set(0.7, 0, 0.5); a.faceTo = Math.PI / 4 + 0.7; m.group.position.set(-2.8, 0.0, -0.5); m.group.visible = false; };
-    }
-    if (panel <= 1) {
-      if (panel === 1) {} else { layoutFn = ((prev) => (W, H, s) => { prev(W, H, s); })(layoutFn); }
+    } else if (panel === 3) {
+      // the castle gate and the first path winding down
+      const gateShape = new THREE.Shape(); gateShape.moveTo(-1.7, 0); gateShape.lineTo(1.7, 0); gateShape.lineTo(1.7, 3.6); gateShape.lineTo(-1.7, 3.6); gateShape.closePath();
+      const gh = new THREE.Path(); gh.moveTo(-0.85, 0); gh.lineTo(0.85, 0); gh.lineTo(0.85, 1.8); gh.absarc(0, 1.8, 0.85, 0, Math.PI, false); gh.lineTo(-0.85, 0); gateShape.holes.push(gh);
+      const gate = new THREE.Mesh(new THREE.ExtrudeGeometry(gateShape, { depth: 0.7, bevelEnabled: false }), kit.wall); gate.position.set(-1.0, -0.3, -2.4); gate.castShadow = true; gate.receiveShadow = true; root.add(gate);
+      root.add(box(8, 0.3, 8, lam('#6FAF9A'), 0, -0.6, 0));
+      for (const x of [-3.0, 0.9]) { const tw = cyl(0.6, 0.72, 4.8, 8, kit.wallShade); tw.position.set(x, 1.9, -2.2); tw.castShadow = true; root.add(tw); const rf = cone(0.88, 1.0, 8, kit.roof); rf.position.set(x, 4.8, -2.2); root.add(rf); root.add(box(0.14, 0.34, 0.03, kit.glass, x, 3.0, -1.58)); }
+      root.add(box(4.6, 0.7, 0.4, kit.wallShade, -1.0, 3.7, -2.4));
+      for (let i = 0; i < 9; i += 1) root.add(box(1.0 - i * 0.04, 0.12, 1.0, kit.stoneFlat, 0.6 + i * 0.55 + Math.sin(i * 0.8) * 0.25, -0.35 - i * 0.07, 0.5 + i * 0.5));
+      for (let i = 0; i < 4; i += 1) { const t = cone(0.4, 0.9, 6, i % 2 ? kit.leaf : kit.leafDark); t.position.set(-2.8 + i * 0.5, 0.2, 1.6 + (i % 2) * 0.7); root.add(t); }
+      a.group.position.set(0.7, 0, 0.35); a.faceTo = Math.PI / 4 + 0.5; m.group.visible = false;
     }
     for (const f of figures) f.group.rotation.y = f.faceTo || Math.PI / 4;
     stage.setLight(L, { r: 9, focus });
+    prologueScale = scaleOf;
+    layoutFn = () => {};
   }
 
   layout(opts.W, opts.H);

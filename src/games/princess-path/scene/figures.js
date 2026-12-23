@@ -6,7 +6,7 @@ import { FACE_STATES, faceTexture } from './faces.js';
 import { cached, contactShadow, shade } from './kit.js';
 import { lerp } from './anim.js';
 
-const lam = (c, extra = {}) => new THREE.MeshLambertMaterial({ color: c, flatShading: true, ...extra });
+const lam = (c, extra = {}) => new THREE.MeshLambertMaterial({ color: c, flatShading: true, emissive: c, emissiveIntensity: 0.11, ...extra });
 const PI = Math.PI;
 
 /** Outfits, from docs/DESIGN.md 6.6. All children and grown-ups are fully covered. */
@@ -256,6 +256,7 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
       body.position.y = Math.abs(Math.sin(F.walkT * PI)) * 0.04 * w + (F.hopT < 1 ? Math.sin(F.hopT * PI) * 0.15 : 0);
       if (F.hopT < 1) F.hopT = Math.min(1, F.hopT + dt / 0.5);
       legs[0].rotation.x = sw * 0.49 * w; legs[1].rotation.x = -sw * 0.49 * w;
+      if (pose === 'kneel') { body.position.y = -0.36; legs[0].rotation.x = -1.35; legs[1].rotation.x = -1.35; torso.rotation.x = 0.28; } else torso.rotation.x = 0;
       // arms
       const L = arms[0]; const R = arms[1];
       const set = (a, sx, sz, ex) => { a.sh.rotation.x = sx; a.sh.rotation.z = sz; a.el.rotation.x = ex; };
@@ -266,7 +267,7 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
       else if (pose === 'thinking') { set(L, -1.05, -0.25, -2.15); set(R, 0.05, 0.14, -0.2); }
       else if (pose === 'brave') { set(R, -0.55, 0.05, -1.1); set(L, -0.55, -0.15, -1.15); }
       else if (pose === 'wave') { set(R, 0, 2.35, -0.25); R.el.rotation.z = Math.sin(t * 9) * 0.35; set(L, 0.05, -0.14, -0.2); }
-      else if (pose === 'sit') { /* unused */ }
+      else if (pose === 'kneel') { set(R, -0.95, 0.12, -0.55); set(L, -0.7, -0.15, -0.5); }
       if (pose !== 'wave') R.el.rotation.z = 0;
       // lantern swings from the right hand
       if (lantern) { lantern.rotation.z = Math.sin(t * 1.7) * 0.07 + (w ? Math.sin(F.walkT * PI) * 0.12 : 0); lantern.rotation.x = Math.sin(t * 1.3) * 0.04; lantern.userData.halo.material.opacity = 0.7 + Math.sin(t * 7.3) * 0.08 + Math.sin(t * 3.1) * 0.06; }

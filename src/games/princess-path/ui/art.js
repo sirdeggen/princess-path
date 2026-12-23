@@ -117,7 +117,7 @@ export function titleSvg(orient, L) {
     s += `<line x1="${towerX + 38}" y1="${hz - 440}" x2="${towerX + 40}" y2="200" stroke="#5A2A63" stroke-width="3"/><line x1="${peakX - 20}" y1="${hz - 440}" x2="${peakX - 70}" y2="150" stroke="#5A2A63" stroke-width="3"/>`;
     s += bannerSvg(towerX + 40, peakX - 70, 70, 26, 130, 112);
   } else {
-    const px = 60; const py = 330;
+    const px = 150; const py = 330;
     s += `<line x1="${px - 30}" y1="${py}" x2="${px + 400}" y2="${py}" stroke="#5A2A63" stroke-width="8" stroke-linecap="round"/><circle cx="${px - 30}" cy="${py}" r="12" fill="#FFC857"/><circle cx="${px + 400}" cy="${py}" r="12" fill="#FFC857"/><line x1="${px + 400}" y1="${py}" x2="${peakX - 20}" y2="${hz - 330}" stroke="#5A2A63" stroke-width="3"/>`;
     s += `<g class="pp-banner"><polygon points="${px},${py} ${px + 370},${py} ${px + 370},${py + 430} ${px + 185},${py + 360} ${px},${py + 430}" fill="#FFF4E6"/><polygon points="${px},${py} ${px + 370},${py} ${px + 370},${py + 430} ${px + 185},${py + 360} ${px},${py + 430}" fill="url(#cloth-${land ? 'l' : 'p'})"/><polygon points="${px},${py + 430} ${px + 185},${py + 360} ${px + 370},${py + 430} ${px + 370},${py + 448} ${px + 185},${py + 378} ${px},${py + 448}" fill="#E8A93A"/></g>`;
     s += `<text class="pp-banner-text" font-size="96" x="${px + 185}" y="${py + 150}" text-anchor="middle">Princess</text><text class="pp-banner-text" font-size="118" x="${px + 185}" y="${py + 290}" text-anchor="middle">Path</text>`;
