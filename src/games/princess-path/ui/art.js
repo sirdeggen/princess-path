@@ -4,50 +4,53 @@ import { mix } from '../scene/tokens.js';
 
 const tri = (pts, fill) => `<polygon points="${pts.map((p) => p.join(',')).join(' ')}" fill="${fill}"/>`;
 
-/** Audrey, 0..200 wide, 0..420 tall in her own box (feet at the bottom). */
+/**
+ * Audrey, 0..220 wide, 0..440 tall in her own box (feet at the bottom). The same girl as the 3D figure: golden ponytail
+ * with a coral ribbon, a thin gold circlet, small dark eyes, a teal bell dress with a gold belt and cream hem, puffed
+ * sleeves, plum leggings, coral boots, and the lantern in her right hand. Shading is faceted, in steps, never a half split.
+ */
 export function audreySvg({ mood = 'idle', id = 'aud' } = {}) {
-  const skin = '#F2D0B1'; const skinS = '#DDAF8D'; const hair = '#E2BD5F'; const hairS = '#C79B3E'; const hairL = '#F4D98A';
-  const teal = '#2BB0A8'; const tealS = '#1F8F90'; const tealL = '#58CDC2'; const plum = '#8E5AA8'; const plumS = '#5A2A63';
-  const mouth = mood === 'glad' ? '<path d="M82 214q18 22 36 0z" fill="#7A2E36"/>' : '<path d="M86 216q14 12 28 0" stroke="#8A3F3A" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  const skin = '#F2D0B1'; const skinS = '#E2B896'; const hair = '#E2BD5F'; const hairS = '#C79B3E'; const hairL = '#F4D98A';
+  const t1 = '#58CDC2'; const t2 = '#2BB0A8'; const t3 = '#239C98'; const t4 = '#1B7F82';
+  const poly = (pts, fill, extra = '') => `<polygon points="${pts.map((q) => q.join(',')).join(' ')}" fill="${fill}" ${extra}/>`;
+  const mouth = mood === 'glad' ? '<path d="M93 188q17 20 34 0z" fill="#7A2E36"/>' : '<path d="M96 188q14 11 28 0" stroke="#8A3F3A" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  const eye = (x) => `<ellipse cx="${x}" cy="150" rx="10.5" ry="12.5" fill="#3B2420"/><ellipse cx="${x}" cy="154" rx="7.5" ry="7" fill="#7A503C"/><circle cx="${x + 3.6}" cy="145" r="3.8" fill="#fff"/><circle cx="${x - 3.6}" cy="158" r="1.8" fill="#fff"/>`;
   return `<svg class="pp-audrey" id="${id}" viewBox="0 0 220 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Audrey, the princess, with her lantern">
-    <ellipse cx="108" cy="428" rx="78" ry="11" fill="#3A1D4A" opacity="0.28"/>
-    <path d="M70 160 C40 200 38 300 52 372 L164 372 C176 300 172 200 146 160z" fill="${plumS}"/>
-    <path d="M70 160 C46 210 44 300 56 372 L110 372 L110 160z" fill="${plum}"/>
-    <path d="M84 366v-60h20v60M118 366v-60h20v60" fill="#5A2A63"/>
-    <path d="M70 392h40v20q0 12-14 12H68q-14 0-12-14z M112 392h40v20q0 12-14 12h-30q-14 0-12-14z" fill="#F26B5B"/>
-    <path d="M66 410h48v10H64z M110 410h48v10h-50z" fill="#FFF4E6"/>
-    <path d="M62 226 78 372h64L158 226z" fill="${teal}"/>
-    <path d="M62 226 78 372h32V226z" fill="${tealL}" opacity="0.85"/>
-    <path d="M110 226V372h32l16-146z" fill="${tealS}"/>
-    <path d="M76 366h68v10H76z" fill="#FFF4E6"/>
-    <path d="M66 290h88v10H66z" fill="#E8A93A"/>
-    <path d="M76 226 66 292M144 226l10 66" stroke="${tealS}" stroke-width="2" fill="none"/>
-    <path d="M52 228c-14 8-20 40-18 62l18 4 6-46z" fill="${teal}"/><path d="M52 228c-12 10-16 36-14 60l10 2z" fill="${tealL}"/>
-    <circle cx="40" cy="298" r="13" fill="${skin}"/><circle cx="40" cy="298" r="13" fill="${skinS}" opacity="0.25"/>
-    <rect x="28" y="286" width="26" height="10" rx="4" fill="#FFF4E6"/>
-    <path d="M166 228c18 10 22 40 20 62l-18 4-6-46z" fill="${tealS}"/>
-    <circle cx="178" cy="298" r="13" fill="${skin}"/>
-    <rect x="164" y="286" width="26" height="10" rx="4" fill="#FFF4E6"/>
-    <g class="pp-lantern"><path d="M178 306v18" stroke="#E8A93A" stroke-width="3"/><path d="M164 330l14-12 14 12z" fill="#E8A93A"/><path d="M166 330h24l-3 30h-18z" fill="#FFE9A8"/><path d="M166 330h12v30h-9z" fill="#FFF8D8"/><rect x="164" y="358" width="28" height="8" fill="#E8A93A"/><circle cx="178" cy="346" r="40" fill="#FFD27A" opacity="0.28"/><circle cx="178" cy="346" r="24" fill="#FFE08A" opacity="0.4"/></g>
-    <circle cx="178" cy="318" r="3" fill="#FFC857"/>
-    <rect x="94" y="168" width="24" height="26" fill="${skin}"/>
-    <path d="M86 176c14 16 34 16 48 0v16H86z" fill="#FFF4E6"/><circle cx="110" cy="194" r="5" fill="#FFC857"/>
-    <path d="M110 18c-14-16-4-28 18-30 20 4 22 22 6 34z" fill="${hair}" transform="translate(66 -4) rotate(14 110 18)"/>
-    <path d="M150 12c20-14 38-6 36 12 6 14-14 26-26 16 10-8 6-20-10-28z" fill="${hair}"/>
-    <path d="M176 26c10 8 12 26 0 36-8 8-18 4-18-4 8-4 14-14 18-32z" fill="${hairS}"/>
-    <rect x="148" y="26" width="16" height="10" rx="5" fill="#F26B5B" transform="rotate(30 156 31)"/>
-    <ellipse cx="110" cy="106" rx="64" ry="62" fill="${skin}"/>
-    <path d="M110 44c-38 0-62 22-64 62l12 4c4-22 18-34 52-34s48 12 52 34l12-4c-2-40-26-62-64-62z" fill="${hair}"/>
-    <path d="M110 44c-38 0-62 22-64 62l12 4c4-22 18-34 52-34z" fill="${hairL}" opacity="0.7"/>
-    <path d="M60 94c10-16 26-20 50-20-14 8-18 22-48 26z M160 94c-10-16-26-20-50-20 16 8 20 22 48 26z" fill="${hairS}" opacity="0.7"/>
-    <path d="M58 80q52-34 104 0" stroke="#FFC857" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M82 56 86 44 92 54M106 50l4-14 4 14M128 54l6-10 4 12" fill="#FFE9A8" stroke="#FFC857" stroke-width="2"/>
-    <path d="M52 128c0 36 26 60 58 60s58-24 58-60c-10 6-20 12-58 12s-48-6-58-12z" fill="${skin}"/>
-    <path d="M110 140c-38 0-48-6-58-12 0 36 26 60 58 60z" fill="${skinS}" opacity="0.3"/>
-    <ellipse cx="82" cy="124" rx="16" ry="19" fill="#3B2420"/><ellipse cx="82" cy="130" rx="11" ry="9" fill="#7A503C"/><circle cx="87" cy="118" r="5.5" fill="#fff"/><circle cx="77" cy="134" r="2.6" fill="#fff"/>
-    <ellipse cx="138" cy="124" rx="16" ry="19" fill="#3B2420"/><ellipse cx="138" cy="130" rx="11" ry="9" fill="#7A503C"/><circle cx="143" cy="118" r="5.5" fill="#fff"/><circle cx="133" cy="134" r="2.6" fill="#fff"/>
-    <path d="M68 96q14-8 28 0M124 96q14-8 28 0" stroke="#6B4636" stroke-width="4" fill="none" stroke-linecap="round"/>
-    <circle cx="62" cy="152" r="13" fill="#F5A08F" opacity="0.5"/><circle cx="158" cy="152" r="13" fill="#F5A08F" opacity="0.5"/>
-    <ellipse cx="110" cy="158" rx="3.5" ry="3" fill="#BE7864" opacity="0.6"/>
+    <ellipse cx="112" cy="428" rx="70" ry="9" fill="#3A1D4A" opacity="0.28"/>
+    <!-- ponytail, behind -->
+    <g>${poly([[150, 78], [186, 56], [200, 92], [192, 134], [172, 160], [160, 126]], hair)}${poly([[150, 78], [186, 56], [178, 100], [160, 126]], hairL, 'opacity="0.7"')}${poly([[192, 134], [172, 160], [186, 176], [204, 150], [200, 92]], hairS)}</g>
+    <!-- legs and boots -->
+    <rect x="86" y="356" width="20" height="40" fill="#5A2A63"/><rect x="114" y="356" width="20" height="40" fill="#5A2A63"/>
+    <path d="M78 392h32v18q0 10-12 10H80q-10 0-8-12z" fill="#F26B5B"/><path d="M110 392h32v18q2 12-8 12h-18q-10 0-12-10z" fill="#E35A4C"/>
+    <path d="M72 414h40v8H70zM110 414h42v8h-44z" fill="#FFF4E6"/>
+    <!-- dress: facets from light to shade -->
+    ${poly([[84, 222], [104, 222], [100, 376], [58, 376]], t1)}${poly([[104, 222], [118, 222], [120, 376], [100, 376]], t2)}${poly([[118, 222], [138, 222], [164, 376], [120, 376]], t3)}${poly([[130, 222], [138, 222], [164, 376], [148, 376]], t4)}
+    <path d="M70 288q40 14 80 0v12q-40 14-80 0z" fill="#E8A93A"/>
+    <path d="M56 368h108l-4 14H60z" fill="#FFF4E6"/>
+    <!-- collar and neck -->
+    <rect x="98" y="196" width="24" height="30" fill="${skin}"/><ellipse cx="110" cy="224" rx="28" ry="11" fill="#FFF4E6"/><circle cx="110" cy="238" r="5" fill="#E8A93A"/>
+    <!-- left arm (her left, our right is the lantern arm) -->
+    <circle cx="80" cy="244" r="19" fill="${t2}"/><circle cx="76" cy="240" r="9" fill="${t1}" opacity="0.8"/>
+    <path d="M66 250q-10 34-8 62l20 3q0-30 6-58z" fill="${t3}"/><path d="M66 250q-10 34-8 62l8 1q-2-30 8-60z" fill="${t2}"/>
+    <rect x="54" y="306" width="28" height="11" rx="4" fill="#FFF4E6"/><circle cx="66" cy="326" r="11" fill="${skin}"/><circle cx="70" cy="330" r="6" fill="${skinS}" opacity="0.6"/>
+    <circle cx="140" cy="244" r="19" fill="${t3}"/><circle cx="136" cy="240" r="9" fill="${t2}" opacity="0.8"/>
+    <path d="M146 250q14 34 14 62l-20 3q-2-30-8-58z" fill="${t3}"/><path d="M146 250q14 34 14 62l-8 1q0-30-12-60z" fill="${t2}"/>
+    <rect x="138" y="306" width="28" height="11" rx="4" fill="#FFF4E6"/><circle cx="152" cy="326" r="11" fill="${skin}"/>
+    <!-- lantern hanging from her fingers -->
+    <g class="pp-lantern"><path d="M154 332v12" stroke="#E8A93A" stroke-width="3"/><path d="M142 352q12-18 24 0" stroke="#E8A93A" stroke-width="3" fill="none"/><path d="M142 356l12-10 12 10z" fill="#E8A93A"/><path d="M144 356h20l-3 28h-14z" fill="#FFE9A8"/><path d="M144 356h9v28h-6z" fill="#FFF8D8"/><rect x="142" y="382" width="24" height="7" fill="#E8A93A"/><circle cx="154" cy="370" r="38" fill="#FFD27A" opacity="0.26"/><circle cx="154" cy="370" r="22" fill="#FFE08A" opacity="0.36"/></g>
+    <!-- head: round, with faceted cheeks -->
+    <ellipse cx="110" cy="136" rx="62" ry="60" fill="${skin}"/>
+    ${poly([[52, 150], [70, 196], [110, 204], [96, 168]], skinS, 'opacity="0.28"')}${poly([[168, 150], [150, 196], [110, 204], [124, 168]], skinS, 'opacity="0.2"')}
+    <!-- hair: cap, fringe and side locks, all in steps of tone -->
+    ${poly([[48, 140], [50, 96], [70, 64], [110, 52], [150, 64], [172, 96], [172, 140], [160, 112], [140, 100], [120, 108], [100, 100], [80, 108], [62, 112]], hair)}
+    ${poly([[70, 64], [110, 52], [96, 96], [82, 104], [62, 112], [50, 96]], hairL, 'opacity="0.75"')}
+    ${poly([[110, 52], [150, 64], [172, 96], [160, 112], [140, 100], [128, 84]], hairS, 'opacity="0.55"')}
+    ${poly([[50, 120], [60, 120], [58, 170], [48, 168]], hair)}${poly([[160, 120], [170, 120], [172, 168], [162, 170]], hairS)}
+    <path d="M56 86q54-40 108 0" stroke="#FFC857" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M140 66q8-4 14 2" stroke="#F26B5B" stroke-width="9" fill="none" stroke-linecap="round"/>
+    ${eye(86)}${eye(134)}
+    <path d="M72 128q14-8 28 0M120 128q14-8 28 0" stroke="#6B4636" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <circle cx="68" cy="172" r="11" fill="#F5A08F" opacity="0.42"/><circle cx="152" cy="172" r="11" fill="#F5A08F" opacity="0.42"/>
+    <ellipse cx="110" cy="172" rx="3" ry="2.6" fill="#BE7864" opacity="0.6"/>
     ${mouth}
   </svg>`;
 }
