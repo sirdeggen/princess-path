@@ -108,7 +108,7 @@ export function createPlay(g) {
     let acted = false;
     function cueOnce(k) {
       if (!cue || acted || sc.dead || P.phase !== 'play' || k > 4) return;
-      if (cue.piece) { const w = ps.worldOf(cue.piece); if (w) ps.emberTo(w, 1400); }
+      if (cue.piece) { const w = ps.worldOf(cue.piece); if (w) ps.emberTo(w, 2200); ps.cuePiece(cue.piece, 2200); }
       if (cue.buttons) for (const b of [turnL, turnR]) { b.classList.add('pp-nudge'); later(() => b.classList.remove('pp-nudge'), 2600); }
       later(() => cueOnce(k + 1), 9000);
     }
@@ -286,7 +286,7 @@ export function createPlay(g) {
           b.classList.add('pp-nudge'); later(() => b.classList.remove('pp-nudge'), 2600);
           if (info.hidden) { const blk = st.pieces.find((q) => q.type === 'block'); if (blk) ps.emberTo(new ps.THREE.Vector3(blk.x, blk.y + 1, blk.z)); g.narr.say('hint.hidden'); } else g.narr.say('hint.world');
         } else {
-          const w = ps.worldOf(info.id); if (w) ps.emberTo(w);
+          const w = ps.worldOf(info.id); if (w) ps.emberTo(w); ps.cuePiece(info.id, 2600);
           g.narr.say(info.kind === 'lever' ? 'hint.lever' : info.kind === 'raft' ? 'hint.raft' : 'hint.piece');
         }
         return;

@@ -421,6 +421,26 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
   };
   ps.shake = (id) => { const v = ps.views.get(id); if (v) v.shakeT = 0.001; };
   ps.emberTo = (target, ms = 2400) => { emberGoal = target; emberUntil = performance.now() + ms; stage.invalidate(ms + 200); };
+  /** A gold ring that breathes round a piece for a moment: the wordless 'tap here'. */
+  ps.cuePiece = (id, ms = 2400) => {
+    const w = ps.worldOf(id); if (!w) return;
+    const r = new T.Mesh(new T.TorusGeometry(0.5, 0.045, 6, 32), new T.MeshBasicMaterial({ color: '#FFC857', transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
+    r.rotation.x = Math.PI / 2; r.position.set(w.x, w.y - 0.15, w.z); r.renderOrder = 9;
+    const glowS = new T.Sprite(new T.SpriteMaterial({ map: glowTexture(), color: '#FFD27A', transparent: true, opacity: 0, depthTest: false, depthWrite: false, blending: T.AdditiveBlending }));
+    glowS.scale.set(1.9, 1.9, 1); glowS.position.copy(r.position); glowS.renderOrder = 8;
+    root.add(r, glowS);
+    let t = 0;
+    const tick = (dt) => {
+      t += dt;
+      const k = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 / 0.9);
+      const fade = Math.min(1, t / 0.25, Math.max(0, (ms / 1000 - t) / 0.4));
+      r.material.opacity = (0.55 + 0.4 * k) * fade; r.scale.setScalar(0.92 + 0.22 * k);
+      glowS.material.opacity = (0.35 + 0.35 * k) * fade;
+      if (t * 1000 >= ms) { root.remove(r, glowS); r.geometry.dispose(); r.material.dispose(); glowS.material.dispose(); ps.ticks = ps.ticks.filter((x) => x !== tick); return false; }
+      return true;
+    };
+    ps.ticks.push(tick); stage.invalidate(ms + 200);
+  };
   ps.ghost = null;
 
   // ---- per-frame
@@ -467,6 +487,8 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
       const flying = emberGoal && now < emberUntil;
       const goal = flying ? emberGoal.clone().add(new T.Vector3(Math.sin(clock.t * 2.2) * 0.18, 0.5 + Math.sin(clock.t * 3.1) * 0.08, Math.cos(clock.t * 2.2) * 0.18)) : home.clone().add(new T.Vector3(Math.sin(clock.t * 0.9) * 0.08, Math.sin(clock.t * 1.7) * 0.05, Math.cos(clock.t * 0.9) * 0.08));
       ember.position.lerp(goal, Math.min(1, dt * (flying ? 3.5 : 6)));
+      // it grows while it shows the way, so a child can see where it points
+      const es = ember.scale.x + ((flying ? 3.4 : 1.5) - ember.scale.x) * Math.min(1, dt * 5); ember.scale.setScalar(es);
       ember.userData.tick(clock.t);
       if (!flying) emberGoal = null; else busy = true;
     }
