@@ -91,7 +91,8 @@ export function createVista(stage, kind, opts) {
   const fig = (id, pose = 'idle') => { const f = makeFigure(id, kit); f.setPose(pose); figures.push(f); root.add(f.group); return f; };
 
   function layout(W, H) {
-    const s = (AUDREY_SHARE * H) / (1.7 * ISO) * (kind === 'prologue' ? prologueScale : 1.0);
+    // the picture is about 4.2 world units across at most, so a narrow screen scales the whole tableau down with it
+    const s = Math.min((AUDREY_SHARE * H) / (1.7 * ISO) * (kind === 'prologue' ? prologueScale : 1.0), W / (kind === 'prologue' ? 3.4 : 4.2));
     stage.setView({ W, H, s, cx: W / 2, cy: H / 2, focus });
     stage.resize(W, H);
     stage.pivot.position.set(0, 0, 0); root.position.set(0, 0, 0);
@@ -134,16 +135,17 @@ export function createVista(stage, kind, opts) {
       stage.invalidate(300);
     });
     layoutFn = (W, H, s) => {
-      const portrait = H > W;
-      place(isl, portrait ? -0.18 : -0.27, portrait ? 0.3 : 0.2, W, H, s, 0);
+      const portrait = H > W; const phone = W < 600;
+      // portrait: the whole tableau rides high, so Audrey stands clear above the narration bar and the Start button
+      place(isl, portrait ? (phone ? -0.24 : -0.2) : -0.27, portrait ? 0.17 : 0.2, W, H, s, 0);
       a.group.position.copy(isl.position).add(new THREE.Vector3(0, 0.0, 0));
       far.scale.setScalar(0.7);
-      place(far, portrait ? 0.27 : 0.28, portrait ? -0.02 : 0.02, W, H, s, 0);
+      place(far, portrait ? 0.27 : 0.28, portrait ? (phone ? 0.0 : -0.04) : 0.02, W, H, s, 0);
       beacon.group.scale.setScalar(0.8);
       beacon.group.position.copy(far.position).add(new THREE.Vector3(0, 0.0, 0));
       beacon.group.position.y = far.position.y + 0.0;
-      const sc = portrait ? Math.min(0.78, (W / s) / 4.6) : Math.min(1.05, (W / s) / 6.6);
-      const sp = groundPoint(focus, (portrait ? -0.06 : -0.16) * W / s, (portrait ? 0.335 : 0.3) * H / s, 1.6);
+      const sc = portrait ? Math.min(phone ? 0.74 : 0.72, (W / s) / 4.7) : Math.min(1.05, (W / s) / 6.6);
+      const sp = groundPoint(focus, (portrait ? (phone ? -0.1 : -0.13) : -0.16) * W / s, (portrait ? (phone ? 0.2 : 0.345) : 0.3) * H / s, 1.6);
       sign.position.copy(sp); sign.rotation.y = Math.PI / 4; sign.scale.setScalar(sc);
       a.group.position.y = isl.position.y + 0.0;
       a.group.position.set(isl.position.x, isl.position.y + GROUND + 0.5 + 0.0, isl.position.z);
@@ -166,10 +168,11 @@ export function createVista(stage, kind, opts) {
     else { const g2 = goalProp(kit, 'c5h'); stuck.add(g2.group); }
     c.group.visible = true;
     layoutFn = (W, H, s) => {
-      const portrait = H > W;
-      place(isl1, portrait ? -0.2 : -0.28, portrait ? 0.3 : 0.18, W, H, s, 0);
-      place(isl2, portrait ? 0.16 : 0.2, portrait ? 0.0 : 0.12, W, H, s, 0);
-      place(hill, portrait ? 0.3 : 0.4, portrait ? -0.36 : -0.3, W, H, s, 0); hill.scale.setScalar(0.62);
+      const portrait = H > W; const phone = W < 600;
+      // portrait: both children and the hill stand above the narration bar, so no head or foot is covered
+      place(isl1, portrait ? -0.2 : -0.28, portrait ? (phone ? -0.03 : 0.13) : 0.18, W, H, s, 0);
+      place(isl2, portrait ? 0.16 : 0.2, portrait ? (phone ? -0.15 : -0.06) : 0.12, W, H, s, 0);
+      place(hill, portrait ? 0.3 : 0.4, portrait ? (phone ? -0.3 : -0.33) : -0.3, W, H, s, 0); hill.scale.setScalar(0.62);
       beacon.group.scale.setScalar(0.8);
       a.group.position.set(isl1.position.x, isl1.position.y + GROUND, isl1.position.z); a.faceTo = Math.PI / 4 + 0.3;
       c.group.position.set(isl2.position.x - 0.3, isl2.position.y + GROUND, isl2.position.z + 0.1); c.faceTo = Math.PI / 4 - 0.5;
