@@ -23,7 +23,7 @@ export function cellSize(e, W, H) {
 
 /** Screen box of the island in units of u, relative to the focus point: right/up, with the figures standing on the pads. */
 export function boundsU(puzzle) {
-  const e = extent(puzzle);
+  const e = puzzle.fixedExtent || extent(puzzle);
   const f = { x: e.x0 + (e.w - 1) / 2, y: e.y0 + (e.h - 1) / 2, z: e.z0 + (e.d - 1) / 2 };
   let x0 = 1e9; let x1 = -1e9; let y0 = 1e9; let y1 = -1e9;
   const put = (x, y, z, up = 0) => {
@@ -31,7 +31,8 @@ export function boundsU(puzzle) {
     const sy = 0.5 * (2 * (y - f.y) - (x - f.x) - (z - f.z));
     x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy + up);
   };
-  for (const p of puzzle.pieces) for (const c of footprint(p)) {
+  const cells = puzzle.fixedExtent ? [{ x: e.x0, y: e.y0, z: e.z0 }, { x: e.x0 + e.w - 1, y: e.y0, z: e.z0 }, { x: e.x0, y: e.y0, z: e.z0 + e.d - 1 }, { x: e.x0 + e.w - 1, y: e.y0 + e.h - 1, z: e.z0 + e.d - 1 }].map((c) => ({ c, p: { type: 'slab' } })) : puzzle.pieces.flatMap((p) => footprint(p).map((c) => ({ c, p })));
+  for (const { c, p } of cells) {
     for (const [dx, dz] of [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]]) put(c.x + dx, c.y + 0.3, c.z + dz, p.type === 'block' ? 1.6 : 0);
   }
   for (const w of puzzle.walkers) { put(w.from[0], w.from[1] + 0.36, w.from[2], 1.95); put(w.to[0], w.to[1] + 0.36, w.to[2], 0.4); }
@@ -40,7 +41,7 @@ export function boundsU(puzzle) {
 
 /** Everything the stage needs to place a puzzle: pixels per world unit, and the screen centre of the footprint. */
 export function viewFor(puzzle, W, H) {
-  const e = extent(puzzle);
+  const e = puzzle.fixedExtent || extent(puzzle);
   const m = margins(W, H);
   let u = cellSize(e, W, H);
   const b = boundsU(puzzle);

@@ -61,9 +61,15 @@ export function silhouettes(n, L) {
   return out;
 }
 
-function starsSvg(count, seed) {
+function starsHtml(count, seed) {
   const r = rng(seed);
-  return Array.from({ length: count }, () => `<circle cx="${(r() * 100).toFixed(1)}%" cy="${(r() * 55).toFixed(1)}%" r="${(0.8 + r() * 1.5).toFixed(1)}" fill="#FFF4D6" opacity="${(0.4 + r() * 0.6).toFixed(2)}"/>`).join('');
+  const groups = [[], [], []];
+  for (let i = 0; i < count; i += 1) {
+    const px = 1.2 + r() * 2.2; // 1.2 to 3.4 px
+    const hot = r() > 0.82;
+    groups[i % 3].push(`<i style="left:${(r() * 100).toFixed(1)}%;top:${(r() * 62).toFixed(1)}%;width:${px.toFixed(1)}px;height:${px.toFixed(1)}px;opacity:${(0.45 + r() * 0.55).toFixed(2)};${hot ? 'box-shadow:0 0 6px 2px rgba(255,244,214,0.7)' : ''}"></i>`);
+  }
+  return groups.map((g, i) => `<div class="g g${i}">${g.join('')}</div>`).join('');
 }
 
 const GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 0 0.5  0 0 0 1.1 -0.1"/></filter><rect width="160" height="160" filter="url(#n)"/></svg>')}")`;
@@ -95,15 +101,15 @@ export function createSky(host, { reduced = false } = {}) {
       bodyAt = { x: bx, y: by };
       const night = num >= 4;
       layer.style.cssText = `--sx:${(bx * 100).toFixed(1)}%;--sy:${(by * 100).toFixed(1)}%;--sr:${b.r};background:linear-gradient(to bottom,${L.sky[0]} 0%,${L.sky[1]} 55%,${L.sky[2]} 100%)`;
-      const hor = mode === 'puzzle' ? 'bottom:40%' : 'bottom:34%';
+      const hor = mode === 'puzzle' ? 'bottom:60%' : 'bottom:55%';
       layer.innerHTML = `
         <div class="pp-halo" style="background:radial-gradient(circle at var(--sx) var(--sy),${rgba(b.color, 0.55)} 0,${rgba(b.color, 0.28)} 9%,${rgba(b.color, 0.1)} 24%,transparent 46%)"></div>
-        ${night ? `<svg class="pp-stars" preserveAspectRatio="none" viewBox="0 0 100 100">${starsSvg(num === 5 ? 110 : 60, num * 31)}</svg>` : ''}
+        ${night ? `<div class="pp-stars">${starsHtml(num === 5 ? 140 : 80, num * 31)}</div>` : ''}
         <div class="pp-body ${b.kind}" style="left:var(--sx);top:var(--sy);width:calc(var(--sr)*100vmin*1.1);height:calc(var(--sr)*100vmin*1.1);background:${b.kind === 'sun' ? `radial-gradient(circle,#FFFDF0 0,${b.color} 55%,${rgba(b.color, 0.0)} 72%)` : `radial-gradient(circle at 35% 40%,#FFFFF4 0,${b.color} 60%,${mix(b.color, '#8E5AA8', 0.4)} 100%)`}"></div>
         ${b.kind === 'moon' && num === 4 ? `<div class="pp-body shade" style="left:calc(var(--sx) + var(--sr)*100vmin*0.28);top:calc(var(--sy) - var(--sr)*100vmin*0.1);width:calc(var(--sr)*100vmin*1.1);height:calc(var(--sr)*100vmin*1.1);background:${mix(L.sky[0], L.sky[1], 0.35)}"></div>` : ''}
         <svg class="pp-sil" style="${hor}" viewBox="0 0 ${W} 400" preserveAspectRatio="xMidYMax slice">${silhouettes(num, L)}</svg>
         <div class="pp-mist m1" style="${hor};background:linear-gradient(transparent,${rgba(L.fog, 0.3)} 50%,transparent)"></div>
-        <div class="pp-mist m2" style="${mode === 'puzzle' ? 'bottom:30%' : 'bottom:24%'};background:linear-gradient(transparent,${rgba(L.fog, 0.22)} 50%,transparent)"></div>`;
+        <div class="pp-mist m2" style="${mode === 'puzzle' ? 'bottom:52%' : 'bottom:47%'};background:linear-gradient(transparent,${rgba(L.fog, 0.22)} 50%,transparent)"></div>`;
       layer.classList.toggle('still', reduced);
       back.appendChild(layer);
       const old = current;

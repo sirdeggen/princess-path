@@ -8,11 +8,11 @@ export function waterPlane(L, { y = -1.4, size = 60, centre = { x: 0, z: 0 }, al
   const mat = new THREE.ShaderMaterial({
     uniforms: {
       uTime: TIME, uShallow: { value: new THREE.Color(shallow) }, uDeep: { value: new THREE.Color(deep) }, uSun: { value: new THREE.Color(L.body.color) },
-      uFog: { value: new THREE.Color(L.fog) }, uCentre: { value: new THREE.Vector2(centre.x, centre.z) }, uSunLine: { value: sunLine }, uAlpha: { value: alpha }, uSize: { value: size }, uSky: { value: new THREE.Color(L.sky[2]) },
+      uFog: { value: new THREE.Color(L.fog) }, uCentre: { value: new THREE.Vector2(centre.x, centre.z) }, uSunLine: { value: sunLine }, uAlpha: { value: alpha }, uSize: { value: size }, uSky: { value: new THREE.Color(L.sky[2]) }, uHorizonPx: { value: 300 }, uResY: { value: 768 },
     },
     vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: `
-      uniform float uTime; uniform vec3 uShallow; uniform vec3 uDeep; uniform vec3 uSun; uniform vec3 uFog; uniform vec2 uCentre; uniform float uSunLine; uniform float uAlpha; uniform float uSize; uniform vec3 uSky;
+      uniform float uTime; uniform vec3 uShallow; uniform vec3 uDeep; uniform vec3 uSun; uniform vec3 uFog; uniform vec2 uCentre; uniform float uSunLine; uniform float uAlpha; uniform float uSize; uniform vec3 uSky; uniform float uHorizonPx; uniform float uResY;
       varying vec3 vW;
       void main() {
         vec2 xz = vW.xz - uCentre;
@@ -38,7 +38,11 @@ export function waterPlane(L, { y = -1.4, size = 60, centre = { x: 0, z: 0 }, al
         float far = dot(normalize(vec2(-1.0, -1.0)), xz);
         float haze = smoothstep(uSize * 0.18, uSize * 0.42, far);
         col = mix(col, uFog, smoothstep(10.0, 28.0, d) * 0.5 + haze * 0.55);
-        float a = uAlpha * (1.0 - smoothstep(uSize * 0.36, uSize * 0.5, d)) * (1.0 - haze * 0.75);
+        float yTop = uResY - gl_FragCoord.y;
+        float band = 0.09 * uResY;
+        float below = smoothstep(uHorizonPx, uHorizonPx + band, yTop);
+        col = mix(uFog, col, mix(0.55, 1.0, below));
+        float a = uAlpha * (1.0 - smoothstep(uSize * 0.36, uSize * 0.5, d)) * below;
         gl_FragColor = vec4(col, a);
         #include <colorspace_fragment>
       }`,
@@ -62,24 +66,39 @@ export function rippleRing() {
   return m;
 }
 
-/** Layers of cloud sea: soft alpha gradients drifting slowly, with a deep plum gradient below. */
+/** The cloud sea of the two high chapters: a gradient that melts into the sky at the horizon, with soft cloud layers
+ *  drifting over it. */
 export function cloudSea(L, { y = -2.6, size = 70 } = {}) {
   const g = new THREE.Group();
   const [a, b] = L.cloud;
-  const tex = (() => {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 256; const x = c.getContext('2d');
-    for (let i = 0; i < 60; i += 1) { const px = Math.random() * 256; const py = Math.random() * 256; const r = 20 + Math.random() * 46; const gr = x.createRadialGradient(px, py, 0, px, py, r); gr.addColorStop(0, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(px - r, py - r, r * 2, r * 2); }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); return t;
-  })();
-  const deep = new THREE.Mesh(new THREE.PlaneGeometry(size * 1.4, size * 1.4), new THREE.MeshBasicMaterial({ color: b, transparent: true, opacity: 0.9, depthWrite: false }));
-  deep.rotation.x = -Math.PI / 2; deep.position.y = y - 1.2; g.add(deep);
-  const layers = [];
-  for (let i = 0; i < 3; i += 1) {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ color: i === 0 ? b : a, map: tex, transparent: true, opacity: 0.5 - i * 0.08, depthWrite: false }));
-    m.rotation.x = -Math.PI / 2; m.position.y = y + i * 0.8;
-    m.material.map = tex.clone(); m.material.map.needsUpdate = true; m.material.map.offset.set(i * 0.3, i * 0.17);
-    layers.push(m); g.add(m);
-  }
-  g.userData.tick = (dt) => { layers.forEach((m, i) => { m.material.map.offset.x += dt * 0.0035 * (i + 1); m.material.map.offset.y += dt * 0.002 * (i % 2 ? 1 : -1); }); return false; };
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uTime: TIME, uA: { value: new THREE.Color(a) }, uB: { value: new THREE.Color(b) }, uFog: { value: new THREE.Color(L.fog) }, uCentre: { value: new THREE.Vector2() }, uHorizonPx: { value: 300 }, uResY: { value: 768 } },
+    vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `
+      uniform float uTime; uniform vec3 uA; uniform vec3 uB; uniform vec3 uFog; uniform vec2 uCentre; uniform float uHorizonPx; uniform float uResY;
+      varying vec3 vW;
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      float noise(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+      void main() {
+        vec2 xz = vW.xz - uCentre;
+        float up = -(xz.x + xz.y) * 0.7071;
+        float n = noise(xz * 0.28 + vec2(uTime * 0.012, uTime * 0.007)) * 0.6 + noise(xz * 0.7 - vec2(uTime * 0.02, 0.0)) * 0.4;
+        float cloud = smoothstep(0.42, 0.78, n);
+        vec3 col = mix(uB, uA, smoothstep(-6.0, 8.0, up));
+        col = mix(col, uFog, cloud * 0.55);
+        float yTop = uResY - gl_FragCoord.y;
+        float band = 0.10 * uResY;
+        float below = smoothstep(uHorizonPx, uHorizonPx + band, yTop);
+        col = mix(uFog, col, mix(0.5, 1.0, below));
+        gl_FragColor = vec4(col, below);
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false,
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), mat);
+  m.rotation.x = -Math.PI / 2; m.position.y = y;
+  g.add(m);
+  g.userData.mat = mat;
+  g.userData.tick = () => false;
   return g;
 }

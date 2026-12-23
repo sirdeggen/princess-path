@@ -10,7 +10,7 @@ import * as F from './flow.js';
 import * as P from './progress.js';
 import { faceCanvas } from './scene/facedraw.js';
 import { icon } from './ui/icons.js';
-import { createFreePlay } from './free-ui.js';
+import { createFreePlay } from './ui/free.js';
 
 const PROLOGUE = [['pro.1', 'pro.2'], ['pro.3', 'pro.4'], ['pro.5'], ['pro.6']];
 
@@ -268,11 +268,11 @@ export function createScreens(g, play) {
   }
 
   function freePlay() {
-    g.sky.set(5 > 0 ? 3 : 3, { mode: 'wide' });
+    g.sky.set(1, { mode: 'wide' });
     g.sfx.stopBed();
     const s = g.screen('free');
     common(s, { kingdom: false });
-    free = createFreePlay(g, s, buildVista);
+    free = createFreePlay(g, s);
     g.save.resume = { scene: 'free' };
     g.persist();
   }

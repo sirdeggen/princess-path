@@ -40,6 +40,7 @@ export function plinth(kit, ext, { margin = 0.75, thick = 0.5 } = {}) {
   const pm = [];
   for (const [x, z] of posts) { const p = box(0.07, 0.95, 0.07, kit.wood, x, GROUND, z); const cap = new THREE.Mesh(cached('postcap', () => new THREE.SphereGeometry(0.07, 6, 4)), kit.brassLight); cap.position.set(x, GROUND + 1.0, z); g.add(p, cap); pm.push(new THREE.Vector3(x, GROUND + 0.95, z)); }
   g.add(bunting(kit, pm[0], pm[1], 9), bunting(kit, pm[0], pm[2], 9));
+  if (kit.L.body.kind === 'moon') for (const p of pm) { const hs = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#FFD27A', transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false })); hs.scale.set(0.8, 0.8, 1); hs.position.copy(p).add(new THREE.Vector3(0, 0.08, 0)); g.add(hs); }
   g.userData.top = GROUND;
   return g;
 }
@@ -198,6 +199,40 @@ export function goalProp(kit, id) {
   return out;
 }
 
+/** Free play: a board on the drafting table, with a faint grid. */
+export function boardTable(kit, ext) {
+  const g = new THREE.Group();
+  const w = ext.w + 0.6; const d = ext.d + 0.6;
+  const slab = box(w, 0.4, d, lam('#6B3F8F'), ext.x0 + (ext.w - 1) / 2, GROUND - 0.4, ext.z0 + (ext.d - 1) / 2);
+  slab.receiveShadow = true; g.add(slab);
+  const pts = [];
+  for (let i = 0; i <= ext.w; i += 1) pts.push(ext.x0 - 0.5 + i, GROUND + 0.01, ext.z0 - 0.5, ext.x0 - 0.5 + i, GROUND + 0.01, ext.z0 - 0.5 + ext.d);
+  for (let i = 0; i <= ext.d; i += 1) pts.push(ext.x0 - 0.5, GROUND + 0.01, ext.z0 - 0.5 + i, ext.x0 - 0.5 + ext.w, GROUND + 0.01, ext.z0 - 0.5 + i);
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  g.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: '#FFE9A8', transparent: true, opacity: 0.28 })));
+  const top = box(w - 0.3, 0.02, d - 0.3, lam('#8E5AA8'), ext.x0 + (ext.w - 1) / 2, GROUND - 0.02, ext.z0 + (ext.d - 1) / 2); top.receiveShadow = true; g.add(top);
+  return g;
+}
+
+/** The drafting table around the board: dark plum wood, a compass rose, tools. */
+export function tableDressing(kit, L) {
+  const g = new THREE.Group();
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const x = c.getContext('2d');
+  x.fillStyle = '#3A1D4A'; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 160; i += 1) { x.fillStyle = `rgba(${i % 2 ? '90,42,99' : '20,8,28'},${0.05 + Math.random() * 0.12})`; x.fillRect(0, Math.random() * 512, 512, 1 + Math.random() * 3); }
+  const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(10, 10); tex.colorSpace = THREE.SRGBColorSpace;
+  const table = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshLambertMaterial({ map: tex }));
+  table.rotation.x = -Math.PI / 2; table.position.y = GROUND - 0.82; table.receiveShadow = true; g.add(table);
+  const roseG = new THREE.Group(); g.add(roseG);
+  const rose = new THREE.Mesh(new THREE.RingGeometry(6.2, 6.35, 48), new THREE.MeshBasicMaterial({ color: '#E8A93A', transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+  rose.rotation.x = -Math.PI / 2; rose.position.y = GROUND - 0.8; roseG.add(rose);
+  for (let i = 0; i < 8; i += 1) { const ray = box(0.08, 0.01, i % 2 ? 1.6 : 2.6, lam('#E8A93A'), 0, 0, 0); ray.position.set(Math.sin(i * Math.PI / 4) * 7.1, GROUND - 0.8, Math.cos(i * Math.PI / 4) * 7.1); ray.rotation.y = i * Math.PI / 4; ray.material = new THREE.MeshBasicMaterial({ color: '#E8A93A', transparent: true, opacity: 0.5 }); roseG.add(ray); }
+  const out = { group: g, anchors: [], ticks: [], water: null, flat: [] };
+  out.relayout = (focus) => { table.position.x = focus.x; table.position.z = focus.z; roseG.position.set(focus.x, 0, focus.z); };
+  return out;
+}
+
 // ---- gifts held by friends are shown as sockets or pieces elsewhere. Ambient set follows.
 
 const R = new THREE.Vector3(1, 0, -1).normalize();
@@ -246,9 +281,9 @@ export function dressing(kit, L, n, { seed = 7 } = {}) {
     add(boat(kit, L, 0.9), -0.38, 0.12, -1.38).rotation.y = 0.6;
     add(boat(kit, L, 0.75, false), 0.36, -0.28, -1.38).rotation.y = -0.4;
     const post = new THREE.Group(); for (let i = 0; i < 3; i += 1) { const p = cyl(0.06, 0.07, 1.0, 5, kit.wood); p.position.set(i * 0.3, 0, 0); post.add(p); }
-    add(post, -0.44, -0.35, -1.9);
+    add(post, -0.44, -0.3, -1.2);
     const far = new THREE.Group(); far.add(...tower(kit, { h: 1.3, r: 0.3, stripes: ['#FFF4E6', '#F26B5B', '#FFF4E6'], sides: 8 }).children); far.scale.setScalar(1.3);
-    add(far, 0.4, 0.2, -1.4);
+    add(far, 0.4, 0.1, -1.4);
     out.flat.push(far);
   } else if (n === 2) {
     // terraces: stepped slabs below and behind
@@ -270,10 +305,18 @@ export function dressing(kit, L, n, { seed = 7 } = {}) {
     for (let i = 0; i < 26; i += 1) { const pad = cyl(0.28 + r() * 0.2, 0.3 + r() * 0.2, 0.02, 7, kit.leaf); pad.castShadow = false; add(pad, -0.55 + r() * 1.1, -0.55 + r() * 1.1, 0.11).rotation.y = r() * 3; }
     for (let i = 0; i < 16; i += 1) { const reed = new THREE.Group(); for (let k = 0; k < 4; k += 1) { const c = cone(0.03, 0.8 + r() * 0.5, 4, i % 3 ? kit.leaf : kit.leafDark); c.position.set((r() - 0.5) * 0.3, 0.4, (r() - 0.5) * 0.3); c.rotation.z = (r() - 0.5) * 0.3; reed.add(c); } add(reed, -0.5 + r(), 0.3 + r() * 0.25, 0.1); }
     const heron = new THREE.Group();
-    heron.add(cyl(0.012, 0.012, 0.8, 4, lam('#E8A93A')).translateY(0.4), cyl(0.15, 0.2, 0.4, 6, lam('#E9DDF0')).translateY(0.95), cyl(0.03, 0.05, 0.7, 5, lam('#E9DDF0')).translateY(1.4));
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), lam('#E9DDF0')); head.position.set(0, 1.8, 0.04); heron.add(head);
-    const beak = cone(0.025, 0.28, 4, lam('#FFC857')); beak.rotation.x = Math.PI / 2; beak.position.set(0, 1.8, 0.2); heron.add(beak);
-    heron.scale.setScalar(1.0); heron.rotation.y = 0.8; shade(heron);
+    const white = lam('#F2ECF5'); const grey = lam('#9C93B5'); const yel = lam('#FFC857');
+    const leg = (x, bend) => { const l = cyl(0.014, 0.014, 0.5, 4, yel); l.position.set(x, 0.25, 0); l.rotation.z = bend; heron.add(l); };
+    leg(-0.05, 0.05); leg(0.06, -0.1);
+    const body = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 1), white); body.scale.set(0.8, 0.8, 1.45); body.position.set(0, 0.68, 0); heron.add(body);
+    const wing = new THREE.Mesh(new THREE.IcosahedronGeometry(0.17, 0), grey); wing.scale.set(0.35, 0.7, 1.2); wing.position.set(0.12, 0.7, -0.04); heron.add(wing);
+    const tail = cone(0.07, 0.3, 4, grey); tail.rotation.x = -Math.PI / 2 - 0.2; tail.position.set(0, 0.7, -0.42); heron.add(tail);
+    let nx = 0; let ny = 0.8; let nz = 0.22;
+    [[0, 0.16, 0.08], [0, 0.18, -0.03], [0, 0.18, -0.06], [0, 0.16, 0.0]].forEach((d, i) => { const seg = cyl(0.028, 0.034, 0.2, 5, white); nx += d[0]; ny += d[1]; nz += d[2]; seg.position.set(nx, ny, nz); seg.rotation.x = i < 1 ? 0.5 : i === 1 ? -0.15 : i === 2 ? 0.1 : -0.3; heron.add(seg); });
+    const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.06, 0), white); head.position.set(nx, ny + 0.12, nz + 0.02); heron.add(head);
+    const beak = cone(0.02, 0.26, 4, yel); beak.rotation.x = Math.PI / 2; beak.position.set(nx, ny + 0.11, nz + 0.17); heron.add(beak);
+    const crest = cone(0.012, 0.18, 3, lam('#2A1631')); crest.rotation.x = -1.9; crest.position.set(nx, ny + 0.16, nz - 0.1); heron.add(crest);
+    heron.scale.setScalar(1.15); heron.rotation.y = 0.55; shade(heron);
     add(heron, 0.4, 0.08, 0.1);
   } else if (n === 4) {
     const cs = cloudSea(L, { y: -3.2 }); g.add(cs); out.cloud = cs; ticks.push(cs.userData.tick);
@@ -285,18 +328,18 @@ export function dressing(kit, L, n, { seed = 7 } = {}) {
     }
     const spire = cone(1.0, 2.4, 8, kit.roof); spire.position.y = 8 * 1.2 + 1.2; tw.add(spire);
     shade(tw, true, true);
-    add(tw, -0.34, 0.1, -3.3);
-    for (let i = 0; i < 3; i += 1) { const br = box(4.5, 0.2, 0.7, kit.wall, 0, 0, 0); const b2 = new THREE.Group(); b2.add(br); add(b2, 0.0 + i * 0.25, 0.25 + i * 0.1, -3.4 + i * 0.4).rotation.y = 0.8; }
+    tw.scale.setScalar(0.75); add(tw, -0.4, 0.12, -3.3);
+    for (let i = 0; i < 5; i += 1) { const lanternG = new THREE.Group(); lanternG.add(box(0.012, 0.9, 0.012, kit.brass, 0, 0.0, 0)); const lg = new THREE.Mesh(new THREE.OctahedronGeometry(0.13, 0), kit.glassNight); lg.position.y = -0.1; lanternG.add(lg); const hs = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: i % 2 ? '#FFB347' : '#FFD27A', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); hs.scale.set(0.9, 0.9, 1); hs.position.y = -0.1; lanternG.add(hs); add(lanternG, 0.1 + i * 0.1, 0.32 - (i % 2) * 0.08, 0.2 + (i % 3) * 0.9); }
   } else if (n === 5) {
     const cs = cloudSea(L, { y: -3.4 }); g.add(cs); out.cloud = cs; ticks.push(cs.userData.tick);
     const ridge = (w, h, color, fx, fy, depth) => { const m = new THREE.Mesh(new THREE.ConeGeometry(w, h, 5), lam(color)); m.rotation.y = r() * 3; add(m, fx, fy, depth); };
-    ridge(3.2, 4.2, '#8E7BC4', 0.38, 0.05, -3.6); ridge(2.4, 3.0, '#B9A6D6', 0.2, -0.05, -3.6); ridge(3.0, 3.2, '#6B5A9A', -0.38, 0.0, -3.6);
+    ridge(2.6, 3.0, '#8E7BC4', 0.42, 0.1, -3.6); ridge(2.0, 2.2, '#B9A6D6', 0.3, 0.08, -3.6); ridge(2.4, 2.6, '#6B5A9A', -0.42, 0.1, -3.6);
     const peak = new THREE.Group(); peak.add(cone(1.4, 3.2, 5, lam('#E8DFF2')).translateY(1.6)); const bt = tower(kit, { h: 1.2, r: 0.3, sides: 8, lanternR: 0.22 }); bt.position.y = 3.1; peak.add(bt); peak.userData.beacon = bt; shade(peak);
     add(peak, 0.0, 0.12, -3.8);
     out.peak = peak;
   }
   ticks.push((dt, t) => { out.flat.forEach(() => {}); void t; });
-  out.relayout = (focus, wUnits, hUnits) => { if (out.water) { out.water.material.uniforms.uCentre.value.set(focus.x, focus.z); out.water.material.uniforms.uSunLine.value = (L.body.x - 0.5) * wUnits; } for (const a of anchors) a.obj.position.copy(groundPoint(focus, a.fx * wUnits, a.fy * hUnits, a.depth)); if (out.water) out.water.position.set(focus.x, out.water.position.y, focus.z); if (out.cloud) { out.cloud.position.set(focus.x, 0, focus.z); } };
+  out.relayout = (focus, wUnits, hUnits, Hpx = 768, dpr = 1, horizon = 0.42) => { const hp = { uHorizonPx: horizon * Hpx * dpr, uResY: Hpx * dpr }; for (const m of [out.water?.material, out.cloud?.userData.mat]) if (m) { m.uniforms.uHorizonPx.value = hp.uHorizonPx; m.uniforms.uResY.value = hp.uResY; } if (out.cloud) out.cloud.userData.mat.uniforms.uCentre.value.set(focus.x, focus.z); if (out.water) { out.water.material.uniforms.uCentre.value.set(focus.x, focus.z); out.water.material.uniforms.uSunLine.value = (L.body.x - 0.5) * wUnits; } for (const a of anchors) a.obj.position.copy(groundPoint(focus, a.fx * wUnits, a.fy * hUnits, a.depth)); if (out.water) out.water.position.set(focus.x, out.water.position.y, focus.z); if (out.cloud) { out.cloud.position.set(focus.x, 0, focus.z); } };
   return out;
 }
 

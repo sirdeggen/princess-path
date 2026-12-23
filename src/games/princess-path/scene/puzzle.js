@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { act, cellKey, cellsFor, footprint, network, openings, routes, searchIn, viewJoins, visible as ruleVisible, VIEW_AXIS, tappable } from '../rules.js';
 import { createKit, contactShadow, TOP } from './kit.js';
 import { blockView, bridgeView, giftMesh, leverView, liftView, lilyRing, padView, pillar, raftView, socketView, stairsView, stoneView } from './build.js';
-import { GROUND, dressing, goalProp, plinth } from './set.js';
+import { GROUND, dressing, boardTable, tableDressing, goalProp, plinth } from './set.js';
 import { makeEmber, makeFigure } from './figures.js';
 import { lightFor, ROAD } from './tokens.js';
 import { rippleRing } from './water.js';
@@ -63,8 +63,8 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
     const focus = new T.Vector3(view.focus.x, view.focus.y, view.focus.z);
 
     // island, pillars, pieces
-    const lake = ch === 3;
-    if (!lake) root.add(plinth(kit, ext));
+    const lake = ch === 3 && !puzzle.free;
+    if (puzzle.free) root.add(boardTable(kit, ext)); else if (!lake) root.add(plinth(kit, ext));
     const solidAt = (x, z, below) => { let top = null; for (const p of state.pieces) for (const c of footprint(p)) if (c.x === x && c.z === z && c.y < below && p.type !== 'socket') { const t = c.y + (p.type === 'stairs' ? 1 : p.type === 'block' ? 1 : 0.3); if (top === null || t > top) top = t; } return top; };
     for (const p of state.pieces) {
       let v = null;
@@ -106,14 +106,15 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
 
     // goal props
     ps.props = [];
-    const goal = puzzle.walkers[0];
-    const gp = goalProp(kit, puzzle.id);
-    const gcell = goal.to;
-    gp.group.position.set(gcell[0] + (puzzle.id === 'c1h' ? 0 : 0), gcell[1] + gp.group.position.y, gcell[2]);
-    root.add(gp.group);
+    const goal = puzzle.walkers[0] || null;
+    const gp = goalProp(kit, puzzle.goalProp || puzzle.id);
     ps.goalProp = gp;
-    gp.light(lit);
-    ps.props.push(gp);
+    if (goal) {
+      gp.group.position.set(goal.to[0], goal.to[1] + gp.group.position.y, goal.to[2]);
+      root.add(gp.group);
+      gp.light(lit);
+      ps.props.push(gp);
+    }
     // figures
     const startFace = Math.PI / 4;
     puzzle.walkers.forEach((w, i) => {
@@ -147,7 +148,7 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
     root.add(ring);
 
     // surroundings and light
-    const dr = dressing(kit, L, ch);
+    const dr = puzzle.free ? tableDressing(kit, L) : dressing(kit, L, ch);
     ps.dressing = dr;
     ambient.add(dr.group);
     stage.setLight(L, { r: Math.max(ext.w, ext.d) * 0.9 + 4, focus });
@@ -170,7 +171,7 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
     root.position.set(-f.x, 0, -f.z);
     // lights relative to the focus
     stage.setLight(ps.L, { r: Math.max(view.extent.w, view.extent.d) * 0.9 + 4, focus });
-    if (ps.dressing) ps.dressing.relayout(focus, W / view.s, H / view.s);
+    if (ps.dressing) ps.dressing.relayout(focus, W / view.s, H / view.s, H, stage.renderer.getPixelRatio(), 0.4);
   }
 
   function ribbon(a, b) {
@@ -247,9 +248,9 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
       v.entry = ent;
     }
     // the break
-    ps.whole = routes(state, puzzle) !== null;
+    ps.whole = puzzle.walkers.length > 0 && routes(state, puzzle) !== null;
     ring.visible = false;
-    if (!ps.whole) {
+    if (!ps.whole && puzzle.walkers.length) {
       const goal = puzzle.walkers[0].to;
       let best = null; let bestD = 1e9;
       const byKey = net.byKey;
@@ -433,6 +434,40 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
   });
 
   ps.boostRing = () => { ringBoost = 1; };
+  /** Free play: draw every level but one at 35 percent. */
+  ps.dimLevels = (level) => {
+    for (const v of ps.views.values()) {
+      const dim = level !== null && v.piece && v.piece.y !== level && (v.piece.type !== 'raft');
+      v.group.traverse((o) => {
+        if (!o.isMesh || o === v.proxy) return;
+        if (!o.userData.orig) o.userData.orig = o.material;
+        if (dim) { if (!o.userData.dimMat) { const m = (Array.isArray(o.userData.orig) ? o.userData.orig[0] : o.userData.orig).clone(); m.transparent = true; m.opacity = 0.35; m.depthWrite = false; o.userData.dimMat = m; } o.material = o.userData.dimMat; }
+        else o.material = o.userData.orig;
+      });
+    }
+    stage.invalidate(300);
+  };
+  /** A ghost box under the finger. */
+  ps.ghost = (cell, ok = true) => {
+    if (!ps.ghostMesh) { ps.ghostMesh = new T.Mesh(new T.BoxGeometry(0.96, 0.3, 0.96), new T.MeshBasicMaterial({ color: '#FFE9A8', transparent: true, opacity: 0.5, depthWrite: false })); ps.ghostMesh.renderOrder = 7; root.add(ps.ghostMesh); }
+    ps.ghostMesh.visible = Boolean(cell);
+    if (cell) { ps.ghostMesh.position.set(cell.x, cell.y + 0.15, cell.z); ps.ghostMesh.material.color.set(ok ? '#FFE9A8' : '#C9A6D9'); }
+    stage.invalidate(120);
+  };
+  /** The cell under a screen point on the floor at a level, or null. */
+  ps.cellAt = (px, py, level) => {
+    stage.scene.updateMatrixWorld(true);
+    const v = stage.view;
+    raycaster.setFromCamera(new T.Vector2((px / v.W) * 2 - 1, -(py / v.H) * 2 + 1), stage.camera);
+    const plane = new T.Plane(new T.Vector3(0, 1, 0), -(level + 0.3));
+    const pt = new T.Vector3();
+    // the root is shifted by -focus and the world turned: work in the world group's frame
+    const inv = new T.Matrix4().copy(root.matrixWorld).invert();
+    const ray = raycaster.ray.clone().applyMatrix4(inv);
+    if (!ray.intersectPlane(plane, pt)) return null;
+    return { x: Math.round(pt.x), y: level, z: Math.round(pt.z), fx: pt.x, fz: pt.z };
+  };
+  ps.markPiece = (id) => { const p = ps.state.pieces.find((q) => q.id === id); if (!p) { ps.mark?.(null); return; } ps.markAt = p; };
   /** Live drag of a stone: angle in radians clockwise from where it rests. */
   ps.dragTurn = (id, delta) => { const v = ps.views.get(id); if (!v || !v.angle) return; v.dragging = true; v.angle.x = v.angle.target - delta; v.angle.v = 0; v.inner.rotation.y = v.angle.x; v.inner.position.y = 0.1; stage.invalidate(200); };
   ps.endDrag = (id) => { const v = ps.views.get(id); if (v) v.dragging = false; stage.invalidate(900); };

@@ -98,7 +98,7 @@ export function createVista(stage, kind, opts) {
     stage.zoom = 1;
     stage.setYaw(0, true);
     layoutFn(W, H, s);
-    if (dress) dress.relayout(focus, W / s, H / s);
+    if (dress) dress.relayout(focus, W / s, H / s, H, stage.renderer.getPixelRatio(), 0.45);
     stage.invalidate(600);
   }
 

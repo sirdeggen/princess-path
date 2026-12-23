@@ -34,7 +34,7 @@ export const LIGHT = {
     id: 'tower', sky: ['#2E1F5E', '#6B3F8F', '#F08A9A'], body: { kind: 'moon', color: '#FFF1C9', x: 0.8, y: 0.2, r: 0.05 },
     sun: { color: '#C9B8FF', pos: [8, 9, -6], intensity: 1.5 }, hemi: { sky: '#8E7BC4', ground: '#2A1631', intensity: 1.6 },
     fog: '#8E6AA8', water: null, cloud: ['#B79BCB', '#6B3F8F'], stone: { top: '#C9A6D9', lit: '#8E5AA8', shade: '#3A1D4A' },
-    roof: '#8E5AA8', flag: '#F26B5B', plinth: '#6B3F8F', rock: '#4B2A5C', particles: 'sparks', ink: '#3A1D4A',
+    roof: '#8E5AA8', flag: '#F26B5B', plinth: '#9A68B5', rock: '#4B2A5C', particles: 'sparks', ink: '#3A1D4A',
   },
   5: {
     id: 'peak', sky: ['#140B2E', '#3B1D5A', '#8E4A7A'], body: { kind: 'moon', color: '#FFF4D6', x: 0.5, y: 0.17, r: 0.06 },
