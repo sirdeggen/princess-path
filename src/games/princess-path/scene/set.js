@@ -1,0 +1,303 @@
+// Set dressing: the island plinth, the goal props (boat, lighthouse, wheel, loom, beacons), and what stands around
+// each chapter's island (sea and boats, terraces, lake and reeds, the plum tower, the snow ridge).
+import * as THREE from 'three';
+import { cloudSea, rippleRing, waterPlane } from './water.js';
+import { box, mesh } from './build.js';
+import { TOP, cached, contactShadow, shade } from './kit.js';
+import { glowTexture } from './figures.js';
+import { mix } from './tokens.js';
+import { rng } from './anim.js';
+
+export const GROUND = -0.5; // top of the plinth
+
+const lam = (c, extra = {}) => new THREE.MeshLambertMaterial({ color: c, flatShading: true, ...extra });
+const cone = (r, h, seg, mat) => new THREE.Mesh(cached(`cone:${r}:${h}:${seg}`, () => new THREE.ConeGeometry(r, h, seg)), mat);
+const cyl = (rt, rb, h, seg, mat) => new THREE.Mesh(cached(`cyl:${rt}:${rb}:${h}:${seg}`, () => new THREE.CylinderGeometry(rt, rb, h, seg)), mat);
+
+/** The island: an octagonal plinth around the footprint, a faceted rock cone beneath, edging stones. */
+export function plinth(kit, ext, { margin = 0.75, thick = 0.5 } = {}) {
+  const g = new THREE.Group();
+  const w = ext.w + margin * 2; const d = ext.d + margin * 2; const c = Math.min(w, d) * 0.22;
+  const oct = (inset) => { const x0 = -w / 2 + inset; const x1 = w / 2 - inset; const z0 = -d / 2 + inset; const z1 = d / 2 - inset; const k = Math.max(0.05, c - inset * 0.4); const sh = new THREE.Shape(); sh.moveTo(x0 + k, z0); sh.lineTo(x1 - k, z0); sh.lineTo(x1, z0 + k); sh.lineTo(x1, z1 - k); sh.lineTo(x1 - k, z1); sh.lineTo(x0 + k, z1); sh.lineTo(x0, z1 - k); sh.lineTo(x0, z0 + k); sh.closePath(); return sh; };
+  const geo = new THREE.ExtrudeGeometry(oct(0), { depth: thick, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 1 });
+  geo.rotateX(-Math.PI / 2);
+  const top = new THREE.Mesh(geo, kit.plinth); top.position.y = GROUND - thick; top.receiveShadow = true; top.castShadow = true;
+  g.add(top);
+  // a raised curb of paler stone around the edge
+  const curbShape = oct(0.04); const hole = oct(0.2); curbShape.holes.push(new THREE.Path(hole.getPoints().reverse()));
+  const curbGeo = new THREE.ExtrudeGeometry(curbShape, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1 });
+  curbGeo.rotateX(-Math.PI / 2);
+  const curb = new THREE.Mesh(curbGeo, kit.wall); curb.position.y = GROUND + 0.0; curb.castShadow = true; curb.receiveShadow = true;
+  g.add(curb);
+  // the rock
+  const r = Math.min(w, d) * 0.5;
+  const rock = new THREE.Mesh(cached(`rock:${r.toFixed(2)}`, () => { const k = new THREE.ConeGeometry(r * 0.95, 2.6, 7); k.rotateX(Math.PI); return k; }), kit.rock);
+  rock.position.y = GROUND - thick - 1.3; rock.castShadow = true; rock.rotation.y = 0.3;
+  const rock2 = new THREE.Mesh(cached('rock2', () => { const k = new THREE.ConeGeometry(0.9, 1.7, 6); k.rotateX(Math.PI); return k; }), kit.pillar); rock2.position.set(r * 0.28, GROUND - thick - 1.9, -r * 0.2);
+  g.add(rock, rock2);
+  // posts at the far corners with a string of tiny flags between them
+  const posts = [[-w / 2 + c * 0.55, -d / 2 + 0.2], [w / 2 - c * 0.55, -d / 2 + 0.2], [-w / 2 + 0.2, d / 2 - c * 0.55]];
+  const pm = [];
+  for (const [x, z] of posts) { const p = box(0.07, 0.95, 0.07, kit.wood, x, GROUND, z); const cap = new THREE.Mesh(cached('postcap', () => new THREE.SphereGeometry(0.07, 6, 4)), kit.brassLight); cap.position.set(x, GROUND + 1.0, z); g.add(p, cap); pm.push(new THREE.Vector3(x, GROUND + 0.95, z)); }
+  g.add(bunting(kit, pm[0], pm[1], 9), bunting(kit, pm[0], pm[2], 9));
+  g.userData.top = GROUND;
+  return g;
+}
+
+/** A string of small triangular flags in the chapter's colours. */
+export function bunting(kit, a, b, n = 8) {
+  const g = new THREE.Group();
+  const mid = a.clone().add(b).multiplyScalar(0.5); mid.y -= 0.32;
+  const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+  const cols = [kit.L.roof, kit.L.flag, '#FFE9A8', '#FFF4E6', kit.L.stone.lit];
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.012, 4), new THREE.MeshBasicMaterial({ color: '#5A2A63' })));
+  const tri = cached('flagtri', () => { const t = new THREE.BufferGeometry(); t.setAttribute('position', new THREE.Float32BufferAttribute([-0.09, 0, 0, 0.09, 0, 0, 0, -0.2, 0], 3)); t.setIndex([0, 1, 2]); t.computeVertexNormals(); return t; });
+  for (let i = 1; i < n; i += 1) {
+    const t = i / n; const p = curve.getPoint(t); const q = curve.getPoint(Math.min(1, t + 0.02));
+    const f = new THREE.Mesh(tri, new THREE.MeshLambertMaterial({ color: cols[i % cols.length], side: THREE.DoubleSide, flatShading: true }));
+    f.position.copy(p); f.rotation.y = Math.atan2(-(q.z - p.z), q.x - p.x); f.castShadow = true;
+    g.add(f);
+  }
+  return g;
+}
+
+// ---- goal props
+function lamp(kit, x, z, h = 0.6) {
+  const g = new THREE.Group();
+  g.add(box(0.06, h, 0.06, kit.brass, 0, 0, 0));
+  g.add(box(0.16, 0.2, 0.16, kit.glass, 0, h, 0));
+  const c = cone(0.14, 0.1, 4, kit.brass); c.position.y = h + 0.25; c.rotation.y = Math.PI / 4; g.add(c);
+  g.position.set(x, 0, z);
+  return g;
+}
+
+function flame(kit) {
+  const g = new THREE.Group();
+  const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.16, 0), new THREE.MeshBasicMaterial({ color: '#FFE9A8' }));
+  const outer = new THREE.Mesh(new THREE.IcosahedronGeometry(0.24, 0), new THREE.MeshBasicMaterial({ color: '#FFC857', transparent: true, opacity: 0.75 }));
+  outer.scale.set(0.9, 1.3, 0.9);
+  const sprites = [];
+  for (let i = 0; i < 6; i += 1) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: i % 2 ? '#FFB347' : '#FFE08A', transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); s.scale.setScalar(0.9 + i * 0.12); g.add(s); sprites.push(s); }
+  g.add(outer, core);
+  g.userData.tick = (t) => { const f = 1 + Math.sin(t * 38) * 0.06 + Math.sin(t * 23) * 0.05; core.scale.setScalar(f); outer.scale.set(0.9 * f, 1.3 * f, 0.9 * f); sprites.forEach((s, i) => { s.material.opacity = 0.35 + 0.2 * Math.sin(t * (6 + i) + i); }); };
+  g.visible = false;
+  return g;
+}
+
+/** A beacon tower: stacked tapered drums, a lantern room, a brazier on top. Returns the group and the brazier height. */
+function tower(kit, { h = 2.0, r = 0.34, stripes = null, roof = null, lanternR = 0.3, sides = 8, spire = false, wide = false }) {
+  const g = new THREE.Group();
+  const n = stripes ? stripes.length : 4;
+  const seg = h / n;
+  for (let i = 0; i < n; i += 1) {
+    const r0 = r * (1 - (i / n) * 0.3); const r1 = r * (1 - ((i + 1) / n) * 0.3);
+    const mat = stripes ? lam(stripes[i], { map: kit.grain }) : (i % 2 ? kit.stoneAltFlat : kit.wall);
+    const m = cyl(r1, r0, seg, sides, mat); m.position.y = TOP + 0.06 + seg * i + seg / 2; g.add(m);
+  }
+  const topY = TOP + 0.06 + h;
+  const gal = cyl(lanternR + 0.1, lanternR + 0.06, 0.07, sides, kit.brass); gal.position.y = topY + 0.03; g.add(gal);
+  const room = cyl(lanternR * 0.8, lanternR * 0.9, 0.34, sides, kit.glassNight); room.position.y = topY + 0.24; g.add(room);
+  for (let i = 0; i < sides; i += 1) { const a = (i / sides) * Math.PI * 2; const p = box(0.035, 0.36, 0.035, kit.brass, Math.cos(a) * lanternR * 0.88, topY + 0.07, Math.sin(a) * lanternR * 0.88); g.add(p); }
+  const rf = cone(lanternR + 0.1, spire ? 0.8 : 0.3, sides, roof || kit.roof); rf.position.y = topY + 0.41 + (spire ? 0.4 : 0.15); g.add(rf);
+  const fl = flame(kit); fl.position.y = topY + 0.24; g.add(fl);
+  void wide;
+  g.userData.flame = fl; g.userData.topY = topY;
+  return g;
+}
+
+/** A goal prop for a puzzle id. light(on) lights a beacon's flame. */
+export function goalProp(kit, id) {
+  const g = new THREE.Group();
+  const L = kit.L;
+  const out = { group: g, beacon: false, tick: () => {}, light: () => {}, flame: null };
+  const base = 0.36;
+  g.position.y = base;
+  const put = (o, x = 0, y = 0, z = 0) => { o.position.set(x, y, z); g.add(o); return o; };
+  const k = id.slice(1);
+  if (id === 'c1a' || id === 'c1b') {
+    put(box(0.2, 0.52, 0.2, kit.wall, 0.2, 0, -0.2)); put(lamp(kit, 0.2, -0.2, 0.0), 0, 0.52, 0);
+    put(box(0.5, 0.05, 0.05, kit.wood, -0.1, 0.18, -0.2));
+  } else if (id === 'c1h') {
+    const boat = new THREE.Group();
+    boat.add(box(0.55, 0.2, 0.9, kit.wood, 0, 0.0, 0), box(0.5, 0.05, 0.86, kit.woodLight, 0, 0.2, 0));
+    const prow = cone(0.27, 0.45, 4, kit.wood); prow.rotation.x = Math.PI / 2; prow.rotation.z = Math.PI / 4; prow.position.set(0, 0.1, -0.62); boat.add(prow);
+    boat.add(box(0.04, 1.0, 0.04, kit.cream, 0, 0.2, -0.05));
+    const sail = new THREE.Mesh(new THREE.BufferGeometry(), kit.roof); sail.geometry.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.35, -0.03, 0, 1.15, -0.03, 0.5, 0.35, -0.03, 0, 0.35, 0.03, 0, 1.15, 0.03, 0.5, 0.35, 0.03], 3)); sail.geometry.setIndex([0, 1, 2, 3, 5, 4]); sail.geometry.computeVertexNormals(); sail.material = lam(L.roof, { side: THREE.DoubleSide });
+    boat.add(sail);
+    const sail2 = sail.clone(); sail2.scale.x = -0.7; sail2.material = lam('#FFF4E6', { side: THREE.DoubleSide }); boat.add(sail2);
+    boat.rotation.y = Math.PI / 2 + 0.25; boat.position.set(0.0, -0.02, 0.0);
+    put(boat, 0, 0.02, 0); out.boat = boat;
+    // the sand bar
+    const sand = cyl(0.62, 0.7, 0.1, 8, lam('#F5C9A0')); put(sand, 0, -0.04, 0);
+  } else if (id === 'c2h') {
+    const can = new THREE.Group();
+    can.add(cyl(0.16, 0.19, 0.3, 8, lam('#2BB0A8')));
+    const sp = cyl(0.025, 0.04, 0.34, 5, lam('#2BB0A8')); sp.position.set(0.24, 0.12, 0); sp.rotation.z = -1.0; can.add(sp);
+    const rose = cyl(0.07, 0.04, 0.04, 8, kit.brass); rose.position.set(0.4, 0.28, 0); rose.rotation.z = -1.0; can.add(rose);
+    const hd = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.018, 4, 10, Math.PI), kit.brass); hd.position.set(-0.04, 0.3, 0); can.add(hd);
+    can.rotation.z = -0.25; can.position.y = 0.16; put(can, 0, 0, 0);
+  } else if (id === 'c3h') {
+    for (let i = 0; i < 7; i += 1) { const a = (i / 7) * 6.28; const r = cone(0.025, 0.5 + (i % 3) * 0.12, 4, kit.leaf); r.position.set(Math.cos(a) * 0.28, 0.25, Math.sin(a) * 0.28); r.rotation.z = Math.cos(a) * 0.12; g.add(r); }
+    const net = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.3, 8, 1, true), new THREE.MeshLambertMaterial({ color: '#FFF4E6', side: THREE.DoubleSide, wireframe: true })); net.position.set(0, 0.2, 0.0); g.add(net);
+  } else if (id === 'c4h') {
+    const wheel = new THREE.Group();
+    wheel.add(new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.035, 5, 16), kit.brass));
+    for (let i = 0; i < 8; i += 1) { const sp = box(0.03, 0.3, 0.03, kit.brassLight, 0, 0.0, 0); sp.position.y = 0; sp.rotation.z = (i / 8) * Math.PI * 2; sp.position.set(Math.sin(sp.rotation.z) * -0.16, Math.cos(sp.rotation.z) * 0.16, 0); wheel.add(sp); }
+    wheel.add(cyl(0.06, 0.06, 0.06, 8, kit.brass));
+    wheel.position.y = 0.42; wheel.rotation.y = 0.6; g.add(wheel);
+    g.add(box(0.08, 0.4, 0.08, kit.wood, 0, 0, 0));
+    out.tick = (dt) => { if (out.spin) wheel.rotation.z += dt * 0.9; };
+    out.wheel = wheel;
+  } else if (id === 'c5h') {
+    g.add(box(0.06, 0.8, 0.06, kit.wood, -0.3, 0, 0), box(0.06, 0.8, 0.06, kit.wood, 0.3, 0, 0), box(0.66, 0.06, 0.06, kit.wood, 0, 0.8, 0));
+    for (let i = 0; i < 9; i += 1) g.add(box(0.012, 0.6, 0.012, lam('#D9DCE6', { emissive: '#8EA0C8' }), -0.24 + i * 0.06, 0.15, 0.02));
+    g.add(box(0.5, 0.04, 0.12, kit.woodLight, 0, 0.13, 0.06));
+  } else if (id === 'c2a' || id === 'c2b') {
+    g.add(box(0.5, 0.1, 0.18, kit.stoneAltFlat, 0.15, 0.12, -0.26), box(0.06, 0.12, 0.16, kit.stoneFlat, -0.06, 0, -0.26), box(0.06, 0.12, 0.16, kit.stoneFlat, 0.36, 0, -0.26));
+    const tr = box(0.08, 0.5, 0.08, kit.trunk, -0.3, 0, 0.12); g.add(tr);
+    for (let i = 0; i < 3; i += 1) { const c = new THREE.Mesh(cached('peachball', () => new THREE.IcosahedronGeometry(0.28, 0)), lam(i === 1 ? '#F5A27A' : '#FFB5A3')); c.position.set(-0.3 + (i - 1) * 0.12, 0.7 + (i % 2) * 0.1, 0.12 + (i - 1) * 0.08); g.add(c); }
+  } else if (id === 'c3a' || id === 'c3b') {
+    for (const [x, z] of [[-0.28, -0.28], [0.28, -0.28], [0.28, 0.28], [-0.28, 0.28]]) g.add(box(0.05, 0.7, 0.05, kit.cream, x, 0, z));
+    const rf = cone(0.55, 0.3, 4, kit.roof); rf.rotation.y = Math.PI / 4; rf.position.y = 0.85; g.add(rf);
+    g.add(box(0.1, 0.1, 0.1, kit.glass, 0, 0.5, 0));
+  } else if (id === 'c4a' || id === 'c4b') {
+    g.add(cyl(0.2, 0.26, 0.8, 8, kit.plum).translateY(0.4));
+    const face = cyl(0.14, 0.14, 0.04, 12, kit.cream); face.rotation.x = Math.PI / 2; face.position.set(0, 0.56, 0.26); g.add(face);
+    g.add(box(0.02, 0.1, 0.02, kit.plum, 0, 0.56, 0.285), box(0.07, 0.02, 0.02, kit.plum, 0.025, 0.56, 0.285));
+    const rf = cone(0.3, 0.36, 8, kit.roof); rf.position.y = 0.98; g.add(rf);
+  } else if (id === 'c5a' || id === 'c5b') {
+    for (let i = 0; i < 5; i += 1) { const s = new THREE.Mesh(cached(`cairn${i}`, () => new THREE.IcosahedronGeometry(0.24 - i * 0.03, 0)), kit.wallShade); s.position.set((i % 2) * 0.03, 0.12 + i * 0.2, 0); s.scale.y = 0.7; g.add(s); }
+    g.add(lamp(kit, 0, 0, 0)); g.children[g.children.length - 1].position.y = 1.0;
+  } else if (k === '1k') {
+    const t = tower(kit, { h: 1.9, r: 0.36, stripes: ['#FFF4E6', '#F26B5B', '#FFF4E6', '#F26B5B'], sides: 8, lanternR: 0.26 });
+    put(t); out.beacon = true; out.flame = t.userData.flame;
+  } else if (k === '2k') {
+    const t = tower(kit, { h: 1.5, r: 0.4, sides: 8, lanternR: 0.28, roof: lam('#F5A27A') });
+    put(t); out.beacon = true; out.flame = t.userData.flame;
+  } else if (k === '3k') {
+    const t = tower(kit, { h: 1.55, r: 0.28, stripes: ['#FFFBF3', '#FFF4E6', '#FFFBF3', '#FFF4E6'], sides: 8, lanternR: 0.3, roof: lam('#1F8F90') });
+    for (const [x, z] of [[-0.34, -0.34], [0.34, -0.34], [0.34, 0.34], [-0.34, 0.34]]) { const p = cyl(0.05, 0.06, 0.45, 6, kit.cream); p.position.set(x, 0.22, z); g.add(p); }
+    put(t); out.beacon = true; out.flame = t.userData.flame;
+  } else if (k === '4k') {
+    const t = tower(kit, { h: 2.2, r: 0.3, sides: 6, lanternR: 0.24, spire: true, roof: lam('#8E5AA8') });
+    put(t); out.beacon = true; out.flame = t.userData.flame;
+  } else if (k === '5k') {
+    const t = tower(kit, { h: 2.4, r: 0.4, sides: 8, lanternR: 0.38, spire: false, roof: lam('#FFC857') });
+    const br = cyl(0.5, 0.3, 0.2, 8, kit.brass); br.position.y = t.userData.topY + 0.2; t.add(br);
+    put(t); out.beacon = true; out.flame = t.userData.flame; out.flame.scale.setScalar(1.6);
+    t.userData.flame.position.y += 0.22;
+  }
+  if (out.flame) {
+    const ft = out.flame.userData.tick;
+    out.lit = false; out.lightT = 0;
+    out.light = (on) => { out.lit = on; out.flame.visible = on; out.lightT = 0; };
+    out.tick = (dt, t) => { if (out.lit) { out.lightT = Math.min(1, out.lightT + dt / 0.5); out.flame.scale.setScalar((id === 'c5k' ? 1.6 : 1) * out.lightT); ft(t); } };
+  }
+  shade(g, true, true);
+  const sh = contactShadow(kit, 0.9, 0.5); sh.position.y = -0.34; g.add(sh);
+  return out;
+}
+
+// ---- gifts held by friends are shown as sockets or pieces elsewhere. Ambient set follows.
+
+const R = new THREE.Vector3(1, 0, -1).normalize();
+const U = new THREE.Vector3(-1, 2, -1).normalize();
+const V = new THREE.Vector3(1, 1, 1).normalize();
+
+/** Place an object at a screen position in world units (right, up) and a depth behind the focus (positive = further). */
+export function farPoint(focus, right, up, depth = 0) {
+  return new THREE.Vector3().copy(focus).addScaledVector(R, right).addScaledVector(U, up).addScaledVector(V, -depth);
+}
+/** The world point that appears at screen offset (right, up) from the focus and stands on the horizontal plane y. */
+export function groundPoint(focus, right, up, y) {
+  const p = new THREE.Vector3().copy(focus).addScaledVector(R, right).addScaledVector(U, up);
+  const t = (y - p.y) / V.y;
+  return p.addScaledVector(V, t);
+}
+
+function boat(kit, L, scale = 1, sail = true) {
+  const g = new THREE.Group();
+  g.add(box(0.5, 0.18, 1.0, kit.wood, 0, 0, 0), box(0.44, 0.04, 0.9, kit.woodLight, 0, 0.18, 0));
+  const prow = cone(0.25, 0.5, 4, kit.wood); prow.rotation.x = Math.PI / 2; prow.rotation.z = Math.PI / 4; prow.position.set(0, 0.09, -0.7); g.add(prow);
+  if (sail) {
+    g.add(box(0.04, 1.2, 0.04, kit.cream, 0, 0.2, 0));
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.4, 0, 0, 1.3, 0, 0.55, 0.4, 0], 3)); geo.setIndex([0, 1, 2]); geo.computeVertexNormals();
+    const s = new THREE.Mesh(geo, lam(L.roof, { side: THREE.DoubleSide })); g.add(s);
+    const s2 = new THREE.Mesh(geo, lam('#FFF4E6', { side: THREE.DoubleSide })); s2.scale.x = -0.7; g.add(s2);
+  }
+  g.scale.setScalar(scale);
+  shade(g, true, true);
+  return g;
+}
+
+/** Everything around the island for chapter n. anchors: [{ obj, fx, fy, depth }], fractions of the visible width and height. */
+export function dressing(kit, L, n, { seed = 7 } = {}) {
+  const g = new THREE.Group();
+  const anchors = [];
+  const ticks = [];
+  const r = rng(seed * 11 + n);
+  const add = (obj, fx, fy, depth = 4) => { g.add(obj); anchors.push({ obj, fx, fy, depth }); return obj; };
+  const out = { group: g, anchors, ticks, water: null, flat: [] };
+  if (n === 1 || n === 3) {
+    out.water = waterPlane(L, { y: n === 1 ? GROUND - 0.9 : 0.1, size: 80, alpha: n === 3 ? 0.9 : 0.88 });
+    g.add(out.water);
+  }
+  if (n === 1) {
+    add(boat(kit, L, 0.9), -0.38, 0.12, -1.38).rotation.y = 0.6;
+    add(boat(kit, L, 0.75, false), 0.36, -0.28, -1.38).rotation.y = -0.4;
+    const post = new THREE.Group(); for (let i = 0; i < 3; i += 1) { const p = cyl(0.06, 0.07, 1.0, 5, kit.wood); p.position.set(i * 0.3, 0, 0); post.add(p); }
+    add(post, -0.44, -0.35, -1.9);
+    const far = new THREE.Group(); far.add(...tower(kit, { h: 1.3, r: 0.3, stripes: ['#FFF4E6', '#F26B5B', '#FFF4E6'], sides: 8 }).children); far.scale.setScalar(1.3);
+    add(far, 0.4, 0.2, -1.4);
+    out.flat.push(far);
+  } else if (n === 2) {
+    // terraces: stepped slabs below and behind
+    for (let i = 0; i < 4; i += 1) {
+      const t = new THREE.Group();
+      t.add(box(5 - i * 0.3, 0.8, 3.0, i % 2 ? kit.plinth : kit.wall, 0, -0.8, 0));
+      t.add(box(5 - i * 0.3 + 0.1, 0.12, 3.1, kit.stoneAltFlat, 0, 0, 0));
+      for (let k = 0; k < 3; k += 1) { const tr = new THREE.Group(); tr.add(box(0.08, 0.5, 0.08, kit.trunk, 0, 0, 0)); const c = new THREE.Mesh(new THREE.IcosahedronGeometry(0.34, 0), lam(k % 2 ? '#F5A27A' : '#FFB5A3')); c.position.y = 0.7; tr.add(c); tr.position.set(-1.8 + r() * 3.6, 0.12, -0.8 + r() * 1.6); t.add(tr); }
+      shade(t, true, true);
+      add(t, -0.15 + i * 0.22, 0.2 - i * 0.18, -2.2 - i * 0.6);
+    }
+    const wheel = new THREE.Group();
+    wheel.add(new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.07, 5, 14), kit.wood));
+    for (let i = 0; i < 8; i += 1) { const pd = box(0.1, 0.5, 0.1, kit.woodLight, 0, 0, 0); pd.rotation.z = (i / 8) * 6.283; pd.position.set(Math.sin(pd.rotation.z) * -0.75, Math.cos(pd.rotation.z) * 0.75, 0); wheel.add(pd); }
+    wheel.rotation.y = Math.PI / 4; shade(wheel);
+    add(wheel, -0.4, -0.05, -1.0);
+    ticks.push((dt) => { wheel.rotation.z -= dt * 0.35; });
+  } else if (n === 3) {
+    for (let i = 0; i < 26; i += 1) { const pad = cyl(0.28 + r() * 0.2, 0.3 + r() * 0.2, 0.02, 7, kit.leaf); pad.castShadow = false; add(pad, -0.55 + r() * 1.1, -0.55 + r() * 1.1, 0.11).rotation.y = r() * 3; }
+    for (let i = 0; i < 16; i += 1) { const reed = new THREE.Group(); for (let k = 0; k < 4; k += 1) { const c = cone(0.03, 0.8 + r() * 0.5, 4, i % 3 ? kit.leaf : kit.leafDark); c.position.set((r() - 0.5) * 0.3, 0.4, (r() - 0.5) * 0.3); c.rotation.z = (r() - 0.5) * 0.3; reed.add(c); } add(reed, -0.5 + r(), 0.3 + r() * 0.25, 0.1); }
+    const heron = new THREE.Group();
+    heron.add(cyl(0.012, 0.012, 0.8, 4, lam('#E8A93A')).translateY(0.4), cyl(0.15, 0.2, 0.4, 6, lam('#E9DDF0')).translateY(0.95), cyl(0.03, 0.05, 0.7, 5, lam('#E9DDF0')).translateY(1.4));
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), lam('#E9DDF0')); head.position.set(0, 1.8, 0.04); heron.add(head);
+    const beak = cone(0.025, 0.28, 4, lam('#FFC857')); beak.rotation.x = Math.PI / 2; beak.position.set(0, 1.8, 0.2); heron.add(beak);
+    heron.scale.setScalar(1.0); heron.rotation.y = 0.8; shade(heron);
+    add(heron, 0.4, 0.08, 0.1);
+  } else if (n === 4) {
+    const cs = cloudSea(L, { y: -3.2 }); g.add(cs); out.cloud = cs; ticks.push(cs.userData.tick);
+    const tw = new THREE.Group();
+    for (let i = 0; i < 8; i += 1) {
+      const w = 2.4 - i * 0.12;
+      tw.add(box(w, 1.2, w, i % 2 ? kit.plum : kit.plumLight, 0, i * 1.2, 0));
+      for (let k = 0; k < 4; k += 1) { const win = box(0.16, 0.38, 0.03, kit.glassNight, -w * 0.3 + k * w * 0.2, i * 1.2 + 0.5, w / 2 + 0.01); tw.add(win); const win2 = box(0.03, 0.38, 0.16, kit.glassNight, w / 2 + 0.01, i * 1.2 + 0.5, -w * 0.3 + k * w * 0.2); tw.add(win2); }
+    }
+    const spire = cone(1.0, 2.4, 8, kit.roof); spire.position.y = 8 * 1.2 + 1.2; tw.add(spire);
+    shade(tw, true, true);
+    add(tw, -0.34, 0.1, -3.3);
+    for (let i = 0; i < 3; i += 1) { const br = box(4.5, 0.2, 0.7, kit.wall, 0, 0, 0); const b2 = new THREE.Group(); b2.add(br); add(b2, 0.0 + i * 0.25, 0.25 + i * 0.1, -3.4 + i * 0.4).rotation.y = 0.8; }
+  } else if (n === 5) {
+    const cs = cloudSea(L, { y: -3.4 }); g.add(cs); out.cloud = cs; ticks.push(cs.userData.tick);
+    const ridge = (w, h, color, fx, fy, depth) => { const m = new THREE.Mesh(new THREE.ConeGeometry(w, h, 5), lam(color)); m.rotation.y = r() * 3; add(m, fx, fy, depth); };
+    ridge(3.2, 4.2, '#8E7BC4', 0.38, 0.05, -3.6); ridge(2.4, 3.0, '#B9A6D6', 0.2, -0.05, -3.6); ridge(3.0, 3.2, '#6B5A9A', -0.38, 0.0, -3.6);
+    const peak = new THREE.Group(); peak.add(cone(1.4, 3.2, 5, lam('#E8DFF2')).translateY(1.6)); const bt = tower(kit, { h: 1.2, r: 0.3, sides: 8, lanternR: 0.22 }); bt.position.y = 3.1; peak.add(bt); peak.userData.beacon = bt; shade(peak);
+    add(peak, 0.0, 0.12, -3.8);
+    out.peak = peak;
+  }
+  ticks.push((dt, t) => { out.flat.forEach(() => {}); void t; });
+  out.relayout = (focus, wUnits, hUnits) => { if (out.water) { out.water.material.uniforms.uCentre.value.set(focus.x, focus.z); out.water.material.uniforms.uSunLine.value = (L.body.x - 0.5) * wUnits; } for (const a of anchors) a.obj.position.copy(groundPoint(focus, a.fx * wUnits, a.fy * hUnits, a.depth)); if (out.water) out.water.position.set(focus.x, out.water.position.y, focus.z); if (out.cloud) { out.cloud.position.set(focus.x, 0, focus.z); } };
+  return out;
+}
+
+export { cone, cyl, lam, mix, mesh, rippleRing };

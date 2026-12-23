@@ -6,7 +6,7 @@ import { games } from '../src/games/registry.js';
 import { PRESETS } from '../src/voice/model.js';
 import { CAST_VOICES, DEFAULT_NARRATOR, NARRATORS, SPEAKERS, voiceFor } from '../src/voice/speakers.js';
 
-const SPEAKING_GAMES = ['shape-of-the-world', 'texas-grit', 'starship-merit', 'maestro', 'lemon-lane', 'brick-yard', 'band-room', 'bakery', 'toy-factory', 'juniper-greenhouse'];
+const SPEAKING_GAMES = ['shape-of-the-world', 'texas-grit', 'starship-merit', 'maestro', 'lemon-lane', 'brick-yard', 'band-room', 'bakery', 'toy-factory', 'juniper-greenhouse', 'princess-path'];
 
 function valid(pick, label) {
   assert.ok(PRESETS.includes(pick.voice), `${label}: ${pick.voice} is not a preset`);

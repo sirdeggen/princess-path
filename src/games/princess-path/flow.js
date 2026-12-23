@@ -43,7 +43,7 @@ export function nextAfterSolved(save, id, { replay = false } = {}) {
     if (isSolved(save, c.lamp)) return { label: 'Back to the kingdom', go: { scene: 'kingdom' } };
     return { label: save.crossing[n] === 'walkon' ? 'Back to the beacon' : 'Next island', go: { scene: 'puzzle', id: c.lamp } };
   }
-  return { label: 'Light the way', go: { scene: 'rest', chapter: n, lit: true } };
+  return { label: 'See the kingdom', go: { scene: 'rest', chapter: n, lit: true } };
 }
 
 /** After the crossing choice. */
