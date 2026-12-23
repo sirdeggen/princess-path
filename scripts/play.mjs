@@ -103,6 +103,46 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
   const peek = await T(() => window.__sparkleTest.peek());
   assert(Object.keys(peek.puzzles).length === 0, 'New game did not clear the solved puzzles');
   assert(await button('Begin'), 'the title does not show Begin after New game');
+  // ---- walk on: a gap shows a way back to the friend, and the way back to the beacon is remembered
+  const key = await T(() => window.__sparkleTest.saveKey);
+  // the game saves on pagehide, so a save planted in the page would be overwritten by the reload: plant it as the new page starts
+  const plant = async (obj) => {
+    const nonce = `plant${Date.now()}`;
+    await page.addInitScript(([k, v, n]) => { if (!sessionStorage.getItem(n)) { sessionStorage.setItem(n, '1'); localStorage.setItem(k, v); } }, [key, JSON.stringify(obj), nonce]);
+    await reload();
+    await until(() => window.__sparkleTest && window.__sparkleTest.state().ready, null, 30000);
+  };
+  const base = { v: 2, story: { prologue: true, finale: false }, puzzles: { c1a: 1, c1b: 1 }, crossing: { 1: 'walkon' }, resume: { scene: 'puzzle', id: 'c1k', moves: [] }, settings: { sound: 'silent' }, free: { current: 0, slots: [] } };
+  await plant(base);
+  await press('Continue');
+  await until(() => window.__sparkleTest.state().puzzle === 'c1k' && window.__sparkleTest.state().phase === 'play', null, 30000);
+  await shot('gap');
+  await press('Back to Hugh', 20000);
+  await until(() => window.__sparkleTest.state().puzzle === 'c1h' && window.__sparkleTest.state().phase === 'play', null, 30000);
+  await until(() => { const p = window.__sparkleTest.peek(); return p && p.resume && p.resume.id === 'c1h' && p.resume.back === 'c1k'; }, null, 8000);
+
+  // ---- free play with every stone learned: no two buttons overlap and none is covered
+  const ids = []; for (let c = 1; c <= 5; c += 1) for (const x of 'abhk') ids.push(`c${c}${x}`);
+  const full = { ...base, puzzles: Object.fromEntries(ids.map((i) => [i, 1])), crossing: { 1: 'help', 2: 'help', 3: 'help', 4: 'help', 5: 'help' }, resume: { scene: 'free' } };
+  await plant(full);
+  await press('Continue');
+  await until(() => window.__sparkleTest.state().screen === 'free', null, 20000);
+  await wait(1500);
+  await shot('free');
+  const clash = await T(() => {
+    const els = [...document.querySelectorAll('button,[role=button]')].filter((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && s.visibility !== 'hidden' && s.pointerEvents !== 'none' && +s.opacity > 0.05 && !e.closest('[hidden]'); });
+    const info = els.map((e) => ({ t: (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 24), r: e.getBoundingClientRect() }));
+    const bad = [];
+    for (let i = 0; i < info.length; i += 1) {
+      for (let j = i + 1; j < info.length; j += 1) { const a = info[i].r; const c = info[j].r; if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 4 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 4) bad.push(`${info[i].t} / ${info[j].t}`); }
+      const e = document.elementFromPoint(info[i].r.left + info[i].r.width / 2, info[i].r.top + info[i].r.height / 2);
+      if (!e || !e.closest('button,[role=button]')) bad.push(`${info[i].t} is covered`);
+    }
+    return bad;
+  });
+  assert(clash.length === 0, `free play buttons clash: ${clash.join(', ')}`);
+  assert(await button('Bin'), 'free play has no Bin');
+
   assert(consoleErrors.length === 0, `console errors: ${consoleErrors.join(' | ')}`);
   void viewport; void drag;
   return { solved: 2, continued, reset: true };
