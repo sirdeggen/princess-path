@@ -297,3 +297,4 @@
 @media (orientation: portrait), (max-width: 760px) { .pp[data-scene='puzzle'] .pp-act.done { left: auto; right: calc(var(--sai-r) + 14px); transform: none; } }
 
 .pp-bl.dim, .pp-br.dim { opacity: 0.28; pointer-events: none; transition: opacity 0.5s; }
+.pp-btn.pp-sound { width: 108px; } .pp-btn.pp-sound .pp-lab { white-space: nowrap; max-width: none; }

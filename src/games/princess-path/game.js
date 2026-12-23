@@ -168,6 +168,7 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
       const s = g.scene === 'puzzle' && g.target?.scene !== 'puzzle' ? 'puzzle' : g.scene;
       return {
         screen: g.overlay || s, ready: g.ready, chapter: g.chapter, puzzle: play.id, phase: play.phase, yaw: h ? h.state.yaw : 0,
+        mem: stage ? { ...stage.renderer.info.memory, programs: stage.renderer.info.programs?.length ?? 0 } : null,
         solved: P.solvedIds(g.save), hasProgress: P.hasProgress(g.save), hasSave: P.hasProgress(g.save), pieces, solution: play.puzzle ? [...play.puzzle.solution] : [], moves: h ? h.moves.map((m) => [...m]) : [], next,
       };
     },

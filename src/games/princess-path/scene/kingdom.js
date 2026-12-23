@@ -2,7 +2,7 @@
 // she lights stays lit here, each gift stands where it belongs, friends wave or wait with a pennant) and the resting
 // scene (the chapter just lit at the centre, 1.6 times larger, Audrey on the table edge).
 import * as THREE from 'three';
-import { createKit, shade } from './kit.js';
+import { createKit, shade, disposeTree } from './kit.js';
 import { box } from './build.js';
 import { cone, cyl, lam } from './set.js';
 import { makeFigure, glowTexture } from './figures.js';
@@ -271,7 +271,7 @@ export function createKingdomVista(stage, kind, opts) {
     resize: layout,
     turn(dir) { yawTurns += dir; stage.setYaw(yawTurns, false); },
     focusOn,
-    dispose() { off(); hitEl?.remove(); stage.world.remove(root); stage.scene.remove(ambient); stage.zoom = 1; stage.setYaw(0, true); },
+    dispose() { off(); hitEl?.remove(); stage.world.remove(root); stage.scene.remove(ambient); disposeTree(root); disposeTree(ambient); stage.zoom = 1; stage.setYaw(0, true); },
   };
   layout(W0, H0);
   return v;

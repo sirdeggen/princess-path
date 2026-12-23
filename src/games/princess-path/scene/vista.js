@@ -1,7 +1,7 @@
 // Wide shots that are not puzzles: the prologue panels, the chapter card, the crossing. Each one is a small tableau in the
 // same faceted style, laid out for the screen shape, with Audrey at 28 percent of the screen height or more.
 import * as THREE from 'three';
-import { createKit, cached } from './kit.js';
+import { createKit, cached, disposeTree } from './kit.js';
 import { cloudSeaFor, cloudHorizon } from './water.js';
 import { box } from './build.js';
 import { dressing, groundPoint, goalProp, plinth, GROUND, cone, cyl, lam } from './set.js';
@@ -110,7 +110,7 @@ export function createVista(stage, kind, opts) {
   const root = new THREE.Group(); stage.world.add(root);
   const ambient = new THREE.Group(); stage.scene.add(ambient);
   const figures = []; const props = []; const ticks = [];
-  const v = { kind, dispose() { off(); stage.world.remove(root); stage.scene.remove(ambient); stage.zoom = 1; }, resize: (W, H) => layout(W, H) };
+  const v = { kind, dispose() { off(); stage.world.remove(root); stage.scene.remove(ambient); disposeTree(root); disposeTree(ambient); stage.zoom = 1; }, resize: (W, H) => layout(W, H) };
   let layoutFn = () => {};
   let dress = null;
   let prologueScale = 1;

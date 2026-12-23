@@ -57,9 +57,18 @@ function slabGeometry(w = 0.94, d = 0.94, h = TOP, bevel = 0.025) {
 }
 
 const geoCache = new Map();
+const shared = new WeakSet();
 export function cached(key, make) {
-  if (!geoCache.has(key)) geoCache.set(key, make());
+  if (!geoCache.has(key)) { const geo = make(); geoCache.set(key, geo); shared.add(geo); }
   return geoCache.get(key);
+}
+/** Free what one scene made (its own geometries and materials); geometry shared through cached() stays. */
+export function disposeTree(obj) {
+  obj.traverse((c) => {
+    if (c.geometry && !shared.has(c.geometry)) c.geometry.dispose();
+    const m = c.material;
+    if (m) for (const x of Array.isArray(m) ? m : [m]) { for (const k of ['map', 'emissiveMap', 'alphaMap']) x[k]?.dispose?.(); x.uniforms && Object.values(x.uniforms).forEach((u) => u.value?.isTexture && u.value.dispose()); x.dispose?.(); }
+  });
 }
 export const slabGeo = () => cached('slab', () => slabGeometry());
 

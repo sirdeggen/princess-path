@@ -2,7 +2,7 @@
 // picks what a finger meant, and walks the figures along their routes (stairs, lifts, rafts and picture-joins).
 import * as THREE from 'three';
 import { act, cellKey, cellsFor, footprint, network, openings, routes, searchIn, viewJoins, visible as ruleVisible, VIEW_AXIS, tappable } from '../rules.js';
-import { createKit, TOP } from './kit.js';
+import { createKit, TOP, disposeTree } from './kit.js';
 import { blockView, bridgeView, giftMesh, leverView, liftView, lilyRing, padView, pillar, raftView, socketView, stairsView, stoneView } from './build.js';
 import { GROUND, dressing, boardTable, goalProp, islet } from './set.js';
 import { makeEmber, makeFigure, glowTexture } from './figures.js';
@@ -40,6 +40,7 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
   const clock = { t: 0 };
 
   function clear() {
+    for (const o of [...root.children, ...ambient.children]) disposeTree(o);
     for (const o of [...root.children]) root.remove(o);
     for (const o of [...ambient.children]) ambient.remove(o);
     ps.views.clear(); ps.figures.clear(); ps.ticks = []; puffs = []; beads = []; ps.dressing = null; ps.props = []; ps.puzzle = null; ps.ghostMesh = null; ember = null; ring = null;
