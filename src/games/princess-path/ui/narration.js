@@ -50,6 +50,12 @@ export function createNarration(host, { voice, getMode, onSpeaking = () => {} })
         } else timers.push(setTimeout(finish, Math.min(reading, 1600)));
       });
     },
+    /** A line that leaves the bar again a moment after it was said, so it never sits over a control (free play). */
+    async sayBrief(what, ms = 2600) {
+      const l = typeof what === 'string' ? line(what) : what;
+      await n.say(what);
+      if (l && current === l) timers.push(setTimeout(() => { if (current === l) n.hide(); }, ms));
+    },
     /** Play lines one after another. A later say() or cancel() stops the rest. */
     async sequence(ids, { gap = 250 } = {}) {
       const run = ++n.seq;

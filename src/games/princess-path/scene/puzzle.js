@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { act, cellKey, cellsFor, footprint, network, openings, routes, searchIn, viewJoins, visible as ruleVisible, VIEW_AXIS, tappable } from '../rules.js';
 import { createKit, TOP } from './kit.js';
 import { blockView, bridgeView, giftMesh, leverView, liftView, lilyRing, padView, pillar, raftView, socketView, stairsView, stoneView } from './build.js';
-import { GROUND, dressing, boardTable, tableDressing, goalProp, plinth } from './set.js';
+import { GROUND, dressing, boardTable, goalProp, plinth } from './set.js';
 import { makeEmber, makeFigure, glowTexture } from './figures.js';
 import { lightFor } from './tokens.js';
 import { rippleRing } from './water.js';
@@ -153,7 +153,7 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
     root.add(ring);
 
     // surroundings and light
-    const dr = puzzle.free ? tableDressing(kit, L) : dressing(kit, L, ch, { reduced });
+    const dr = dressing(kit, L, ch, { reduced });
     ps.dressing = dr;
     ambient.add(dr.group);
     stage.setLight(L, { r: Math.max(ext.w, ext.d) * 0.9 + 4, focus });

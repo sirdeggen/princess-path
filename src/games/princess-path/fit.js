@@ -43,7 +43,9 @@ export function boundsU(puzzle) {
 export function viewFor(puzzle, W, H) {
   const e = puzzle.fixedExtent || extent(puzzle);
   const m = margins(W, H);
-  let u = cellSize(e, W, H);
+  // free play keeps the stone tray (left, landscape) clear of the table
+  const tray = puzzle.free && W > H;
+  let u = cellSize(e, tray ? W - 220 : W, H);
   const b = boundsU(puzzle);
   const freeH = H - m.top - m.bottom;
   const hUnits = b.y1 - b.y0 + 0.9;
@@ -51,7 +53,7 @@ export function viewFor(puzzle, W, H) {
   const focus = { x: e.x0 + (e.w - 1) / 2, y: e.y0 + (e.h - 1) / 2, z: e.z0 + (e.d - 1) / 2 };
   const cyArea = m.top + freeH / 2;
   const cy = cyArea + ((b.y0 + b.y1) / 2) * u;
-  const cx = W / 2 - ((b.x0 + b.x1) / 2) * u;
+  const cx = W / 2 + (tray ? 80 : 0) - ((b.x0 + b.x1) / 2) * u;
   return { u, s: u / ISO, cx, cy, focus, extent: e, bounds: b };
 }
 

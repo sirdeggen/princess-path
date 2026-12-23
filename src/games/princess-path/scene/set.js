@@ -201,36 +201,29 @@ export function goalProp(kit, id) {
 
 /** Free play: a board on the drafting table, with a faint grid. */
 export function boardTable(kit, ext) {
+  // the builder's table is the harbour quay itself: a paved slab in the low sun, the joints of its paving engraved
   const g = new THREE.Group();
-  const w = ext.w + 0.6; const d = ext.d + 0.6;
-  const slab = box(w, 0.4, d, lam('#6B3F8F'), ext.x0 + (ext.w - 1) / 2, GROUND - 0.4, ext.z0 + (ext.d - 1) / 2);
-  slab.receiveShadow = true; g.add(slab);
-  const pts = [];
-  for (let i = 0; i <= ext.w; i += 1) pts.push(ext.x0 - 0.5 + i, GROUND + 0.01, ext.z0 - 0.5, ext.x0 - 0.5 + i, GROUND + 0.01, ext.z0 - 0.5 + ext.d);
-  for (let i = 0; i <= ext.d; i += 1) pts.push(ext.x0 - 0.5, GROUND + 0.01, ext.z0 - 0.5 + i, ext.x0 - 0.5 + ext.w, GROUND + 0.01, ext.z0 - 0.5 + i);
-  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  g.add(new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: '#FFE9A8', transparent: true, opacity: 0.28 })));
-  const top = box(w - 0.3, 0.02, d - 0.3, lam('#8E5AA8'), ext.x0 + (ext.w - 1) / 2, GROUND - 0.02, ext.z0 + (ext.d - 1) / 2); top.receiveShadow = true; g.add(top);
-  return g;
-}
-
-/** The drafting table around the board: dark plum wood, a compass rose, tools. */
-export function tableDressing(kit, L) {
-  const g = new THREE.Group();
-  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const w = ext.w + 1.2; const d = ext.d + 1.2;
+  const cx = ext.x0 + (ext.w - 1) / 2; const cz = ext.z0 + (ext.d - 1) / 2;
+  const slab = box(w, 0.7, d, kit.plinth, cx, GROUND - 0.7, cz); slab.receiveShadow = true; slab.castShadow = true; g.add(slab);
+  const px = 48;
+  const c = document.createElement('canvas'); c.width = ext.w * px; c.height = ext.d * px;
   const x = c.getContext('2d');
-  x.fillStyle = '#3A1D4A'; x.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 160; i += 1) { x.fillStyle = `rgba(${i % 2 ? '90,42,99' : '20,8,28'},${0.05 + Math.random() * 0.12})`; x.fillRect(0, Math.random() * 512, 512, 1 + Math.random() * 3); }
-  const tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(10, 10); tex.colorSpace = THREE.SRGBColorSpace;
-  const table = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshLambertMaterial({ map: tex }));
-  table.rotation.x = -Math.PI / 2; table.position.y = GROUND - 0.82; table.receiveShadow = true; g.add(table);
-  const roseG = new THREE.Group(); g.add(roseG);
-  const rose = new THREE.Mesh(new THREE.RingGeometry(6.2, 6.35, 48), new THREE.MeshBasicMaterial({ color: '#E8A93A', transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
-  rose.rotation.x = -Math.PI / 2; rose.position.y = GROUND - 0.8; roseG.add(rose);
-  for (let i = 0; i < 8; i += 1) { const ray = box(0.08, 0.01, i % 2 ? 1.6 : 2.6, lam('#E8A93A'), 0, 0, 0); ray.position.set(Math.sin(i * Math.PI / 4) * 7.1, GROUND - 0.8, Math.cos(i * Math.PI / 4) * 7.1); ray.rotation.y = i * Math.PI / 4; ray.material = new THREE.MeshBasicMaterial({ color: '#E8A93A', transparent: true, opacity: 0.5 }); roseG.add(ray); }
-  const out = { group: g, anchors: [], ticks: [], water: null, flat: [] };
-  out.relayout = (focus) => { table.position.x = focus.x; table.position.z = focus.z; roseG.position.set(focus.x, 0, focus.z); };
-  return out;
+  const base = '#FFE2C6'; const edge = '#D98A7C';
+  for (let i = 0; i < ext.w; i += 1) for (let j = 0; j < ext.d; j += 1) {
+    const k = (i * 7 + j * 13) % 5;
+    x.fillStyle = ['#FFE2C6', '#FFD9BC', '#FFE8D2', '#FBD3B8', '#FFDEC2'][k]; x.fillRect(i * px, j * px, px, px);
+    x.fillStyle = 'rgba(255,255,255,0.35)'; x.fillRect(i * px + 3, j * px + 3, px - 6, 3); x.fillRect(i * px + 3, j * px + 3, 3, px - 6);
+    x.fillStyle = 'rgba(200,70,90,0.12)'; x.fillRect(i * px + 3, j * px + px - 7, px - 6, 4);
+  }
+  x.strokeStyle = edge; x.lineWidth = 4;
+  for (let i = 0; i <= ext.w; i += 1) { x.beginPath(); x.moveTo(i * px, 0); x.lineTo(i * px, c.height); x.stroke(); }
+  for (let j = 0; j <= ext.d; j += 1) { x.beginPath(); x.moveTo(0, j * px); x.lineTo(c.width, j * px); x.stroke(); }
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  const top = new THREE.Mesh(new THREE.PlaneGeometry(ext.w, ext.d), new THREE.MeshLambertMaterial({ map: tex }));
+  top.rotation.x = -Math.PI / 2; top.position.set(cx, GROUND + 0.012, cz); top.receiveShadow = true; g.add(top);
+  for (const [bw, bd, bx, bz] of [[w, 0.3, cx, cz - d / 2 + 0.15], [w, 0.3, cx, cz + d / 2 - 0.15], [0.3, d - 0.6, cx - w / 2 + 0.15, cz], [0.3, d - 0.6, cx + w / 2 - 0.15, cz]]) { const cb = box(bw, 0.16, bd, kit.wall, bx, GROUND, bz); cb.castShadow = true; cb.receiveShadow = true; g.add(cb); }
+  return g;
 }
 
 // ---- gifts held by friends are shown as sockets or pieces elsewhere. Ambient set follows.

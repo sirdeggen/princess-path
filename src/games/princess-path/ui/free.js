@@ -73,7 +73,7 @@ export function createFreePlay(g, screen) {
   function commit(noUndo = false) {
     if (!noUndo) { undo.push(prevSnap); if (undo.length > 80) undo.shift(); redo = []; }
     syncRots();
-    if (!free.slots[cur]) { free.slots[cur] = Fr.emptySlot(); free.current = cur; g.narr.say('free.saved'); }
+    if (!free.slots[cur]) { free.slots[cur] = Fr.emptySlot(); free.current = cur; g.narr.sayBrief('free.saved'); }
     const s = free.slots[cur]; s.cells = Fr.toCells(board); s.joins = joins; s.at += 1;
     free.current = cur;
     g.persist();
@@ -95,7 +95,7 @@ export function createFreePlay(g, screen) {
     syncWalk();
   }
   let toldWalk = false;
-  function syncWalk() { const whole = ps && ps.whole && !walking; if (whole) { reveal(walkB); if (!toldWalk) { toldWalk = true; g.narr.say('free.walk'); } } else walkB.hidden = true; }
+  function syncWalk() { const whole = ps && ps.whole && !walking; if (whole) { reveal(walkB); if (!toldWalk) { toldWalk = true; g.narr.sayBrief('free.walk'); } } else walkB.hidden = true; }
   function setLevel(l) { level = Math.max(0, Math.min(Fr.BOARD.y - 1, l)); upB.classList.toggle('picked', level > 0); ps?.dimLevels(level); }
   function turnWorld(d) { if (!state) return; state = act(state, d > 0 ? 'R' : 'L'); ps.apply(state); g.sfx.tick(); }
   function doUndo() { if (!undo.length) return; redo.push(snapshot()); restore(undo.pop()); prevSnap = snapshot(); commit(true); rebuild(); g.sfx.tick(); }
@@ -282,7 +282,7 @@ export function createFreePlay(g, screen) {
       cell.append(open, del); grid.appendChild(cell);
     });
     if (free.slots.length < Fr.MAX_SLOTS) {
-      const nw = button({ icon: 'free', label: 'New', kind: 'gold', size: 'big', aria: 'New', onPress: () => { free.slots.push(Fr.emptySlot()); cur = free.slots.length - 1; free.current = cur; board = []; joins = false; joinsB.classList.remove('picked'); undo = []; redo = []; touch(); closeShelf(); state = null; rebuild(); g.persist(); g.narr.say('free.open'); } });
+      const nw = button({ icon: 'free', label: 'New', kind: 'gold', size: 'big', aria: 'New', onPress: () => { free.slots.push(Fr.emptySlot()); cur = free.slots.length - 1; free.current = cur; board = []; joins = false; joinsB.classList.remove('picked'); undo = []; redo = []; touch(); closeShelf(); state = null; rebuild(); g.persist(); g.narr.sayBrief('free.open', 4200); } });
       grid.appendChild(nw);
     } else { const m = document.createElement('p'); m.className = 'full'; m.textContent = 'Make room: take one off the shelf.'; panel.appendChild(m); }
     const close = button({ icon: 'close', label: 'Close', kind: 'gold', size: 'sq72', cls: 'pp-shelfclose', aria: 'Close', onPress: closeShelf });
@@ -301,7 +301,7 @@ export function createFreePlay(g, screen) {
   }
 
   // ---- go
-  rebuild().then(() => { if (!alive) return; if (!announced) { announced = true; g.narr.say('free.open'); } });
+  rebuild().then(() => { if (!alive) return; if (!announced) { announced = true; g.narr.sayBrief('free.open', 4200); } });
   F.resize = () => { ps?.place(window.innerWidth, window.innerHeight); ps?.dimLevels(level); };
   F.destroy = () => { alive = false; timers.forEach(clearTimeout); hit.remove(); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); try { commitSoft(); } catch { /* done */ } document.querySelectorAll('.pp-dragghost').forEach((e) => e.remove()); ps?.clear(); };
   F.state = () => ({ board: Fr.toCells(board), level, joins, whole: Boolean(ps?.whole) });
