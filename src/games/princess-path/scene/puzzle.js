@@ -169,7 +169,7 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
 
   function place(W, H) {
     layout = { W, H };
-    const view = viewFor(ps.puzzle, W, H);
+    const view = viewFor(ps.puzzle, W, H, yawOf(ps.state));
     ps.view = view;
     const f = view.focus;
     stage.zoom = 1;
@@ -216,10 +216,32 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
       }
     }
     for (const th of ps.threads || []) { const lv = state.pieces.find((q) => q.id === th.lever); th.mesh.material.opacity = lv && lv.on ? 0.9 : 0.4; }
-    if (instant) { yawTurns = state.yaw; stage.setYaw(yawTurns, true); }
-    else if (prev && prev.yaw !== state.yaw) { yawTurns += ((state.yaw - prev.yaw + 6) % 4) - 2; stage.setYaw(yawTurns, false); }
+    if (instant) { yawTurns = state.yaw; stage.setYaw(yawTurns, true); if (ps.view && ps.puzzle) recentre(state, true); }
+    else if (prev && prev.yaw !== state.yaw) { yawTurns += ((state.yaw - prev.yaw + 6) % 4) - 2; stage.setYaw(yawTurns, false); recentre(state, false); }
     ps.updateGlow(state);
     stage.invalidate(900);
+  }
+
+  const yawOf = (state) => ((((state && state.yaw) || 0) % 4) + 4) % 4;
+  let panTick = null;
+  /** The island sits at a different place on the screen at each quarter turn: slide the view to its new centre. */
+  function recentre(state, instant) {
+    const v = viewFor(ps.puzzle, layout.W, layout.H, yawOf(state));
+    const from = { cx: ps.view.cx, cy: ps.view.cy };
+    ps.view = v;
+    if (panTick) ps.ticks = ps.ticks.filter((x) => x !== panTick);
+    panTick = null;
+    if (instant || stage.reduced || (Math.abs(from.cx - v.cx) < 1 && Math.abs(from.cy - v.cy) < 1)) { stage.setView({ cx: v.cx, cy: v.cy }); return; }
+    let t = 0;
+    const self = (dt) => {
+      t = Math.min(1, t + dt / 0.55);
+      const k = smooth(t);
+      stage.setView({ cx: from.cx + (ps.view.cx - from.cx) * k, cy: from.cy + (ps.view.cy - from.cy) * k });
+      if (t >= 1) { ps.ticks = ps.ticks.filter((x) => x !== self); if (panTick === self) panTick = null; return false; }
+      return true;
+    };
+    panTick = self; ps.ticks.push(self);
+    stage.invalidate(700);
   }
 
   // ---- glow: the lit road and the ring at the break

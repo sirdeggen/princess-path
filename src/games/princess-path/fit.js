@@ -61,13 +61,16 @@ export function cellSize(e, W, H) {
 }
 
 /** Screen box of the island in units of u, relative to the focus point: right/up, with the figures standing on the pads. */
-export function boundsU(puzzle) {
+export function boundsU(puzzle, yaw = puzzle.view || 0) {
   const e = puzzle.fixedExtent || extent(puzzle);
   const f = { x: e.x0 + (e.w - 1) / 2, y: e.y0 + (e.h - 1) / 2, z: e.z0 + (e.d - 1) / 2 };
   let x0 = 1e9; let x1 = -1e9; let y0 = 1e9; let y1 = -1e9;
+  const cs = Math.round(Math.cos(yaw * Math.PI / 2)); const sn = Math.round(Math.sin(yaw * Math.PI / 2));
   const put = (x, y, z, up = 0) => {
-    const sx = 0.866 * ((x - f.x) - (z - f.z));
-    const sy = 0.5 * (2 * (y - f.y) - (x - f.x) - (z - f.z));
+    // the world turns about the footprint centre by whole quarter turns
+    const dx = (x - f.x) * cs + (z - f.z) * sn; const dz = -(x - f.x) * sn + (z - f.z) * cs;
+    const sx = 0.866 * (dx - dz);
+    const sy = 0.5 * (2 * (y - f.y) - dx - dz);
     x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy + up);
   };
   const cells = puzzle.fixedExtent ? [{ x: e.x0, y: e.y0, z: e.z0 }, { x: e.x0 + e.w - 1, y: e.y0, z: e.z0 }, { x: e.x0, y: e.y0, z: e.z0 + e.d - 1 }, { x: e.x0 + e.w - 1, y: e.y0 + e.h - 1, z: e.z0 + e.d - 1 }].map((c) => ({ c, p: { type: 'slab' } })) : puzzle.pieces.flatMap((p) => footprint(p).map((c) => ({ c, p })));
@@ -82,13 +85,16 @@ export function boundsU(puzzle) {
   return { x0, x1, y0, y1 };
 }
 
+/** Does this puzzle ask her to turn the world? */
+export const turns = (puzzle) => Boolean(puzzle.joins) || puzzle.solution.some((t) => t === 'L' || t === 'R');
+
 /** Everything the stage needs to place a puzzle: pixels per world unit, and the screen centre of the footprint. */
-export function viewFor(puzzle, W, H) {
+export function viewFor(puzzle, W, H, yaw = puzzle.view || 0) {
   const e = puzzle.fixedExtent || extent(puzzle);
   const m = margins(W, H);
   // free play keeps the stone tray (left, landscape) clear of the table
   const tray = puzzle.free && W > H;
-  const b = boundsU(puzzle);
+  const b = boundsU(puzzle, yaw);
   const freeH = H - m.top - m.bottom;
   const hUnits = b.y1 - b.y0 + 0.5;
   let u;
@@ -97,7 +103,12 @@ export function viewFor(puzzle, W, H) {
     if (hUnits * u > freeH) u = Math.max(30, freeH / hUnits);
   } else {
     // fit the road and its island, not a box around them; the heroine never grows past a third of the screen
-    u = Math.max(30, Math.min((W - 2 * m.side) / (b.x1 - b.x0 + 0.3), freeH / hUnits, H * 0.2));
+    let bw = b.x1 - b.x0; let bh = hUnits;
+    if (turns(puzzle)) {
+      // the world is part of this puzzle's idea: the island must fit at every quarter turn (the camera re-centres on each)
+      for (let q = 1; q < 4; q += 1) { const o = boundsU(puzzle, (yaw + q) % 4); bw = Math.max(bw, o.x1 - o.x0); bh = Math.max(bh, o.y1 - o.y0 + 0.5); }
+    }
+    u = Math.max(30, Math.min((W - 2 * m.side) / (bw + 0.3), freeH / bh, H * 0.2));
   }
   const focus = { x: e.x0 + (e.w - 1) / 2, y: e.y0 + (e.h - 1) / 2, z: e.z0 + (e.d - 1) / 2 };
   const cyArea = m.top + freeH / 2;
