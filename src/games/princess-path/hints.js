@@ -104,6 +104,8 @@ export function createLadder() {
     get rung() { return rung; },
     press() { rung = Math.min(3, rung + 1); const first = rung === 3 && !shown; if (rung === 3) shown = true; return { rung, first }; },
     reset() { rung = 0; },
+    /** Stand on rung `r` so the next press goes one further (after the ghost hand moved for her). */
+    hold(r) { rung = r; },
   };
 }
 export { routes };

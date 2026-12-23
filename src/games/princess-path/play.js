@@ -39,7 +39,8 @@ export function createPlay(g) {
     g.sky.set(n, { mode: 'puzzle' });
     g.sfx.bed(n);
     const gap = F.giftMissing(g.save, id);
-    const needs = puzzle.needs.length ? CHAPTERS.find((x) => x.helper === puzzle.needs[0]) : null;
+    const missing = puzzle.needs.filter((h) => !held.includes(h));
+    const needs = missing.length ? CHAPTERS.find((x) => x.helper === missing[0]) : null;
 
     // ---- DOM
     const ui = g.screen('puzzle');
@@ -62,9 +63,9 @@ export function createPlay(g) {
     next.hidden = true;
     act$.append(go, next);
     let friend = null;
-    if (gap && puzzle.needs.length === 1) {
+    if (gap && needs) {
       const person = CAST[needs.helper];
-      friend = button({ icon: null, label: `Back to ${person.name}`, kind: 'coral', size: 'big', cls: 'pp-friend', aria: `Back to ${person.name}`, portrait: '<span></span>', onPress: () => { g.go(F.backToFriend(n)); } });
+      friend = button({ icon: null, label: `Back to ${person.name}`, kind: 'coral', size: 'big', cls: 'pp-friend', aria: `Back to ${person.name}`, portrait: '<span></span>', onPress: () => { g.go(F.backToFriend(needs.n)); } });
       friend.hidden = true;
       ui.appendChild(friend);
       try { friend.querySelector('.pp-portrait').replaceChildren(portrait(needs.helper, person.hair, 96)); } catch { /* the name is enough */ }
@@ -83,8 +84,13 @@ export function createPlay(g) {
     g.stageShow();
     let hintMap = createHintMap(puzzle, gifts);
     let ladder = createLadder();
-    const slice = () => { if (sc.dead || hintMap.ready) return; hintMap.step(500); later(slice, 30); };
-    later(slice, 700);
+    const slice = () => {
+      if (sc.dead || hintMap.ready) return;
+      const t0 = performance.now();
+      while (performance.now() - t0 < 5 && !hintMap.step(60));
+      later(slice, 12);
+    };
+    later(slice, 150);
     let quietMs = 0; let nudges = 0;
     let wholeTimer = null; let walking = false;
     ps.setPose('audrey', ps.whole ? 'idle' : 'thinking');
@@ -155,6 +161,7 @@ export function createPlay(g) {
       if (whole && P.phase !== 'whole') enterWhole();
       else if (!whole && P.phase === 'whole') leaveWhole();
       else if (!whole) ps.setPose('audrey', 'thinking');
+      else if (puzzle.kind === 'road') wholeTimer = later(() => { if (P.phase === 'whole') startWalk(); }, 1700);
     }
     function enterWhole() {
       P.phase = 'whole';
@@ -249,10 +256,16 @@ export function createPlay(g) {
       const { rung, first } = ladder.press();
       g.sfx.ember();
       const st = hist.state;
-      if (!hintMap.ready) hintMap.finishNow();
       if (ps.whole) { g.narr.say('hint.glow'); return; }
       if (rung === 1) { ps.boostRing(); if (ps.breakAt) ps.emberTo(new ps.THREE.Vector3(ps.breakAt.x, ps.breakAt.y, ps.breakAt.z)); g.narr.say('hint.glow'); return; }
+      if (!hintMap.ready) hintMap.finishNow();
       const token = hintMap.next(st);
+      if (!token && gap) {
+        g.narr.say(`${id.slice(0, 2)}k.gap2`);
+        const fb = friend || g.ui.querySelector('[aria-label="Kingdom"]');
+        if (fb) { fb.classList.add('pp-nudge'); later(() => fb.classList.remove('pp-nudge'), 2600); }
+        return;
+      }
       const info = describeNext(puzzle, st, token, hintMap);
       if (!info) return;
       if (rung === 2) {
@@ -279,7 +292,7 @@ export function createPlay(g) {
       g.ui.appendChild(el);
       requestAnimationFrame(() => { el.style.transform = 'translateY(-52px)'; el.style.opacity = '1'; });
       later(() => { el.classList.add('press'); }, 700);
-      later(() => { el.remove(); gesture([token]); ladder.press(); }, 1100);
+      later(() => { el.remove(); gesture([token]); ladder.hold(2); }, 1100);
       sc.off.push(() => el.remove());
     }
 
