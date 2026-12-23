@@ -123,6 +123,7 @@
   .pp-bl { bottom: calc(var(--sai-b) + 14px); }
   .pp-br { bottom: calc(var(--sai-b) + 14px); }
   .pp-act { bottom: calc(var(--sai-b) + 222px); }
+  .pp-friend { bottom: calc(var(--sai-b) + 222px); }
 }
 @media (max-width: 600px) {
   .pp-narr .text { font-size: 24px; }
