@@ -109,13 +109,16 @@ export function titleSvg(orient, L) {
   // sails on the water
   const boat = (x, y, sc, body, sail) => `<g class="pp-boat" transform="translate(${x} ${y}) scale(${sc})"><polygon points="-70,0 70,0 52,24 -52,24" fill="${body}"/><polygon points="-70,0 70,0 66,-8 -66,-8" fill="#FFF4E6"/><rect x="-3" y="-190" width="6" height="190" fill="#FFF4E6"/><polygon points="6,-186 6,-20 96,-20" fill="${sail}"/><polygon points="-6,-170 -6,-20 -70,-20" fill="#FFF4E6"/></g>`;
   s += boat(land ? 1010 : 640, hz + 90, 0.65, '#C8465A', '#F26B5B') + boat(land ? 1250 : 820, hz + 170, 0.9, '#1F8F90', '#FFC857');
+  // two gulls glide across the sky band (CSS, off when motion is reduced)
+  const gull = (x, y, k, d) => `<path class="pp-gull" style="animation-delay:${d}s" d="M${x - 16 * k},${y} q${8 * k},${-9 * k} ${16 * k},0 q${8 * k},${-9 * k} ${16 * k},0" stroke="#5A2A63" stroke-width="${3 * k}" fill="none" stroke-linecap="round" opacity="0.75"/>`;
+  s += `<g class="pp-gulls">${gull(land ? 300 : 120, hz - 330, 1, 0)}${gull(land ? 360 : 190, hz - 300, 0.7, -3)}</g>`;
   // the quay, bottom left, with bollards and bunting
   const qx = land ? 0 : 0; const qy = land ? 800 : 1330; const qw = land ? 840 : 640;
   s += `<polygon points="${qx},${qy} ${qx + qw},${qy} ${qx + qw - 90},${VH} ${qx},${VH}" fill="#E3A98C"/><polygon points="${qx},${qy} ${qx + qw},${qy} ${qx + qw + 40},${qy + 34} ${qx},${qy + 34}" fill="#FFE2C6"/><polygon points="${qx + qw},${qy} ${qx + qw + 40},${qy + 34} ${qx + qw - 50},${VH} ${qx + qw - 90},${VH}" fill="#C8465A"/>`;
   for (let i = 0; i < 9; i += 1) s += `<line x1="${qx + i * (qw / 8)}" y1="${qy + 34}" x2="${qx + i * (qw / 8) - 30}" y2="${VH}" stroke="#C8465A" stroke-opacity="0.35" stroke-width="3"/>`;
   s += `<g><rect x="${qx + qw - 40}" y="${qy - 70}" width="16" height="74" fill="#C8465A"/><circle cx="${qx + qw - 32}" cy="${qy - 74}" r="11" fill="#FFC857"/><rect x="${qx + 30}" y="${qy - 60}" width="14" height="64" fill="#C8465A"/><circle cx="${qx + 37}" cy="${qy - 64}" r="10" fill="#FFC857"/></g>`;
   s += `<path class="pp-bunting" d="M${qx + 37},${qy - 60} Q${qx + qw / 2},${qy + 30} ${qx + qw - 32},${qy - 66}" stroke="#5A2A63" stroke-width="3" fill="none"/>`;
-  for (let i = 1; i < 10; i += 1) { const t = i / 10; const px = (qx + 37) * (1 - t) * (1 - t) + 2 * (1 - t) * t * (qx + qw / 2) + t * t * (qx + qw - 32); const py = (qy - 60) * (1 - t) * (1 - t) + 2 * (1 - t) * t * (qy + 30) + t * t * (qy - 66); s += `<polygon class="pp-flagtri" points="${px - 13},${py} ${px + 13},${py} ${px},${py + 32}" fill="${['#F26B5B', '#2BB0A8', '#FFE9A8', '#FFF4E6', '#F5A27A'][i % 5]}"/>`; }
+  for (let i = 1; i < 10; i += 1) { const t = i / 10; const px = (qx + 37) * (1 - t) * (1 - t) + 2 * (1 - t) * t * (qx + qw / 2) + t * t * (qx + qw - 32); const py = (qy - 60) * (1 - t) * (1 - t) + 2 * (1 - t) * t * (qy + 30) + t * t * (qy - 66); s += `<polygon class="pp-flagtri" style="animation-delay:${(-i * 0.37).toFixed(2)}s" points="${px - 13},${py} ${px + 13},${py} ${px},${py + 32}" fill="${['#F26B5B', '#2BB0A8', '#FFE9A8', '#FFF4E6', '#F5A27A'][i % 5]}"/>`; }
   if (land) {
     s += `<line x1="${towerX + 38}" y1="${hz - 440}" x2="${towerX + 40}" y2="200" stroke="#5A2A63" stroke-width="3"/><line x1="${peakX - 20}" y1="${hz - 350}" x2="${peakX - 70}" y2="150" stroke="#5A2A63" stroke-width="3"/>`;
     s += bannerSvg(towerX + 40, peakX - 70, 70, 26, 130, 112);
