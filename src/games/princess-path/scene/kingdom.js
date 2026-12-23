@@ -112,6 +112,26 @@ export function createKingdomVista(stage, kind, opts) {
   top.position.y = -0.18; top.receiveShadow = true; top.castShadow = true; root.add(top);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(R + 0.02, 0.07, 5, 48), lam('#E8A93A')); rim.rotation.x = Math.PI / 2; rim.position.y = -0.02; root.add(rim);
   const leg = cyl(0.7, 1.1, 2.6, 8, lam('#3A1D4A')); leg.position.y = -1.7; leg.castShadow = true; root.add(leg);
+  // the map room: a tiled floor under the table that melts into the haze, and the table's shadow
+  const floorMat = new THREE.ShaderMaterial({
+    uniforms: { uFog: { value: new THREE.Color(L.fog) }, uA: { value: new THREE.Color('#6B3F8F') }, uB: { value: new THREE.Color('#5A2A63') }, uGold: { value: new THREE.Color('#E8A93A') }, uHorizonPx: { value: 260 }, uResY: { value: 768 } },
+    vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
+    fragmentShader: `uniform vec3 uFog; uniform vec3 uA; uniform vec3 uB; uniform vec3 uGold; uniform float uHorizonPx; uniform float uResY; varying vec3 vW;
+      void main() {
+        vec2 p = vW.xz * 0.5; vec2 c = floor(p); float chk = mod(c.x + c.y, 2.0);
+        vec3 col = mix(uA, uB, chk);
+        vec2 f = abs(fract(p) - 0.5); float edge = smoothstep(0.47, 0.5, max(f.x, f.y));
+        col = mix(col, uGold, edge * 0.35);
+        float r = length(vW.xz); col = mix(col, uGold, smoothstep(0.12, 0.0, abs(r - 7.4)) * 0.5);
+        float sh = smoothstep(6.8, 3.6, r) * 0.45; col *= 1.0 - sh;
+        float yTop = uResY - gl_FragCoord.y; float below = smoothstep(uHorizonPx, uHorizonPx + 0.12 * uResY, yTop);
+        col = mix(uFog, col, mix(0.35, 1.0, below));
+        gl_FragColor = vec4(col, below);
+        #include <colorspace_fragment>
+      }`,
+    transparent: true, depthWrite: false,
+  });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.y = -2.56; floor.renderOrder = -1; root.add(floor);
   // the sea, the hills
   const sea = new THREE.Mesh(new THREE.CircleGeometry(2.6, 10), lam('#2BB0A8')); sea.rotation.x = -Math.PI / 2; sea.position.set(-3.0, 0.015, 2.4); root.add(sea);
   const sea2 = new THREE.Mesh(new THREE.CircleGeometry(1.5, 8), lam('#3FB6B0')); sea2.rotation.x = -Math.PI / 2; sea2.position.set(-2.4, 0.02, 1.6); root.add(sea2);
@@ -171,6 +191,7 @@ export function createKingdomVista(stage, kind, opts) {
     stage.resize(W, H);
     stage.pivot.position.set(0, 0, 0); root.position.set(0, 0, 0);
     stage.setLight(L, { r: 8, focus });
+    floorMat.uniforms.uHorizonPx.value = (kind === 'rest' ? 0.3 : 0.28) * H * stage.renderer.getPixelRatio(); floorMat.uniforms.uResY.value = H * stage.renderer.getPixelRatio();
     const zoom = kind === 'rest' ? (portrait ? 1.0 : 1.08) : 1;
     if (audrey) {
       const u = sFit * ISO * zoom;

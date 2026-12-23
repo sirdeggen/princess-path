@@ -212,8 +212,8 @@ export function createVista(stage, kind, opts) {
       };
       m.group.position.set(panel === 0 ? -0.2 : -0.5, 0, panel === 0 ? -3.0 : 0.0);
       a.group.position.set(0.9, 0, 0.7);
-      if (panel === 0) { m.faceTo = -Math.PI * 0.72; a.group.visible = false; m.setPose('idle'); }
-      else if (panel === 1) { m.faceTo = Math.PI / 4 + 1.0; a.faceTo = Math.PI / 4 - 2.2; m.group.position.set(-0.55, 0, 0.1); a.group.position.set(0.55, 0, 0.55); }
+      if (panel === 0) { m.faceTo = -Math.PI * 0.62; a.group.visible = false; m.setPose('idle'); }
+      else if (panel === 1) { m.faceTo = Math.PI * 0.75; a.faceTo = -Math.PI * 0.25; m.group.position.set(-0.75, 0, 0.75); a.group.position.set(0.55, 0, -0.55); }
       else { m.group.visible = false; a.group.position.set(-0.9, 0, 0.4); }
     }
     if (panel === 2) {
