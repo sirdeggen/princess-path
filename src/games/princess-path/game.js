@@ -198,6 +198,8 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
   };
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onResize);
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => onResize()) : null;
+  ro?.observe(pp);
 
   // ---- boot: the title paints from the first frame; the scene chunk loads behind it
   const fonts = Promise.all([document.fonts?.load('700 120px Philosopher'), document.fonts?.load('400 26px Andika'), document.fonts?.load('700 20px Andika')]).catch(() => {});
@@ -221,6 +223,7 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
       document.removeEventListener('visibilitychange', onHide);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('orientationchange', onResize);
+      ro?.disconnect();
       if (window.__sparkleTest === test) delete window.__sparkleTest;
       stage?.dispose();
       sky.dispose();

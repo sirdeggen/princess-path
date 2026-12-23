@@ -3,6 +3,7 @@ import { mount } from './games/princess-path/game.js';
 import { installGuards } from './guards.js';
 import { registerServiceWorker } from './pwa.js';
 import { createAudio } from './sound.js';
+import { whenStyled } from './ready.js';
 import { installVoiceInput } from './voice/system.js';
 
 const root = document.querySelector('#app');
@@ -17,7 +18,7 @@ function onHome() {
   window.location.href = HUB_URL;
 }
 
-mount(root, { audio, onHome });
+whenStyled(() => mount(root, { audio, onHome }));
 
 if (import.meta.env.DEV) {
   window.__sparkleAudio = audio;
