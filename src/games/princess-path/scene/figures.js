@@ -256,7 +256,7 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
       body.position.y = Math.abs(Math.sin(F.walkT * PI)) * 0.04 * w + (F.hopT < 1 ? Math.sin(F.hopT * PI) * 0.15 : 0);
       if (F.hopT < 1) F.hopT = Math.min(1, F.hopT + dt / 0.5);
       legs[0].rotation.x = sw * 0.49 * w; legs[1].rotation.x = -sw * 0.49 * w;
-      if (pose === 'kneel') { body.position.y = -0.36; legs[0].rotation.x = -1.35; legs[1].rotation.x = -1.35; torso.rotation.x = 0.28; } else torso.rotation.x = 0;
+      if (pose === 'kneel') { body.position.y = -0.36; legs[0].rotation.x = -1.35; legs[1].rotation.x = -1.35; torso.rotation.x = 0.28; } else torso.rotation.x = pose === 'tired' ? 0.1 : 0;
       // arms
       const L = arms[0]; const R = arms[1];
       const set = (a, sx, sz, ex) => { a.sh.rotation.x = sx; a.sh.rotation.z = sz; a.el.rotation.x = ex; };
@@ -268,6 +268,7 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
       else if (pose === 'brave') { set(R, -0.55, 0.05, -1.1); set(L, -0.55, -0.15, -1.15); }
       else if (pose === 'wave') { set(R, 0, 2.35, -0.25); R.el.rotation.z = Math.sin(t * 9) * 0.35; set(L, 0.05, -0.14, -0.2); }
       else if (pose === 'kneel') { set(R, -0.95, 0.12, -0.55); set(L, -0.7, -0.15, -0.5); }
+      else if (pose === 'tired') { set(L, 0.12, -0.1, -0.12); set(R, 0.12, 0.1, -0.12); }
       if (pose !== 'wave') R.el.rotation.z = 0;
       // lantern swings from the right hand
       if (lantern) { lantern.rotation.z = Math.sin(t * 1.7) * 0.07 + (w ? Math.sin(F.walkT * PI) * 0.12 : 0); lantern.rotation.x = Math.sin(t * 1.3) * 0.04; lantern.userData.halo.material.opacity = 0.7 + Math.sin(t * 7.3) * 0.08 + Math.sin(t * 3.1) * 0.06; }
@@ -275,7 +276,7 @@ export function makeFigure(id, kit, { walkOnly = false } = {}) {
       const chain = hair.userData.tail.userData.chain;
       if (chain) chain.forEach((s, i) => { s.rotation.x = 0.25 + Math.sin(t * 2.1 - i * 0.7) * 0.1 + (w ? 0.25 : 0); s.rotation.z = Math.sin(t * 1.6 - i * 0.6) * 0.1; });
       if (pose === 'thinking') { headG.rotation.z = -0.14; headG.rotation.y = (o.lookY ?? 0.5) * 0.6; headG.rotation.x = 0.06; }
-      else { headG.rotation.z = 0; headG.rotation.y = lerp(headG.rotation.y, o.lookY ?? 0, 0.1); headG.rotation.x = pose === 'brave' ? -0.1 : 0; }
+      else { headG.rotation.z = pose === 'tired' ? 0.06 : 0; headG.rotation.y = lerp(headG.rotation.y, o.lookY ?? 0, 0.1); headG.rotation.x = pose === 'brave' ? -0.1 : pose === 'tired' ? 0.14 : 0; }
       // face
       F.blinkAt -= dt;
       if (F.blinkAt < 0) { F.blink = 0.12; F.blinkAt = 3 + Math.random() * 2; }

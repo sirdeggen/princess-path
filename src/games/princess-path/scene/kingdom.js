@@ -6,7 +6,7 @@ import { createKit, shade } from './kit.js';
 import { box } from './build.js';
 import { cone, cyl, lam } from './set.js';
 import { makeFigure, glowTexture } from './figures.js';
-import { lightFor } from './tokens.js';
+import { lightFor, mix as mixHex } from './tokens.js';
 import { CHAPTERS } from '../story.js';
 import * as P from '../progress.js';
 import { ISO } from '../fit.js';
@@ -16,16 +16,26 @@ export const PLACES = {
   0: { x: -3.2, z: -2.1 }, 1: { x: -2.7, z: 1.5 }, 2: { x: -1.2, z: -0.7 }, 3: { x: 1.3, z: 1.3 }, 4: { x: 2.3, z: -1.5 }, 5: { x: 0.0, z: -3.0 },
 };
 const R = 4.5;
+// how she rests, chapter by chapter: waving to Hugh, kneeling by the terraces, quiet at the lake, thinking at the tower, tired and glad at the peak
+const REST_POSE = { 1: 'wave', 2: 'kneel', 3: 'idle', 4: 'thinking', 5: 'tired' };
 
-function rose() {
-  const c = document.createElement('canvas'); c.width = c.height = 512;
+/** The table cloth: linen in the chapter's light with an embroidered border and a gold compass, so the model stands on cloth, not on a plain disc. */
+function cloth(L) {
+  const c = document.createElement('canvas'); c.width = c.height = 1024;
   const g = c.getContext('2d');
-  g.fillStyle = '#5A2A63'; g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 120; i += 1) { g.fillStyle = `rgba(42,22,49,${Math.random() * 0.25})`; g.fillRect(0, Math.random() * 512, 512, 1 + Math.random() * 2); }
-  g.translate(256, 256); g.strokeStyle = 'rgba(255,200,87,0.55)'; g.lineWidth = 3;
-  for (const r of [230, 200, 120]) { g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke(); }
-  for (let i = 0; i < 8; i += 1) { g.save(); g.rotate((i * Math.PI) / 4); g.beginPath(); g.moveTo(0, -120); g.lineTo(10, -30); g.lineTo(0, 0); g.lineTo(-10, -30); g.closePath(); g.fillStyle = i % 2 ? 'rgba(255,200,87,0.35)' : 'rgba(255,200,87,0.6)'; g.fill(); g.restore(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const base = L.stone.top; const rim = L.stone.shade; const lit = L.stone.lit;
+  g.fillStyle = base; g.fillRect(0, 0, 1024, 1024);
+  // woven grain
+  for (let i = 0; i < 260; i += 1) { g.fillStyle = `rgba(120,70,70,${0.015 + (i % 4) * 0.01})`; g.fillRect(0, i * 4, 1024, 1); g.fillRect(i * 4, 0, 1, 1024); }
+  g.translate(512, 512);
+  // embroidered border bands
+  const ring = (r, w, col, a = 1) => { g.strokeStyle = col; g.globalAlpha = a; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; };
+  ring(498, 26, rim, 0.9); ring(462, 6, '#E8A93A'); ring(446, 3, '#E8A93A', 0.7);
+  for (let i = 0; i < 48; i += 1) { g.save(); g.rotate((i * Math.PI * 2) / 48); g.fillStyle = i % 2 ? lit : '#E8A93A'; g.beginPath(); g.moveTo(0, -482); g.lineTo(8, -470); g.lineTo(0, -458); g.lineTo(-8, -470); g.closePath(); g.fill(); g.restore(); }
+  // a gold compass in the middle, under the model
+  for (let i = 0; i < 8; i += 1) { g.save(); g.rotate((i * Math.PI) / 4); g.beginPath(); g.moveTo(0, -(i % 2 ? 250 : 400)); g.lineTo(20, -52); g.lineTo(0, 0); g.lineTo(-20, -52); g.closePath(); g.fillStyle = i % 2 ? 'rgba(232,169,58,0.22)' : 'rgba(232,169,58,0.34)'; g.fill(); g.restore(); }
+  ring(300, 4, '#E8A93A', 0.5); ring(180, 3, '#E8A93A', 0.45);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
 }
 
 /** One miniature, about 1.4 units across, built in the chapter's own colours. */
@@ -106,32 +116,52 @@ export function createKingdomVista(stage, kind, opts) {
   let yawTurns = 0;
   const focus = new THREE.Vector3(0, 0.3, 0);
 
-  // the table
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.15, 0.36, 40), [lam('#5A2A63'), new THREE.MeshLambertMaterial({ map: rose() }), lam('#3A1D4A')]);
-  top.material = [lam('#4B2352'), new THREE.MeshLambertMaterial({ map: rose() }), lam('#3A1D4A')];
+  // the table: a walnut drum with a gold rim, under a cloth in the chapter's light
+  const wood = lam(mixHex('#5A2A3A', L.stone.shade, 0.35));
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(R, R + 0.15, 0.36, 40), [wood, new THREE.MeshLambertMaterial({ map: cloth(L) }), wood]);
   top.position.y = -0.18; top.receiveShadow = true; top.castShadow = true; root.add(top);
   const rim = new THREE.Mesh(new THREE.TorusGeometry(R + 0.02, 0.07, 5, 48), lam('#E8A93A')); rim.rotation.x = Math.PI / 2; rim.position.y = -0.02; root.add(rim);
-  const leg = cyl(0.7, 1.1, 2.6, 8, lam('#3A1D4A')); leg.position.y = -1.7; leg.castShadow = true; root.add(leg);
-  // the map room: a tiled floor under the table that melts into the haze, and the table's shadow
+  const leg = cyl(0.7, 1.1, 2.6, 8, wood); leg.position.y = -1.7; leg.castShadow = true; root.add(leg);
+  // the map room is a terrace of the castle at that chapter's hour: long flagstones in the chapter's own stone, the table's shadow
+  // and a pool of low light, melting into the haze where the sky begins
   const floorMat = new THREE.ShaderMaterial({
-    uniforms: { uFog: { value: new THREE.Color(L.fog) }, uA: { value: new THREE.Color('#6B3F8F') }, uB: { value: new THREE.Color('#5A2A63') }, uGold: { value: new THREE.Color('#E8A93A') }, uHorizonPx: { value: 260 }, uResY: { value: 768 } },
+    uniforms: { uFog: { value: new THREE.Color(L.fog) }, uA: { value: new THREE.Color(mixHex(L.stone.top, '#FFF1E0', 0.25)) }, uB: { value: new THREE.Color(mixHex(L.stone.lit, L.stone.top, 0.45)) }, uJoint: { value: new THREE.Color(mixHex(mixHex(L.stone.shade, L.stone.lit, 0.55), '#7A4A6A', 0.2)) }, uGold: { value: new THREE.Color('#E8A93A') }, uSun: { value: new THREE.Color(L.sun.color) }, uHorizonPx: { value: 260 }, uResY: { value: 768 } },
     vertexShader: 'varying vec3 vW; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-    fragmentShader: `uniform vec3 uFog; uniform vec3 uA; uniform vec3 uB; uniform vec3 uGold; uniform float uHorizonPx; uniform float uResY; varying vec3 vW;
+    fragmentShader: `uniform vec3 uFog; uniform vec3 uA; uniform vec3 uB; uniform vec3 uJoint; uniform vec3 uGold; uniform vec3 uSun; uniform float uHorizonPx; uniform float uResY; varying vec3 vW;
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
       void main() {
-        vec2 p = vW.xz * 0.5; vec2 c = floor(p); float chk = mod(c.x + c.y, 2.0);
-        vec3 col = mix(uA, uB, chk);
-        vec2 f = abs(fract(p) - 0.5); float edge = smoothstep(0.47, 0.5, max(f.x, f.y));
-        col = mix(col, uGold, edge * 0.35);
-        float r = length(vW.xz); col = mix(col, uGold, smoothstep(0.12, 0.0, abs(r - 7.4)) * 0.5);
-        float sh = smoothstep(6.8, 3.6, r) * 0.45; col *= 1.0 - sh;
+        vec2 sc = vec2(0.42, 0.8);
+        vec2 p = vW.xz * sc; p.x += mod(floor(p.y), 2.0) * 0.5;
+        vec2 c = floor(p); vec2 f = fract(p);
+        float h = hash(c);
+        vec3 col = mix(uA, uB, h * 0.85);
+        vec2 d = min(f, 1.0 - f) / sc;
+        float jt = smoothstep(0.015, 0.075, min(d.x, d.y));
+        col += 0.07 * (1.0 - smoothstep(0.0, 0.2, f.y)) * jt;
+        col = mix(uJoint, col, jt);
+        float r = length(vW.xz);
+        col = mix(col, uGold, smoothstep(0.1, 0.0, abs(r - 7.2)) * 0.45);
+        col = mix(col, col * (uSun * 0.5 + 0.7), 0.5 * smoothstep(12.0, 2.0, r));
+        float sh = smoothstep(6.6, 3.4, length(vW.xz - vec2(1.4, -1.0))) * 0.4; col *= 1.0 - sh;
         float yTop = uResY - gl_FragCoord.y; float below = smoothstep(uHorizonPx, uHorizonPx + 0.12 * uResY, yTop);
-        col = mix(uFog, col, mix(0.35, 1.0, below));
+        col = mix(uFog, col, mix(0.3, 1.0, below));
         gl_FragColor = vec4(col, below);
         #include <colorspace_fragment>
       }`,
     transparent: true, depthWrite: false,
   });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.y = -2.56; floor.renderOrder = -1; root.add(floor);
+  // two standing lanterns on the terrace, in the foreground, so the room has its own warm light
+  const posts = [];
+  for (const [x, z] of [[6.4, 5.0], [-7.2, -3.0], [3.2, -8.0]]) {
+    const post = new THREE.Group();
+    post.add(cyl(0.07, 0.1, 1.5, 6, lam('#4B2A3A'))); post.children[0].position.y = 0.75;
+    const cap = cone(0.3, 0.26, 6, lam('#E8A93A')); cap.position.y = 1.9; post.add(cap);
+    const lg = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.5, 6), new THREE.MeshBasicMaterial({ color: '#FFE9A8' })); lg.position.y = 1.55; post.add(lg);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#FFC857', transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); halo.scale.set(3.2, 3.2, 1); halo.position.y = 1.55; post.add(halo);
+    const pool = new THREE.Mesh(new THREE.CircleGeometry(2.2, 20), new THREE.MeshBasicMaterial({ color: '#FFC857', transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false })); pool.rotation.x = -Math.PI / 2; pool.position.y = 0.02; post.add(pool);
+    post.position.set(x, -2.56, z); root.add(post); posts.push(halo);
+  }
   // the sea, the hills
   const sea = new THREE.Mesh(new THREE.CircleGeometry(2.6, 10), lam('#2BB0A8')); sea.rotation.x = -Math.PI / 2; sea.position.set(-3.0, 0.015, 2.4); root.add(sea);
   const sea2 = new THREE.Mesh(new THREE.CircleGeometry(1.5, 8), lam('#3FB6B0')); sea2.rotation.x = -Math.PI / 2; sea2.position.set(-2.4, 0.02, 1.6); root.add(sea2);
@@ -171,7 +201,7 @@ export function createKingdomVista(stage, kind, opts) {
   P.beacons(save).forEach((n, i) => { const b = boat(L); b.position.set(-3.4 + i * 0.65, 0.03, 2.7 - (i % 2) * 0.9); b.rotation.y = 0.8 - i * 0.2; root.add(b); ticks.push((dt, t) => { b.position.y = 0.03 + Math.sin(t * 1.2 + i) * 0.012; return false; }); });
   // Audrey on the table edge in the resting scene
   let audrey = null;
-  if (kind === 'rest') { audrey = makeFigure('audrey', kit); audrey.setPose('glad'); figures.push(audrey); root.add(audrey.group); audrey.faceTo = Math.PI / 4; }
+  if (kind === 'rest') { audrey = makeFigure('audrey', kit); audrey.setPose(REST_POSE[n0] || 'idle'); figures.push(audrey); root.add(audrey.group); audrey.faceTo = Math.PI / 4; }
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.03, 5, 32), new THREE.MeshBasicMaterial({ color: '#FFC857', transparent: true, opacity: 0.9, depthTest: false })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.06; ring.visible = false; ring.renderOrder = 6; root.add(ring);
   // Ember over the first dark beacon, only when she opened the model from Continue
   const spark = P.beacons(save).length < 5 ? new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture(), color: '#FFC857', transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })) : null;
@@ -185,7 +215,7 @@ export function createKingdomVista(stage, kind, opts) {
   const target = { fx: 0, fz: 0, zoom: 1 };
   function layout(W, H) {
     const portrait = H > W;
-    const sFit = Math.min((W * 0.9) / (2 * R), (H * (kind === 'rest' ? 0.5 : 0.66)) / (2 * R * 0.577 + 1.2)) * (kind === 'rest' ? (portrait ? 0.97 : 0.84) : 1);
+    const sFit = Math.min((W * 0.9) / (2 * R), (H * (kind === 'rest' ? 0.6 : 0.66)) / (2 * R * 0.577 + 1.2)) * (kind === 'rest' ? (portrait ? 1.0 : 0.98) : 1);
     view.s = sFit;
     stage.setView({ W, H, s: sFit, cx: kind === 'rest' && !portrait ? W * 0.6 : W / 2, cy: kind === 'rest' ? H * (portrait ? 0.4 : 0.43) : H * 0.5, focus });
     stage.resize(W, H);
@@ -195,11 +225,11 @@ export function createKingdomVista(stage, kind, opts) {
     const zoom = kind === 'rest' ? (portrait ? 1.0 : 1.08) : 1;
     if (audrey) {
       const u = sFit * ISO * zoom;
-      const k = Math.max(0.5, Math.min(2.6, (0.27 * H) / (1.7 * u)));
+      const k = Math.max(0.5, Math.min(2.6, (portrait ? 0.17 : 0.21) * H / (1.7 * u)));
       audrey.group.scale.setScalar(k);
       // on the rim of the table in the foreground, clear of the place that was just lit
-      audrey.group.position.set(portrait ? -2.4 : -3.7, 0, portrait ? 3.8 : 3.4);
-      if (!audrey.stone) { audrey.stone = cyl(1.0, 1.15, 0.3, 8, lam('#FFC9A3')); audrey.stone.position.y = -0.15; audrey.stone.receiveShadow = true; audrey.group.add(audrey.stone); }
+      audrey.group.position.set(portrait ? -1.2 : -3.7, 0, portrait ? 4.1 : 3.4);
+      if (!audrey.stone) { audrey.stone = cyl(0.8, 0.95, 0.3, 8, lam(mixHex(L.stone.lit, '#FFF1E0', 0.3))); audrey.stone.position.y = 0.0; audrey.stone.receiveShadow = true; audrey.stone.scale.setScalar(1 / k); audrey.group.add(audrey.stone); }
       audrey.faceTo = Math.PI / 4;
     }
     focusOn(opts.chapter && kind === 'rest' ? opts.chapter : 0, zoom, true);
@@ -223,6 +253,7 @@ export function createKingdomVista(stage, kind, opts) {
     const t = now / 1000;
     let busy = false;
     for (const m of Object.values(minis)) m.tick(t);
+    posts.forEach((h, i) => { h.material.opacity = 0.72 + Math.sin(t * 6 + i * 2) * 0.08; });
     for (const f of figures) { f.group.rotation.y += ((f.faceTo ?? Math.PI / 4) - f.group.rotation.y) * Math.min(1, dt * 6); f.update(dt, now); if (f.pose === 'glad' || f.pose === 'wave' || f.hopT < 1) busy = true; }
     for (const tk of ticks) tk(dt, t);
     if (spark) { spark.position.y = spark.userData.base + Math.sin(t * 2.2) * 0.07; spark.material.opacity = 0.65 + Math.sin(t * 5) * 0.25; }
