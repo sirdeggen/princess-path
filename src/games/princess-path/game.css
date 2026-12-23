@@ -144,7 +144,7 @@
 @keyframes pp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
 .pp-title .pp-flame { animation: pp-flick 0.7s ease-in-out infinite alternate; transform-origin: center; }
 @keyframes pp-flick { from { opacity: 0.85; } to { opacity: 1; } }
-.pp-title-btns { position: absolute; bottom: calc(var(--sai-b) + 18px); left: 22%; right: 170px; display: flex; gap: 16px; align-items: flex-end; justify-content: center; }
+.pp-title-btns { position: absolute; bottom: calc(var(--sai-b) + 18px); left: 12%; right: 192px; display: flex; gap: 16px; align-items: flex-end; justify-content: center; }
 .pp-title-btns .pp-btn.wide { min-width: 0; width: 152px; height: 84px; }
 .pp-title-btns .pp-btn.wide .pp-face { padding: 0 10px; gap: 6px; }
 .pp-title-btns .pp-btn.wide .pp-ic { width: 38px; height: 38px; }
@@ -152,7 +152,7 @@
 .pp-title[data-orient='port'] .pp-title-btns { left: auto; right: calc(var(--sai-r) + 18px); bottom: calc(var(--sai-b) + 18px); flex-wrap: wrap; width: 320px; justify-content: flex-end; }
 .pp-title[data-orient='port'] .pp-title-btns .pp-btn.wide { width: 152px; }
 .pp-title[data-orient='port'] .pp-grown { right: auto; left: calc(var(--sai-l) + 18px); }
-@media (max-width: 760px) { .pp-title-btns { left: auto; right: calc(var(--sai-r) + 14px); width: 300px; flex-wrap: wrap; justify-content: flex-end; } .pp-title-btns .pp-btn.wide { width: 140px; } }
+@media (max-width: 760px) { .pp-title-btns { left: auto; right: calc(var(--sai-r) + 14px); width: 214px; flex-wrap: wrap; justify-content: flex-end; } .pp-title-btns .pp-btn.wide { width: 99px; } .pp-grown { width: 112px; } .pp-grown .pp-ic { display: none; } .pp-title-btns .pp-btn.wide .pp-ic { display: none; } .pp-title-btns .pp-btn.primary { width: 214px; } .pp-title-btns .pp-btn.primary .pp-lab { white-space: normal; text-align: left; } .pp-aud-wrap { left: 1%; } }
 
 .pp-screen { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .pp-screen > * { pointer-events: auto; }
@@ -238,7 +238,7 @@
 
 .pp[data-scene='free'] .pp-narr { bottom: calc(var(--sai-b) + 112px); width: min(560px, calc(100% - 520px)); }
 .pp[data-scene='free'] .pp-act { bottom: calc(var(--sai-b) + 218px); }
-@media (orientation: portrait), (max-width: 760px) { .pp[data-scene='free'] .pp-narr { bottom: calc(var(--sai-b) + 196px); width: auto; } .pp[data-scene='free'] .pp-act { bottom: calc(var(--sai-b) + 300px); } }
+@media (orientation: portrait), (max-width: 760px) {   .pp[data-scene='free'] .pp-narr { bottom: calc(var(--sai-b) + 262px); width: auto; } .pp[data-scene='free'] .pp-act { bottom: calc(var(--sai-b) + 372px); } }
 @media (orientation: portrait), (max-width: 760px) { .pp[data-scene='card'] .pp-act { left: auto; right: calc(var(--sai-r) + 22px); transform: none; } }
 
 @media (max-width: 600px) {
@@ -252,3 +252,9 @@
 }
 
 .pp-iris { position: absolute; inset: 0; z-index: 40; pointer-events: auto; }
+@media (max-width: 600px) {
+  .pp-title[data-orient='port'] .pp-title-btns { width: 214px; }
+  .pp-title[data-orient='port'] .pp-title-btns .pp-btn.wide { width: 99px; }
+  .pp-title[data-orient='port'] .pp-title-btns .pp-btn.primary { width: 214px; }
+  .pp-title[data-orient='port'] .pp-grown { width: 112px; left: calc(var(--sai-l) + 12px); }
+}

@@ -1768,3 +1768,16 @@ The design held. These are the places where building showed that the text was wr
 9. **Gaps for c5k.** All five gifts are missing there, so there is no single child to go back to: instead of a "Back to <name>" button the Kingdom button pulses and the narrator says `c5k.gap2`. Daddy stands beside the Great Beacon and says `c5k.dad`.
 10. **Idle rendering.** Figures, the ember and the water no longer keep the stage at full frame rate: the loop renders at 15 Hz while nothing moves (and not at all with reduced motion), and at the screen's rate while a spring, a walk, a lift or a hint is in motion.
 11. **Labels in square buttons.** 17 px labels do not fit a 72 px button with the required 10 px clear, so 72 and 64 px buttons use 15 px labels (the stated minimum) and 84 px buttons let a two-word label wrap onto two lines. "Three-way" in the free play tray is called "Fork".
+12. **The stage loop must request its next frame first.** `requestAnimationFrame` was asked for at the end of the frame, so any updater that called `stage.invalidate()` (the walk camera does, every frame) woke a second loop; each frame then started another. Walks ran several times too fast. The next frame is requested at the top of `frame()`.
+13. **Chapter scenes change through an iris** from Audrey's lantern (a 0.28 s close, the swap, a 0.48 s open; a plain 0.1 s plum dip with reduced motion). Taps on the old screen are ignored while it closes.
+14. **Walks follow Audrey at 1.45 times** and ease back after she arrives (not with reduced motion). The leader stops 0.34 cell in front of the goal prop and a follower 0.34 behind it, so nobody stands inside the lighthouse.
+15. **Speaker portraits are drawn with the person's own hair and hat** (colours from `src/cast.js`), so the narration bar, the Help button and the Back-to button show Hugh, Mia, Olivia, Luke, Bella, Mommy, Daddy and Audrey, not one bald face.
+
+### Not built, on purpose or for lack of time (so nobody looks for them)
+
+- The water **reflection** of the diorama (a mirrored clone) in chapters 1 and 3. The lake is a faceted water plane with glitter and the island's pillars show through it.
+- The **bead of light** that runs along a lever's thread (the thread brightens when the lever is on, and the target answers 0.35 s later).
+- **Banner as cloth in 3D.** The title banner is the SVG banner of item 6; the chapter signs of the cards are lettered boards in 3D.
+- **The visit list of the kingdom chip** shows small buttons labelled with the puzzle ids (C1A, C1B ...) instead of island pictures.
+- **Aurora, gulls, petals, fireflies, sparks and snow** are simple points and small shapes, not the full set of the particle spec (no flocks, no mist rolling in the reeds).
+- **Gate scope.** `scripts/play.mjs` plays chapter 1's first two puzzles only; chapters 2 to 5, the crossing with both choices, the gap, the pause offer and the kingdom were played end to end with throwaway scripts in the studio's `qa/tmp/princess-path` (all 20 puzzles by real pointer input at 1024x768, chapters 1 to 3 in one continuous session, hints, free play placement, reduced motion), not by the committed script.

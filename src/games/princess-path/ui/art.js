@@ -82,8 +82,8 @@ export function titleSvg(orient, L) {
   const hz = land ? 640 : 900;
   // far kingdom: hills, terraces, the lake, the plum tower, the beacon peak, the castle
   const peakX = land ? 1320 : 790; const towerX = land ? 470 : 520; const castleX = land ? 130 : 60;
-  s += hill([[0, hz], [0, hz - 160], [200, hz - 250], [420, hz - 120], [640, hz - 210], [900, hz - 90], [1100, hz - 280], [peakX - 140, hz - 230], [peakX, hz - 330], [peakX + 120, hz - 250], [VW, hz - 160], [VW, hz]], F(fog, '#8E5AA8', 0.28));
-  s += hill([[peakX, hz - 330], [peakX + 120, hz - 250], [peakX + 20, hz - 270]], F(fog, '#FFFFFF', 0.2));
+  s += hill([[0, hz], [0, hz - 160], [200, hz - 250], [420, hz - 120], [640, hz - 210], [900, hz - 90], [1100, hz - 280], [peakX - 140, hz - 150], [peakX, hz - 240], [peakX + 120, hz - 170], [VW, hz - 160], [VW, hz]], F(fog, '#8E5AA8', 0.28));
+  s += hill([[peakX, hz - 240], [peakX + 120, hz - 170], [peakX + 20, hz - 190]], F(fog, '#FFFFFF', 0.2));
   s += hill([[0, hz], [0, hz - 110], [260, hz - 150], [560, hz - 70], [900, hz - 130], [1240, hz - 80], [VW, hz - 120], [VW, hz]], F(fog, '#5A2A63', 0.45));
   // terraces (stepped bands with peach trees) on the left hill
   for (let i = 0; i < 4; i += 1) s += `<polygon points="${[[150 + i * 40, hz - 90 - i * 34], [560 - i * 30, hz - 90 - i * 34], [590 - i * 30, hz - 62 - i * 34], [130 + i * 40, hz - 62 - i * 34]].map((p) => p.join(',')).join(' ')}" fill="${i % 2 ? '#F5A27A' : '#FFB5A3'}"/>`;
@@ -94,7 +94,7 @@ export function titleSvg(orient, L) {
   // castle
   s += tw(castleX, hz - 20, 80, 120, '#FFB5A3', '#C8465A') + tw(castleX + 76, hz - 20, 46, 170, '#FFC9A3', '#C8465A') + tri([[castleX + 70, hz - 192], [castleX + 99, hz - 250], [castleX + 128, hz - 192]], '#F26B5B') + `<rect x="${castleX + 92}" y="${hz - 150}" width="12" height="20" fill="#FFD27A"/>`;
   // the great beacon on the peak
-  s += tw(peakX - 30, hz - 300, 60, 110, '#FFF4E6', '#F5A27A') + `<rect x="${peakX - 26}" y="${hz - 430}" width="52" height="26" fill="#FFE9A8"/>` + tri([[peakX - 34, hz - 430], [peakX, hz - 470], [peakX + 34, hz - 430]], '#FFC857') + `<g class="pp-flame"><path d="M${peakX},${hz - 520}c18,22 18,40 0,52-18-12-18-30 0-52z" fill="#FFC857"/><path d="M${peakX},${hz - 500}c8,12 8,22 0,28-8-6-8-16 0-28z" fill="#FFF4D6"/><circle cx="${peakX}" cy="${hz - 480}" r="60" fill="#FFD27A" opacity="0.25"/></g>`;
+  s += tw(peakX - 30, hz - 210, 60, 110, '#FFF4E6', '#F5A27A') + `<rect x="${peakX - 26}" y="${hz - 340}" width="52" height="26" fill="#FFE9A8"/>` + tri([[peakX - 34, hz - 340], [peakX, hz - 380], [peakX + 34, hz - 340]], '#FFC857') + `<g class="pp-flame"><path d="M${peakX},${hz - 430}c18,22 18,40 0,52-18-12-18-30 0-52z" fill="#FFC857"/><path d="M${peakX},${hz - 410}c8,12 8,22 0,28-8-6-8-16 0-28z" fill="#FFF4D6"/><circle cx="${peakX}" cy="${hz - 390}" r="60" fill="#FFD27A" opacity="0.25"/></g>`;
   // lake with a shine
   s += `<polygon points="${[[620, hz - 20], [880, hz - 20], [940, hz + 10], [560, hz + 10]].map((p) => p.join(',')).join(' ')}" fill="#3FB6B0"/><polygon points="${[[680, hz - 14], [840, hz - 14], [860, hz]].map((p) => p.join(',')).join(' ')}" fill="#8FDCD3" opacity="0.7"/>`;
   // the sea
@@ -113,11 +113,11 @@ export function titleSvg(orient, L) {
   s += `<path class="pp-bunting" d="M${qx + 37},${qy - 60} Q${qx + qw / 2},${qy + 30} ${qx + qw - 32},${qy - 66}" stroke="#5A2A63" stroke-width="3" fill="none"/>`;
   for (let i = 1; i < 10; i += 1) { const t = i / 10; const px = (qx + 37) * (1 - t) * (1 - t) + 2 * (1 - t) * t * (qx + qw / 2) + t * t * (qx + qw - 32); const py = (qy - 60) * (1 - t) * (1 - t) + 2 * (1 - t) * t * (qy + 30) + t * t * (qy - 66); s += `<polygon class="pp-flagtri" points="${px - 13},${py} ${px + 13},${py} ${px},${py + 32}" fill="${['#F26B5B', '#2BB0A8', '#FFE9A8', '#FFF4E6', '#F5A27A'][i % 5]}"/>`; }
   if (land) {
-    s += `<line x1="${towerX + 38}" y1="${hz - 440}" x2="${towerX + 40}" y2="200" stroke="#5A2A63" stroke-width="3"/><line x1="${peakX - 20}" y1="${hz - 440}" x2="${peakX - 70}" y2="150" stroke="#5A2A63" stroke-width="3"/>`;
+    s += `<line x1="${towerX + 38}" y1="${hz - 440}" x2="${towerX + 40}" y2="200" stroke="#5A2A63" stroke-width="3"/><line x1="${peakX - 20}" y1="${hz - 350}" x2="${peakX - 70}" y2="150" stroke="#5A2A63" stroke-width="3"/>`;
     s += bannerSvg(towerX + 40, peakX - 70, 70, 26, 130, 112);
   } else {
     const px = 150; const py = 330;
-    s += `<line x1="${px - 30}" y1="${py}" x2="${px + 400}" y2="${py}" stroke="#5A2A63" stroke-width="8" stroke-linecap="round"/><circle cx="${px - 30}" cy="${py}" r="12" fill="#FFC857"/><circle cx="${px + 400}" cy="${py}" r="12" fill="#FFC857"/><line x1="${px + 400}" y1="${py}" x2="${peakX - 20}" y2="${hz - 330}" stroke="#5A2A63" stroke-width="3"/>`;
+    s += `<line x1="${px - 30}" y1="${py}" x2="${px + 400}" y2="${py}" stroke="#5A2A63" stroke-width="8" stroke-linecap="round"/><circle cx="${px - 30}" cy="${py}" r="12" fill="#FFC857"/><circle cx="${px + 400}" cy="${py}" r="12" fill="#FFC857"/><line x1="${px + 400}" y1="${py}" x2="${peakX - 20}" y2="${hz - 250}" stroke="#5A2A63" stroke-width="3"/>`;
     s += `<g class="pp-banner"><polygon points="${px},${py} ${px + 370},${py} ${px + 370},${py + 430} ${px + 185},${py + 360} ${px},${py + 430}" fill="#FFF4E6"/><polygon points="${px},${py} ${px + 370},${py} ${px + 370},${py + 430} ${px + 185},${py + 360} ${px},${py + 430}" fill="url(#cloth-${land ? 'l' : 'p'})"/><polygon points="${px},${py + 430} ${px + 185},${py + 360} ${px + 370},${py + 430} ${px + 370},${py + 448} ${px + 185},${py + 378} ${px},${py + 448}" fill="#E8A93A"/></g>`;
     s += `<text class="pp-banner-text" font-size="96" x="${px + 185}" y="${py + 150}" text-anchor="middle">Princess</text><text class="pp-banner-text" font-size="118" x="${px + 185}" y="${py + 290}" text-anchor="middle">Path</text>`;
   }
