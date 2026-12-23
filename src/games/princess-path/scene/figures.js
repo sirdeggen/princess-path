@@ -14,7 +14,7 @@ export const PEOPLE = {
   audrey: { h: 1.7, hair: 'ponytail', top: '#2BB0A8', topStyle: 'tunic', hem: '#FFF4E6', sleeve: '#2BB0A8', cuff: '#FFF4E6', legs: '#5A2A63', boots: '#F26B5B', cloak: '#8E5AA8', crown: 'circlet', lantern: true, ribbon: '#F26B5B' },
   hugh: { h: 1.6, hair: 'short', top: '#1F8F90', topStyle: 'jersey', hem: '#FFF4E6', sleeve: '#1F8F90', cuff: '#FFF4E6', legs: '#D9B98A', boots: '#5A3A2E', bootH: 0.3, hat: 'cap', prop: 'rope' },
   mia: { h: 1.6, hair: 'braid', top: '#F5A27A', topStyle: 'smock', hem: '#FFF4E6', sleeve: '#FFF4E6', cuff: '#FFF4E6', skirt: '#1F8F90', legs: '#5A2A63', boots: '#5A3A2E', hat: 'straw', prop: 'can' },
-  olivia: { h: 1.6, hair: 'bun', top: '#6FAF9A', topStyle: 'coat', hem: '#4E8C7A', sleeve: '#6FAF9A', cuff: '#4E8C7A', legs: '#5A2A63', boots: '#2BB0A8', bootH: 0.26, hood: true, prop: 'net' },
+  olivia: { h: 1.6, hair: 'braid', top: '#FFC857', topStyle: 'coat', hem: '#E8A93A', sleeve: '#FFC857', cuff: '#E8A93A', legs: '#3A5A7A', boots: '#2BB0A8', bootH: 0.3, hood: true, prop: 'net' },
   luke: { h: 1.6, hair: 'swept', top: '#FFF4E6', topStyle: 'vest', vest: '#5A2A63', hem: '#FFF4E6', sleeve: '#FFF4E6', cuff: '#FFF4E6', legs: '#5B4560', boots: '#5A3A2E', goggles: true, prop: 'spanner' },
   bella: { h: 1.6, hair: 'long', top: '#5A2A63', topStyle: 'dress', hem: '#C9A6D9', sleeve: '#5A2A63', cuff: '#C9A6D9', legs: '#5A2A63', boots: '#5A3A2E', cloak: '#C9A6D9', ribbon: '#D9DCE6', prop: 'spindle' },
   mommy: { h: 2.2, hair: 'long', top: '#5A2A63', topStyle: 'gown', hem: '#FFC857', sleeve: '#5A2A63', cuff: '#FFC857', legs: '#5A2A63', boots: '#3A1D4A', crown: 'crown' },

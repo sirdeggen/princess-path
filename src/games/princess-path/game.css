@@ -168,10 +168,16 @@
 .pp-modal > * { pointer-events: auto; }
 .pp-confirm { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 24px; max-width: 92%; }
 .pp-lamps { display: flex; gap: 26px; align-items: flex-end; height: 150px; }
-.pp-lamps .lamp { position: relative; width: 44px; height: 120px; background: linear-gradient(90deg, #8E5AA8, #5A2A63); clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%); }
-.pp-lamps .lamp:nth-child(3) { height: 150px; width: 54px; }
-.pp-lamps .lamp i { position: absolute; left: 50%; top: -16px; width: 26px; height: 34px; transform: translateX(-50%); background: #4B3A70; border-radius: 50% 50% 40% 40%; clip-path: polygon(50% 0, 100% 60%, 70% 100%, 30% 100%, 0 60%); transition: background 0.6s ease, box-shadow 0.6s ease; }
-.pp-lamps .lamp.on i { background: #FFC857; box-shadow: 0 0 28px 12px rgba(255, 200, 87, 0.75); }
+.pp-lamps .lamp { position: relative; width: 46px; height: 120px; }
+.pp-lamps .lamp u { position: absolute; inset: 0; background: linear-gradient(90deg, var(--c1), var(--c2)); clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%); }
+.pp-lamps .lamp u::before { content: ''; position: absolute; left: 0; right: 0; top: 46%; height: 10px; background: rgba(255, 244, 230, 0.7); }
+.pp-lamps .lamp:nth-child(3) { height: 150px; width: 56px; }
+.pp-lamps .lamp i { position: absolute; left: 50%; top: -30px; width: 28px; height: 38px; transform: translateX(-50%); background: #4B3A70; clip-path: polygon(50% 0, 100% 60%, 70% 100%, 30% 100%, 0 60%); transition: background 0.6s ease, opacity 0.6s ease; }
+.pp-lamps .lamp.on i { background: #FFD76A; filter: drop-shadow(0 0 10px rgba(255, 200, 87, 0.95)); }
+.pp-lamps .lamp.on::after { content: ''; position: absolute; left: 50%; top: -62px; width: 100px; height: 100px; transform: translateX(-50%); background: radial-gradient(circle, rgba(255, 214, 120, 0.7), rgba(255, 200, 87, 0) 68%); transition: opacity 0.6s ease; pointer-events: none; }
+.pp-confirm:has(.again:hover, .again:focus-visible) .lamp.on i { background: #7A6AA0; filter: none; }
+.pp-confirm:has(.again:hover, .again:focus-visible) .lamp.on::after { opacity: 0; }
+.pp-modal.soft { background: rgba(42, 22, 49, 0.42); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .pp-confirm-text { margin: 0; font: 700 34px/1.2 'Philosopher', serif; text-align: center; max-width: 620px; }
 .pp-confirm-btns { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
 .pp-arch { position: relative; width: min(900px, 94%); max-height: 94%; background: var(--cream); color: var(--plum-900); border: 6px solid var(--plum-600); border-radius: 160px 160px 18px 18px / 120px 120px 18px 18px; padding: 56px 34px 26px; font: 400 22px/1.35 'Andika', sans-serif; text-align: left; box-shadow: 10px 12px 0 rgba(58, 29, 74, 0.4); display: flex; flex-direction: column; align-items: center; gap: 8px; overflow: hidden; }
@@ -270,3 +276,6 @@
 @keyframes pp-aur-sway { from { transform: translateX(-26px) scaleY(0.94); } to { transform: translateX(30px) scaleY(1.06); } }
 .pp-glow { position: absolute; left: 0; right: 0; pointer-events: none; mix-blend-mode: screen; }
 @media (prefers-reduced-motion: reduce) { .pp-aur { animation: none; } }
+
+/* once a puzzle is done the way on sits in the bottom corner, not over the lit road */
+@media (orientation: landscape) and (min-width: 761px) { .pp-act.done { left: auto; right: calc(var(--sai-r) + 10px); transform: none; bottom: calc(var(--sai-b) + 18px); } }

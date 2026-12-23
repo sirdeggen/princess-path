@@ -314,6 +314,8 @@ export function createPlay(g) {
     }
     async function arrive() {
       P.phase = 'done';
+      // the road is walked: the turning buttons are put away and the way on takes their corner, clear of the board
+      bl.style.display = 'none'; br.style.display = 'none'; act$.classList.add('done');
       ps.arrive(puzzle.kind);
       if (puzzle.kind === 'beacon') g.sfx.beacon(); else if (puzzle.kind === 'help') g.sfx.gift(); else g.sfx.whole();
       if (!P.replay) {

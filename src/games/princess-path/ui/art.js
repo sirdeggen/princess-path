@@ -89,8 +89,9 @@ export function titleSvg(orient, L) {
   for (let i = 0; i < 4; i += 1) s += `<polygon points="${[[150 + i * 40, hz - 90 - i * 34], [560 - i * 30, hz - 90 - i * 34], [590 - i * 30, hz - 62 - i * 34], [130 + i * 40, hz - 62 - i * 34]].map((p) => p.join(',')).join(' ')}" fill="${i % 2 ? '#F5A27A' : '#FFB5A3'}"/>`;
   // the plum tower
   const tw = (x, base, w, h, c1, c2) => `<polygon points="${x},${base} ${x},${base - h} ${x + w * 0.55},${base - h - 8} ${x + w * 0.55},${base - 6}" fill="${c1}"/><polygon points="${x + w * 0.55},${base - 6} ${x + w * 0.55},${base - h - 8} ${x + w},${base - h} ${x + w},${base}" fill="${c2}"/>`;
-  s += tw(towerX, hz - 40, 70, 300, '#8E5AA8', '#5A2A63') + tri([[towerX - 6, hz - 335], [towerX + 38, hz - 440], [towerX + 76, hz - 335]], '#F26B5B');
-  s += `<g fill="#FFD27A">${[0, 1, 2, 3].map((i) => `<rect x="${towerX + 20}" y="${hz - 110 - i * 58}" width="12" height="22"/><rect x="${towerX + 46}" y="${hz - 100 - i * 58}" width="10" height="20" opacity="0.8"/>`).join('')}</g>`;
+  const th = land ? 300 : 200; const tTop = hz - 40 - th;
+  s += tw(towerX, hz - 40, 70, th, '#8E5AA8', '#5A2A63') + tri([[towerX - 6, tTop + 5], [towerX + 38, tTop - 100], [towerX + 76, tTop + 5]], '#F26B5B');
+  s += `<g fill="#FFD27A">${[0, 1, 2, 3].slice(0, land ? 4 : 3).map((i) => `<rect x="${towerX + 20}" y="${hz - 110 - i * 58}" width="12" height="22"/><rect x="${towerX + 46}" y="${hz - 100 - i * 58}" width="10" height="20" opacity="0.8"/>`).join('')}</g>`;
   // castle
   s += tw(castleX, hz - 20, 80, 120, '#FFB5A3', '#C8465A') + tw(castleX + 76, hz - 20, 46, 170, '#FFC9A3', '#C8465A') + tri([[castleX + 70, hz - 192], [castleX + 99, hz - 250], [castleX + 128, hz - 192]], '#F26B5B') + `<rect x="${castleX + 92}" y="${hz - 150}" width="12" height="20" fill="#FFD27A"/>`;
   // the great beacon on the peak
@@ -116,10 +117,15 @@ export function titleSvg(orient, L) {
     s += `<line x1="${towerX + 38}" y1="${hz - 440}" x2="${towerX + 40}" y2="200" stroke="#5A2A63" stroke-width="3"/><line x1="${peakX - 20}" y1="${hz - 350}" x2="${peakX - 70}" y2="150" stroke="#5A2A63" stroke-width="3"/>`;
     s += bannerSvg(towerX + 40, peakX - 70, 70, 26, 130, 112);
   } else {
-    const px = 150; const py = 330;
-    s += `<line x1="${px - 30}" y1="${py}" x2="${px + 400}" y2="${py}" stroke="#5A2A63" stroke-width="8" stroke-linecap="round"/><circle cx="${px - 30}" cy="${py}" r="12" fill="#FFC857"/><circle cx="${px + 400}" cy="${py}" r="12" fill="#FFC857"/><line x1="${px + 400}" y1="${py}" x2="${peakX - 20}" y2="${hz - 250}" stroke="#5A2A63" stroke-width="3"/>`;
-    s += `<g class="pp-banner"><polygon points="${px},${py} ${px + 370},${py} ${px + 370},${py + 430} ${px + 185},${py + 360} ${px},${py + 430}" fill="#FFF4E6"/><polygon points="${px},${py} ${px + 370},${py} ${px + 370},${py + 430} ${px + 185},${py + 360} ${px},${py + 430}" fill="url(#cloth-${land ? 'l' : 'p'})"/><polygon points="${px},${py + 430} ${px + 185},${py + 360} ${px + 370},${py + 430} ${px + 370},${py + 448} ${px + 185},${py + 378} ${px},${py + 448}" fill="#E8A93A"/></g>`;
-    s += `<text class="pp-banner-text" font-size="96" x="${px + 185}" y="${py + 150}" text-anchor="middle">Princess</text><text class="pp-banner-text" font-size="118" x="${px + 185}" y="${py + 290}" text-anchor="middle">Path</text>`;
+    // portrait: the same hung silk as the landscape banner, two lines, 88 percent of the width of a phone, tied to two ropes
+    const py = 205; const x0 = 175; const x1 = 825; const mid = 500;
+    s += `<g class="pp-banner"><line x1="${x0}" y1="${py}" x2="${x0 - 40}" y2="-20" stroke="#5A2A63" stroke-width="5"/><line x1="${x1}" y1="${py}" x2="${x1 + 40}" y2="-20" stroke="#5A2A63" stroke-width="5"/>
+      <path d="M${x0},${py} Q${mid},${py + 56} ${x1},${py} L${x1},${py + 330} Q${mid},${py + 386} ${x0},${py + 330}z" fill="#FFF4E6"/>
+      <path d="M${x0},${py} Q${mid},${py + 56} ${x1},${py} L${x1},${py + 330} Q${mid},${py + 386} ${x0},${py + 330}z" fill="url(#cloth-p)"/>
+      <path d="M${x0 + 14},${py + 22} Q${mid},${py + 76} ${x1 - 14},${py + 22} M${x0 + 14},${py + 308} Q${mid},${py + 364} ${x1 - 14},${py + 308}" stroke="#E8A93A" stroke-width="4" fill="none"/>
+      <g fill="#E8A93A">${Array.from({ length: 10 }, (_, i) => { const t = (i + 0.5) / 10; const px2 = x0 + t * (x1 - x0); const py2 = py + 330 + 2 * 56 * t * (1 - t) * 2 + 2; return `<path d="M${px2 - 5},${py2}h10l-2 18h-6z"/>`; }).join('')}</g>
+      <circle cx="${x0}" cy="${py}" r="11" fill="#FFC857"/><circle cx="${x1}" cy="${py}" r="11" fill="#FFC857"/></g>`;
+    s += `<text class="pp-banner-text" font-size="132" x="${mid}" y="${py + 150}" text-anchor="middle">Princess</text><text class="pp-banner-text" font-size="150" x="${mid}" y="${py + 290}" text-anchor="middle">Path</text>`;
   }
   s += '</svg>';
   return s;

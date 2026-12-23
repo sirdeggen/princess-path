@@ -133,7 +133,8 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
         if (ps.figures.has(who)) return;
         const f = makeFigure(who, kit);
         const w = puzzle.walkers[0];
-        f.group.position.set(w.from[0] - 0.95, GROUND + (w.from[1] ? 0 : 0), w.from[2] + 0.55 + i * 0.7);
+        if (ch === 3) f.group.position.set(w.from[0] - 0.3, w.from[1] + 0.36, w.from[2] + 0.45); // the lake has no quay: she waits on the start pad
+        else f.group.position.set(w.from[0] - 0.95, GROUND + (w.from[1] ? 0 : 0), w.from[2] + 0.55 + i * 0.7);
         f.setPose('wave'); f.heading = Math.PI / 4; f.group.rotation.y = f.heading;
         ps.figures.set(who, f); root.add(f.group);
       });
@@ -569,15 +570,19 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
       let courageDone = !courage;
       let pause = 0;
       const stop = () => { ps.ticks = ps.ticks.filter((x) => x !== tick); if (follow) ps.ticks.push(back); };
+      const goalW = ps.goalProp ? ps.goalProp.group.getWorldPosition(new T.Vector3()) : null;
       const aim = (z) => {
         const f = ps.figures.get('audrey'); if (!f) return;
         const w = new T.Vector3(); f.group.getWorldPosition(w); w.y += 0.9;
         const F = startView.focus; const Rv = new T.Vector3(1, 0, -1).normalize(); const Uv = new T.Vector3(-1, 2, -1).normalize();
+        // near the goal the camera pulls back and sits lower, so the lit beacon, the heroine and the HUD margin all stay in the picture
+        const near = goalW ? Math.max(0, Math.min(1, 1 - w.distanceTo(goalW) / 3.2)) : 0;
+        const zz = z - (z - 1.08) * smooth(near);
         const d = w.clone().sub(F); const right = d.dot(Rv); const up = d.dot(Uv); const s0 = startView.s;
-        const tx = layout.W / 2; const ty = layout.H * 0.46;
+        const tx = layout.W / 2; const ty = layout.H * (0.46 + 0.14 * smooth(near));
         const k = smooth(Math.min(1, follow.t));
-        const cx = startView.cx + (tx - right * s0 * z - startView.cx) * k; const cy = startView.cy + (ty + up * s0 * z - startView.cy) * k;
-        stage.zoom = 1 + (z - 1) * k; stage.setView({ cx, cy });
+        const cx = startView.cx + (tx - right * s0 * zz - startView.cx) * k; const cy = startView.cy + (ty + up * s0 * zz - startView.cy) * k;
+        stage.zoom = 1 + (zz - 1) * k; stage.setView({ cx, cy });
       };
       const back = (dt) => {
         follow.back += dt / 0.8;

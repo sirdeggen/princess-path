@@ -38,7 +38,7 @@ export function createTitle(g) {
     const land = W >= H;
     const scale = land ? Math.max(W / 1600, H / 1000) : Math.max(W / 1000, H / 1600);
     const qTop = land ? (1000 - 800) * scale : (1600 - 1330) * scale; // quay surface height above the bottom edge
-    const ah = Math.min(land ? H * 0.31 : H * 0.26, 330);
+    const ah = Math.min(land ? H * 0.37 : H * 0.28, 380);
     el.style.setProperty('--aud-h', `${ah.toFixed(0)}px`);
     el.style.setProperty('--aud-b', `${(qTop - 10).toFixed(0)}px`);
     el.dataset.orient = land ? 'land' : 'port';

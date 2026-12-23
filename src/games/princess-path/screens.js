@@ -12,6 +12,8 @@ import * as P from './progress.js';
 import { portrait } from './scene/facedraw.js';
 import { createFreePlay } from './ui/free.js';
 
+// the five beacons in their own colours: the harbour's coral, the terraces' peach, the lake's teal, the tower's plum, the peak's gold
+const LAMP = [['#FF9A85', '#C8465A'], ['#FFC9A3', '#E0875B'], ['#6FD0C8', '#1F8F90'], ['#B58BD0', '#5A2A63'], ['#FFE9A8', '#E8A93A']];
 const VISIT = { road: 'Road', help: 'Friend', beacon: 'Beacon' };
 const VISIT_ICON = { road: 'joins', help: 'help', beacon: 'kingdom' };
 const PROLOGUE = [['pro.1', 'pro.2'], ['pro.3', 'pro.4'], ['pro.5'], ['pro.6']];
@@ -84,19 +86,23 @@ export function createScreens(g, play) {
     g.overlay = 'confirm';
     const s = g.screenEl || document.querySelector('.pp-screen');
     const wrap = document.createElement('div');
-    wrap.className = 'pp-modal';
+    wrap.className = 'pp-modal soft';
     wrap.innerHTML = '<div class="pp-confirm"><div class="pp-lamps" aria-hidden="true"></div><p class="pp-confirm-text"></p><div class="pp-confirm-btns"></div></div>';
     const lamps = wrap.querySelector('.pp-lamps');
-    for (let i = 0; i < 5; i += 1) lamps.insertAdjacentHTML('beforeend', `<span class="lamp ${P.beacons(g.save).includes(i + 1) ? 'on' : ''}" style="--i:${i}"><i></i></span>`);
+    for (let i = 0; i < 5; i += 1) lamps.insertAdjacentHTML('beforeend', `<span class="lamp ${P.beacons(g.save).includes(i + 1) ? 'on' : ''}" style="--i:${i};--c1:${LAMP[i][0]};--c2:${LAMP[i][1]}"><u></u><i></i></span>`);
     const btns = wrap.querySelector('.pp-confirm-btns');
     const keep = button({ icon: 'stay', label: 'Keep my game', kind: 'gold', size: 'big', aria: 'Keep my game', onPress: () => g.go({ scene: 'title' }) });
-    const again = button({ icon: 'walkOn', label: 'Start again', kind: 'plum', size: 'big', aria: 'Start again', onPress: () => { g.resetGame(); g.go({ scene: 'title' }); } });
+    const again = button({ icon: 'walkOn', label: 'Start again', kind: 'plum', size: 'big', cls: 'again', aria: 'Start again', onPress: () => {
+      // the flames go out one by one, then the game starts over
+      const on = [...lamps.querySelectorAll('.lamp.on')];
+      on.forEach((l, i) => setTimeout(() => l.classList.remove('on'), 350 * i));
+      g.later(() => { g.resetGame(); g.go({ scene: 'title' }); }, 350 * on.length + 450);
+    } });
     btns.append(again, keep);
     s.appendChild(wrap);
     wrap.querySelector('.pp-confirm-text').textContent = line('newgame.ask').text;
     g.narr.say('newgame.ask');
     g.narr.hide();
-    g.later(() => lamps.querySelectorAll('.lamp.on').forEach((l, i) => setTimeout(() => l.classList.remove('on'), 600 * (i + 1))), 900);
     keep.focus();
   }
 

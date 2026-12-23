@@ -63,7 +63,7 @@ export function drawFace(state) {
 
 
 const HAIR_SHADE = (hex) => { const n = parseInt(hex.slice(1), 16); const k = (v) => Math.round(v * 0.82).toString(16).padStart(2, '0'); return `#${k((n >> 16) & 255)}${k((n >> 8) & 255)}${k(n & 255)}`; };
-const HEAD = { audrey: ['ponytail', 'circlet'], hugh: ['short', 'cap'], mia: ['braid', 'straw'], olivia: ['bun', null], luke: ['swept', 'goggles'], bella: ['long', null], mommy: ['long', 'crown'], daddy: ['short', null] };
+const HEAD = { audrey: ['ponytail', 'circlet'], hugh: ['short', 'cap'], mia: ['braid', 'straw'], olivia: ['braid', null], luke: ['swept', 'goggles'], bella: ['long', null], mommy: ['long', 'crown'], daddy: ['short', null] };
 
 /** A round portrait of a person: skin, the shared face, and their own hair and hat, drawn from src/cast.js colours. */
 export function portrait(who, hair, size = 96, state = 'idle') {
