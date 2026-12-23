@@ -26,8 +26,10 @@ What I saw: a flat cream board on a cream screen with a small floating card; the
 | Trophy/crown parade, "Yay!" panel, auto Next | **Go** | Replaced by one quiet resting scene per chapter with three equal choices. The old win panel praised the result with a shout; the new words praise the effect ("The bridge came down."). |
 | `world.js`, `table.js`, `board.js`, `doll.js`, `gait.js`, `art.js`, `frame.js`, `sight.js`, `themes.js`, `spring.js`, `game.css` | **Go (rewrite)** | The SVG tabletop, the peg doll and the beige themes are exactly the look the studio is leaving. `three` is installed but only `Vector3` is imported (`frame.js`); the real 3D diorama is new work. |
 | `matter-js`, `src/kit/physics.js`, `src/kit/wood.js` and their tests | **Go** | Only the old table used them. Remove the dependency. Keep `src/kit/touch.js` only if the new input module still imports `FINGER`; delete `src/kit/motion.js` if unused. |
-| Fredoka (`public/fonts/fredoka-700.woff2`, `OFL.txt`) | **Go** | Replaced by Philosopher and Andika; `public/sw.js` REQUIRED is updated. |
+| Fredoka (`public/fonts/fredoka-700.woff2`, `OFL.txt`, the `@font-face` and the `font-family: Fredoka` stack in `src/style.css`, the REQUIRED entry in `public/sw.js`) | **Go** | Replaced by Philosopher and Andika. A leftover `@font-face` for the deleted file would 404 and the gate fails on any 404, so grep `fredoka` in `src`, `test`, `public`, `index.html` and `scripts` must be empty at the end. |
+| `src/style.css` (766 lines: the shared wooden-toy shell with the shelf palette, `.screen`, `.home-btn`, `.again`, `.jar-wrap` and other rules for games that are no longer here) | **Go (rewrite to about 40 lines)** | Keep only the reset: `box-sizing`, no selection or callout, `html, body { height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; margin: 0 }`, `body { position: fixed; inset: 0 }`, the button reset, a `.sr-only` class. All look lives in `game.css` scoped under `.pp`. |
 | `test/princess-path.test.js` (rules) | **Keep, port** | Port to `rules.js`. The assertion "the first fourteen islands keep their ids and layouts" and the "fifty handcrafted levels" test are **deleted** (the levels are replaced). Delete `princess-path-frame`, `-motion`, `-sight`, `-surprise` tests. Rewrite `princess-path-progress.test.js` for save v2. |
+| `test/voice-speakers.test.js` | **Edit one line** | Add `'princess-path'` to `SPEAKING_GAMES` once the narrator entry exists (the test then checks the preset, speed and pitch of the new entry). |
 | `src/voice/**`, `src/audio.js`, `src/sound.js`, `src/press.js`, `src/guards.js`, `src/gesture.js`, `src/pwa.js`, `vercel.json` | **Untouched** | Binding. The only voice edit allowed is the narrator entry (section 7). |
 | Nudge after 20 s | **Change to 25 s, once or twice, then silent** | Bible: about 25 quiet seconds, never nags. |
 | `window.__princess` (dev only) | **Go** | Replaced by `window.__sparkleTest`, present in the production build. |
@@ -51,7 +53,7 @@ What I saw: a flat cream board on a cream screen with a small floating card; the
 
 **Ember** is a firefly who lives in Audrey's lantern. It is the hint button's face and the flame's keeper. It never speaks in its own voice: its words are narrator lines. It wiggles after 25 quiet seconds.
 
-**Cast** (names and hair from `src/cast.js`; skin `#F2D0B1`; everybody dressed fully, practically, for weather; see section 6.10):
+**Cast** (names and hair from `src/cast.js`; skin `#F2D0B1`; everybody dressed fully, practically, for weather; see section 6.6):
 
 | Id | Role in the story | Appears |
 |---|---|---|
@@ -88,7 +90,7 @@ Between puzzles inside a chapter there is no auto-advance: after the walk, a sin
 
 ### 2.4 Lines
 
-Every spoken line is below as data (`docs/design/verify.mjs` checks speakers, 12 words at most, plain ASCII, no ellipsis, unique ids). Narration plays through the narrator voice (`F3`, section 7). Text is also shown in the narration bar (24 px or more, section 6.12); the speaker icon repeats the line. `spoken:false` means text only. Lines whose id ends `.sub` are the card sub-titles.
+Every spoken line is below as data (`docs/design/verify.mjs` checks speakers, 12 words at most, plain ASCII, no ellipsis, unique ids). Narration plays through the narrator voice (`F3`, section 7). Text is also shown in the narration bar (an `aria-live="polite"` region, 24 px or more, sections 6.3 and 6.8); the speaker icon repeats the line. `spoken:false` means text only. Lines whose id ends `.sub` are the card sub-titles.
 
 **Staging notes per line group follow each heading. Wording is final.**
 
@@ -116,8 +118,10 @@ Card: the quay seen low from the water, gulls, the unlit Harbour Light. Hugh sit
   {"id": "ch1.card", "who": "narrator", "text": "Chapter one. Coral Harbour."},
   {"id": "ch1.sub", "who": "narrator", "text": "A quiet quay at four o'clock.", "spoken": false},
   {"id": "c1a.intro", "who": "narrator", "text": "Tap the road stone to turn it."},
+  {"id": "c1a.intro2", "who": "narrator", "text": "Each tap is a quarter turn, to the right."},
   {"id": "c1a.done", "who": "narrator", "text": "The road is whole."},
   {"id": "c1b.intro", "who": "narrator", "text": "Two roads lead home. Turn the stones to make one."},
+  {"id": "c1b.turn", "who": "narrator", "text": "Turning like a clock hand is called clockwise."},
   {"id": "c1b.done", "who": "narrator", "text": "Now the road reaches the harbour wall."},
   {"id": "x1.meet1", "who": "narrator", "text": "A boy sits at the end of the quay."},
   {"id": "x1.meet2", "who": "hugh", "text": "My boat is stuck on the sand bar."},
@@ -220,6 +224,7 @@ Card: a tall tower of plum stone with lit windows and bridges, the moon rising. 
   {"id": "ch4.sub", "who": "narrator", "text": "Night is coming. The lanterns wake.", "spoken": false},
   {"id": "c4a.intro1", "who": "narrator", "text": "In this tower, roads that touch in the picture are joined."},
   {"id": "c4a.intro2", "who": "narrator", "text": "Turn the world to find where they touch."},
+  {"id": "c4a.intro3", "who": "narrator", "text": "Where you look from is your viewpoint."},
   {"id": "c4a.done", "who": "narrator", "text": "Seen from here, the roads meet."},
   {"id": "c4b.intro", "who": "narrator", "text": "A gap can close from either side. Try both."},
   {"id": "c4b.done", "who": "narrator", "text": "The tower was nearer than it looked."},
@@ -317,7 +322,7 @@ A fixed **true isometric** orthographic camera looks along the direction (1, 1, 
 
 - Camera: `new OrthographicCamera`, position `target + (30, 30, 30)`, `lookAt(target)`, near 1, far 120. World unit to screen pixels: `s = u / 0.8165` where `u` is the projected edge length in pixels (every cell edge and every vertical unit project to the same length `u`).
 - `group.rotation.y = yaw * PI/2`, animated with a spring (stiffness 90, damping 14, about 0.7 s) between quarter turns. Yaw as the rules define it: `yaw 0` camera south-east, `1` south-west, `2` north-west, `3` north-east. **Turn left** makes the near corner of the diorama swing to the left (engine token `L`, yaw minus 1 modulo 4); **Turn right** swings it to the right (`R`, yaw plus 1).
-- **Fit.** Puzzle footprint `w` by `d` cells, height `h` levels. Choose `u = min((W - 48) / ((w + d) * 0.866 + 0.8), (H - top - bottom) / ((w + d) * 0.5 + (h - 1) * 0.9 + 1.8))`, with `top = 96` and `bottom = 120` (landscape) or `190` (portrait, to leave room for the narration bar above the buttons). Centre the footprint's centre on the screen centre of the free area. The same `u` is used for all four yaws (the footprint diamond is yaw independent). `verify.mjs` asserts `u >= 50` px for every puzzle at 1024x768, 768x1024, 1366x1024 and 744x1133: the tile top is then at least 86 px wide, and tap proxies (3.4) make every target at least 64 px.
+- **Fit.** Puzzle footprint `w` by `d` cells, height `h` levels. Choose `u = min((W - 48) / ((w + d) * 0.866 + 0.8), (H - top - bottom) / ((w + d) * 0.5 + (h - 1) * 0.9 + 1.8))`, with `top = 96` and `bottom = 120` (landscape) or `190` (portrait, to leave room for the narration bar above the buttons). Centre the footprint's centre on the screen centre of the free area. The same `u` is used for all four yaws (the footprint diamond is yaw independent). `verify.mjs` asserts `u >= 50` px for every puzzle at 1024x768, 768x1024, 1366x1024 and 744x1133: the tile top is then at least 86 px wide, and tap proxies (3.4) make every target at least 64 px. **Phone (390x844)** is supported, not the design target: `verify.mjs` prints `u` there too (chapters 1 to 3: 36 to 80 px; chapters 4 and 5: 31 to 44 px; the Great Beacon 31 px). At that size the tap proxy rule is what makes it usable (the finger picks the nearest tappable piece within 36 px, so mis-taps are rare and Undo is always there). Phone rules: below 600 px wide the three-button rows (Resting, Crossing) become a column of 220 by 80 buttons, the narration bar may use three lines at 24 px, Turn left and Turn right sit in the bottom row beside Undo and Hint, and nothing else changes.
 - **Audrey's size.** Audrey is 1.7 cell units tall (a toy-proportioned princess standing on slabs 0.3 thick). On the smallest boards (chapter 1, `u` about 120 px) she is 200 px, a quarter of the screen height in landscape. On the biggest (the last two puzzles, `u` about 52 px) she is 88 px, but the **walk camera** (3.6) zooms to 1.45 times and follows her, and the Crossing, Card, Resting and Title scenes always show her at 28 percent of the screen height or more. Measure and keep it.
 - **First frame.** The camera starts 12 percent zoomed out and eases in over 0.9 s (reduced motion: no ease).
 
@@ -366,11 +371,13 @@ One pointer controls everything; two fingers do nothing special. All of this run
 | Tap or drag | A raft | Tap: next slot. Drag along the water to a lily ring: that slot. Slow glide, 0.9 s, with a gentle rock. |
 | Tap-tap | A tray stone (free play) then a free cell | Places it. (Drag from the tray also places.) |
 | Drag | Empty background (sky, water, ground outside pieces) | Turns the world: the diorama follows the finger (a drag of 0.55 screen widths is a quarter turn), releases to the nearest quarter, and a quick flick always goes one quarter in its direction. Drag right turns the near corner to the right. |
-| Press | **Turn left** or **Turn right** (84 px, icon plus word, bottom corners) | One quarter turn of the world. Same springs. Works from chapter 1. |
-| Press | **Undo** (72 px) | Takes back the last gesture. Always enabled. |
+| Press | **Turn left** or **Turn right** (84 px, icon plus word, bottom corners) | One quarter turn of the world. Same springs. Works from chapter 1. Bound with `bindPress(el, fn, { repeat: true })` so it can be pressed again every 100 ms. |
+| Press | **Undo** (72 px) | Takes back the last gesture. Always enabled. Also `repeat: true`. |
 | Press | **Hint** (84 px, Ember) | Next rung of the hint ladder (3.8). |
 
 **Hit testing.** Each tappable piece has an invisible proxy: a box 1.3 cells wide and long and 1.4 cells high for levers (1.0 for others), plus a ground proxy of the full cell. Pick = nearest proxy hit by ray from the pointer; if none, the nearest tappable piece whose projected centre is within 36 px of the pointer (so every target is effectively 64 px or larger). If the nearest proxy hit is a `block`, nothing turns and the block wobbles (0.25 s) with a soft thud: that is the discovery cue for hidden things. If the pick is a piece the rules refuse (hidden, fixed), it gives a tiny shake and no sound of failure.
+
+**The pick follows the rules, not the ray.** Raycasting only chooses *which* tappable piece the finger meant. A tap is accepted exactly when `rules.visible()` says the piece is visible, and it is refused when the nearest ray hit is a `block` whose cell stands on the piece's view line; a block that merely overlaps a corner of a piece never steals a tap from the visible part. Scenery obeys two art rules so the picture and the rules agree: **a block's mesh stays inside its cell** (a footprint of at most 0.9 by 0.9, exactly `n` cells tall for a tower of `n` blocks, plus at most a 0.6 roof on the top block), and **a lever is at most 0.9 tall**, so one block diagonally in front of it hides it completely. `verify.mjs` also checks that at the starting view and at the solved view no block covers any pad, any tile of the lit road, any tappable piece (except the one lever the puzzle hides on purpose) or the 1.7 high figure standing on them.
 
 **Drag conflict, decided.** A pointer that goes down on a turnable stone or raft turns that stone or raft, never the world. A pointer that goes down on anything else turns the world. There is no free orbit, no zoom, no pan.
 
@@ -393,7 +400,7 @@ One pointer controls everything; two fingers do nothing special. All of this run
 - `walk`: input is locked except Home. Walkers walk their routes, the leader first. Speed 1.1 cells per second on the flat, a slower step up stairs, the lift rides, the join step (below) is instant under the same screen position. Camera zoom follows Audrey to 1.45 times over 0.8 s. Courage beat: in help and beacon puzzles she stops for 0.8 s at the highest point of her route, looks down, breathes (chest rises), then goes on; the narrator's `go` line plays there.
 - The **join step**: because A's end and B's start are on the same screen position, the figure walks to the edge of A, then is moved in 3D to B's edge while the screen position does not change (depth test off for one frame, `renderOrder` raised), and walks on. No pop.
 - Followers (the helped child, the friend) set off when the leader is on the goal pad.
-- `arrive`: the goal reacts (beacon catches in beacon puzzles; the boat floats; the can is picked up). Audrey in **glad**. The `done` lines play. The save is written. A **Next island** button appears (never automatic).
+- `arrive`: the goal reacts (beacon catches in beacon puzzles; the boat floats; the can is picked up). Audrey in **glad**. The `done` lines play. The save is written. A **Next island** button appears 1.5 s after she arrives, on a fixed timer, never automatically followed.
 
 ### 3.7 The gap (beacon puzzle without its gift)
 
@@ -621,7 +628,7 @@ y=1
 
 Chapter 2, Peach Terraces, help puzzle, difficulty 5. **New idea:** One lever moves two things; a second lever puts one of them back. Order of pulls is the puzzle.
 
-Measured by `docs/design/verify.mjs`: shortest solution 3 actions, 16 arrangements, 2 of them solved, glow-following does NOT solve it, extent 5x4x2 cells.
+Measured by `docs/design/verify.mjs`: shortest solution 3 actions, 16 arrangements, 2 of them solved, glow-following does NOT solve it, extent 6x4x2 cells.
 
 ```text
 x 0..5 left to right, z -1..2 top (north) to bottom
@@ -838,19 +845,17 @@ O  .  ▼  .  .  .
 
 Chapter 4, The Plum Tower, road puzzle, difficulty 5. **New idea:** Turn the world: two roads that look joined in the picture ARE joined. Discovery, no hint needed.
 
-Measured by `docs/design/verify.mjs`: shortest solution 1 actions, 64 arrangements, 4 of them solved, glow-following solves it, needs the picture-join: yes, extent 5x3x2 cells.
+Measured by `docs/design/verify.mjs`: shortest solution 1 actions, 64 arrangements, 4 of them solved, glow-following solves it, needs the picture-join: yes, extent 5x2x2 cells.
 
 ```text
-x 0..4 left to right, z 0..2 top (north) to bottom
+x 0..4 left to right, z 0..1 top (north) to bottom
 y=0
 O  ─  .  .  .
 .  .  .  .  .
-.  .  #  .  .
 
 y=1
 .  .  .  .  .
 .  .  .  ─  O
-.  .  .  .  .
 ```
 
 ```json puzzle
@@ -863,8 +868,7 @@ y=1
   {"id":"s","type":"pad","x":0,"y":0,"z":0,"fixed":true,"rot":0},
   {"id":"a","type":"straight","x":1,"y":0,"z":0,"rot":1},
   {"id":"b","type":"straight","x":3,"y":1,"z":1,"rot":1},
-  {"id":"g","type":"pad","x":4,"y":1,"z":1,"fixed":true,"rot":0},
-  {"id":"t1","type":"block","x":2,"y":0,"z":2,"kind":"tree"}
+  {"id":"g","type":"pad","x":4,"y":1,"z":1,"fixed":true,"rot":0}
 ]
 }
 ```
@@ -955,31 +959,39 @@ y=1
 
 Chapter 4, The Plum Tower, beacon puzzle, difficulty 8. **New idea:** The lever hides behind a tower. Turn the world to pull it, turn back to cross. Luke's lift cage is the way up.
 
-Measured by `docs/design/verify.mjs`: shortest solution 6 actions, 512 arrangements, 4 of them solved, glow-following does NOT solve it, needs the picture-join: yes, every gift is needed, extent 6x4x4 cells.
+Measured by `docs/design/verify.mjs`: shortest solution 6 actions, 512 arrangements, 4 of them solved, glow-following does NOT solve it, needs the picture-join: yes, every gift is needed, extent 6x6x4 cells.
 
 ```text
-x 0..5 left to right, z 0..3 top (north) to bottom
+x 0..5 left to right, z 0..5 top (north) to bottom
 y=0
 .  .  .  .  .  .
 O  ─  U* .  .  .
-.  Y  .  .  .  .
-.  .  #  .  .  .
+.  .  .  .  .  .
+.  .  .  .  .  .
+Y  .  .  .  .  .
+.  #  .  .  .  .
 
 y=1
 .  .  .  .  .  .
 .  .  u* .  .  .
 .  .  .  .  .  .
-.  .  #  .  .  .
+.  .  .  .  .  .
+.  .  .  .  .  .
+.  #  .  .  .  .
 
 y=2
 .  .  .  .  .  .
 .  .  .  .  .  ▼
 .  .  .  .  │  ┌
 .  .  .  .  .  .
+.  .  .  .  .  .
+.  .  .  .  .  .
 
 y=3
 .  .  .  .  .  O
 .  .  .  .  .  ▼
+.  .  .  .  .  .
+.  .  .  .  .  .
 .  .  .  .  .  .
 .  .  .  .  .  .
 ```
@@ -989,18 +1001,18 @@ y=3
 "id":"c4k","chapter":4,"kind":"beacon","title":"The Tower Light","diff":8,
 "joins":true,"view":0,"needs":["luke"],
 "walkers":[{"who":"audrey","from":[0,0,1],"to":[5,3,0]}],
-"solution":["p","q","q","R","lv","L"],
+"solution":["p","q","q","L","lv","R"],
 "pieces":[
   {"id":"s","type":"pad","x":0,"y":0,"z":1,"fixed":true,"rot":0},
   {"id":"a","type":"straight","x":1,"y":0,"z":1,"rot":3},
   {"id":"lf","type":"lift","x":2,"y":0,"z":1,"high":1,"up":false,"fixed":true,"rot":0,"gift":"luke"},
-  {"id":"lv","type":"lever","x":1,"y":0,"z":2,"targets":["lf"],"on":true},
   {"id":"p","type":"straight","x":4,"y":2,"z":2,"rot":2},
   {"id":"q","type":"corner","x":5,"y":2,"z":2,"rot":1,"link":"rib"},
   {"id":"st","type":"stairs","x":5,"y":2,"z":1,"rot":2,"link":"rib"},
   {"id":"top","type":"pad","x":5,"y":3,"z":0,"fixed":true,"rot":0},
-  {"id":"w0","type":"block","x":2,"y":0,"z":3,"kind":"tower"},
-  {"id":"w1","type":"block","x":2,"y":1,"z":3,"kind":"tower"}
+  {"id":"lv","type":"lever","x":0,"y":0,"z":4,"targets":["lf"],"on":true},
+  {"id":"w0","type":"block","x":1,"y":0,"z":5,"kind":"tower"},
+  {"id":"w1","type":"block","x":1,"y":1,"z":5,"kind":"tower"}
 ]
 }
 ```
@@ -1066,23 +1078,25 @@ y=3
 
 Chapter 5, Beacon Peak, road puzzle, difficulty 8. **New idea:** Three bridges, three levers, each lever moves two or three bridges. One lever hides behind a tower.
 
-Measured by `docs/design/verify.mjs`: shortest solution 8 actions, 2048 arrangements, 8 of them solved, glow-following does NOT solve it, needs the picture-join: no, extent 6x5x2 cells.
+Measured by `docs/design/verify.mjs`: shortest solution 8 actions, 2048 arrangements, 8 of them solved, glow-following does NOT solve it, needs the picture-join: no, extent 6x6x2 cells.
 
 ```text
-x 0..5 left to right, z 0..4 top (north) to bottom
+x 0..5 left to right, z 0..5 top (north) to bottom
 y=0
 O  ─  =  └  .  .
 .  .  Y  x  Y  .
 .  .  .  ┐  =  O
-.  .  Y  .  .  .
-.  .  .  #  .  .
+.  .  .  .  .  .
+Y  .  .  .  .  .
+.  #  .  .  .  .
 
 y=1
 .  .  .  .  .  .
 .  .  .  .  .  .
 .  .  .  .  .  .
 .  .  .  .  .  .
-.  .  .  #  .  .
+.  .  .  .  .  .
+.  #  .  .  .  .
 ```
 
 ```json puzzle
@@ -1090,7 +1104,7 @@ y=1
 "id":"c5b","chapter":5,"kind":"road","title":"Three Lanterns","diff":8,
 "joins":true,"view":0,"needs":[],
 "walkers":[{"who":"audrey","from":[0,0,0],"to":[5,0,2]}],
-"solution":["c","c","d","d","L1","L2","R","L3"],
+"solution":["c","c","d","d","L1","L2","L","L3"],
 "pieces":[
   {"id":"s","type":"pad","x":0,"y":0,"z":0,"fixed":true,"rot":0},
   {"id":"a","type":"straight","x":1,"y":0,"z":0,"rot":3},
@@ -1102,9 +1116,9 @@ y=1
   {"id":"g","type":"pad","x":5,"y":0,"z":2,"fixed":true,"rot":0},
   {"id":"L1","type":"lever","x":2,"y":0,"z":1,"targets":["b1","b2"],"on":true},
   {"id":"L2","type":"lever","x":4,"y":0,"z":1,"targets":["b2","b3"],"on":true},
-  {"id":"L3","type":"lever","x":2,"y":0,"z":3,"targets":["b1","b2","b3"],"on":true},
-  {"id":"w0","type":"block","x":3,"y":0,"z":4,"kind":"tower"},
-  {"id":"w1","type":"block","x":3,"y":1,"z":4,"kind":"tower"}
+  {"id":"L3","type":"lever","x":0,"y":0,"z":4,"targets":["b1","b2","b3"],"on":true},
+  {"id":"w0","type":"block","x":1,"y":0,"z":5,"kind":"tower"},
+  {"id":"w1","type":"block","x":1,"y":1,"z":5,"kind":"tower"}
 ]
 }
 ```
@@ -1156,7 +1170,7 @@ y=1
 
 #### c5k The Great Beacon
 
-Chapter 5, Beacon Peak, beacon puzzle, difficulty 10. **New idea:** Every gift is needed: plank, crank, raft, lift cage, ladder. The crank hides behind a tower; the last gap is a seam in the picture.
+Chapter 5, Beacon Peak, beacon puzzle, difficulty 10. **New idea:** Every gift is needed: plank, crank, raft, lift cage, ladder. Three ribbons tie stones along the road; the last gap is a seam that exists only when the world is turned the right way round.
 
 Measured by `docs/design/verify.mjs`: shortest solution 9 actions, 12288 arrangements, 1 of them solved, glow-following does NOT solve it, needs the picture-join: yes, every gift is needed, extent 6x6x4 cells.
 
@@ -1164,10 +1178,10 @@ Measured by `docs/design/verify.mjs`: shortest solution 9 actions, 12288 arrange
 x 0..5 left to right, z 0..5 top (north) to bottom
 y=0
 .  .  .  └  U* Y
-.  .  .  x  .  .
-.  Y* .  ─  .  .
+.  Y* .  x  .  .
+.  .  .  ─  .  .
 ┌  ─* .  ┌  .  .
-│  .  ~* #  .  .
+│  .  ~* .  .  .
 O  .  .  .  .  .
 
 y=1
@@ -1175,7 +1189,7 @@ y=1
 .  .  .  .  .  .
 .  .  .  .  .  .
 .  .  .  .  .  .
-.  .  .  #  .  .
+.  .  .  .  .  .
 .  .  .  .  .  .
 
 y=2
@@ -1183,7 +1197,7 @@ y=2
 .  .  .  .  ▶* .
 .  .  .  .  .  .
 .  .  .  .  .  .
-.  .  .  #  .  .
+.  .  .  .  .  .
 .  .  .  .  .  .
 
 y=3
@@ -1200,7 +1214,7 @@ y=3
 "id":"c5k","chapter":5,"kind":"beacon","title":"The Great Beacon","diff":10,
 "joins":true,"view":2,"needs":["hugh","mia","olivia","luke","bella"],
 "walkers":[{"who":"audrey","from":[0,0,5],"to":[3,3,1]}],
-"solution":["plank","plank","rf","q","ld","ld","crank","R","R"],
+"solution":["plank","plank","rf","q","ld","ld","crank","L","L"],
 "pieces":[
   {"id":"s","type":"pad","x":0,"y":0,"z":5,"fixed":true,"rot":0},
   {"id":"v1","type":"straight","x":0,"y":0,"z":4,"rot":0,"link":"r3"},
@@ -1214,11 +1228,8 @@ y=3
   {"id":"lf","type":"lift","x":4,"y":0,"z":0,"high":1,"up":false,"fixed":true,"rot":0,"gift":"luke"},
   {"id":"ld","type":"stairs","x":4,"y":2,"z":1,"rot":1,"gift":"bella"},
   {"id":"g","type":"pad","x":3,"y":3,"z":1,"fixed":true,"rot":0},
-  {"id":"crank","type":"lever","x":1,"y":0,"z":2,"targets":["br","lf"],"on":true,"gift":"mia"},
   {"id":"l2","type":"lever","x":5,"y":0,"z":0,"targets":["lf"],"on":false},
-  {"id":"w0","type":"block","x":3,"y":0,"z":4,"kind":"tower"},
-  {"id":"w1","type":"block","x":3,"y":1,"z":4,"kind":"tower"},
-  {"id":"w2","type":"block","x":3,"y":2,"z":4,"kind":"tower"}
+  {"id":"crank","type":"lever","x":1,"y":0,"z":1,"targets":["br","lf"],"on":true,"gift":"mia"}
 ]
 }
 ```
@@ -1258,7 +1269,7 @@ Open from the first minute (title button **Free play**), saved, no goals, no sco
 
 ### 5.4 The grown-ups note
 
-A small corner button on the title: a key icon with the word **Grown-ups**, 132 by 64 px, bottom right. It opens a cream arch-frame page (Andika 22 px, scrollless; two short columns in landscape, one in portrait) with a **Close** button (84 px):
+A small corner button on the title: a key icon with the word **Grown-ups**, 132 by 64 px, bottom right (never top left: that corner is Home). It opens a cream arch-frame page (Home stays visible at the top left above the dimmed scene) (Andika 22 px, scrollless; two short columns in landscape, one in portrait) with a **Close** button (84 px):
 
 - **What this teaches.** Planning ahead and sequencing; quarter turns, clockwise and counter-clockwise, left and right; reading a map and changing the point of view (two things that look joined in a picture); simple logic (a switch, a bridge, a lift, one switch that moves two things); helping others as part of getting somewhere.
 - **A question to talk about.** "Which friend did you help first? What did their gift do later?"
@@ -1326,7 +1337,7 @@ The page is five stacked layers inside `.pp`, bottom to top. This keeps first pa
 
 **Renderer.** `new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' })`; `setPixelRatio(Math.min(devicePixelRatio, 2))`; `outputColorSpace = SRGBColorSpace`; `toneMapping = NoToneMapping`; `shadowMap.enabled = true`, `shadowMap.type = PCFShadowMap` (r186 has no soft variant); sun `shadow.mapSize = 2048`, `shadow.radius = 3`, `shadow.bias = -0.0004`, `shadow.normalBias = 0.02`, shadow camera fitted to the board bounds plus 1 cell. Quality governor: measure the 95th-percentile frame time over 120 frames; if above 20 ms drop pixel ratio to 1.5, then 1.25, then turn shadows to a fixed 1024 map; never go back up in the same session. Render on demand: a frame loop runs only while something moves (spring, particle, glow flow, walk); an idle board renders at 15 Hz for the glow flow and particles unless reduced motion (then 0 Hz idle). `visibilitychange` hidden: stop. `webglcontextlost`: show the same Wake button the old game had and rebuild.
 
-**First paint.** The HTML contains the title's sky, silhouettes, a CSS-drawn banner with the title text in the same font and the buttons. `index.html` inlines the critical CSS (sky gradient `#86C9D9` to `#FFB38F`). The `scene` chunk is a dynamic `import()` started on `DOMContentLoaded`; when the first WebGL frame is drawn the canvas fades in over 0.5 s above the CSS layers. At 1.2 s (the gate's title screenshot) the page must already look like the finished title.
+**First paint.** The HTML contains the title's sky, silhouettes, a CSS-drawn banner with the title text in the same font, the buttons, and an **inline SVG Audrey** (a flat-faceted version of the 3D figure: ponytail, circlet, teal tunic, plum cloak, lantern) in the same position and size as the 3D one, so the gate's screenshot at 1.2 s already has the heroine, and the swap to WebGL is a 0.4 s cross-fade. I did not measure time to the first WebGL frame (the spike's renderer, shadow map and 90 frames took 2.1 s in both browsers including the 60 Hz waits), so nothing depends on it. `index.html` inlines the critical CSS (sky gradient `#86C9D9` to `#FFB38F`). The `scene` chunk is a dynamic `import()` started on `DOMContentLoaded`; when the first WebGL frame is drawn the canvas fades in over 0.5 s above the CSS layers. At 1.2 s (the gate's title screenshot) the page must already look like the finished title.
 
 **Stone.** `ExtrudeGeometry` of a 1 by 1 square, depth 0.3, bevel 0.025 (1 segment): crisp but not sharp. `MeshLambertMaterial({ flatShading: true, vertexColors: true })` with an AO gradient baked into vertex colours (bottom vertices times 0.82, the four corner vertices times 0.94). A 128 px greyscale value-noise `CanvasTexture` (`map`, values 0.93 to 1.0, repeat 3) gives grain. An `EdgesGeometry` `LineSegments` in cream at 22 percent opacity finishes the facets (crisp highlights, cheap).
 
@@ -1390,26 +1401,28 @@ The page is five stacked layers inside `.pp`, bottom to top. This keeps first pa
 
 All scenes are laid out for **landscape 1024 by 768** and **portrait 768 by 1024**, and checked at 1366 by 1024, 744 by 1133 and 390 by 844. Safe-area insets (`env(safe-area-inset-*)`) are added to every margin. Sketches show placement, not detail. `S` is the sun or moon focal point (never covered), `A` Audrey, `B` buttons.
 
+**Home** is part of the shell, not of a scene: a 72 px facet button at the top left, inset by the safe area, on **every** screen (title, prologue, card, puzzle, crossing, resting, kingdom, free play, confirm, grown-ups page, pause). It calls `onHome()` after a save flush. Nothing else ever sits in that corner.
+
 **Title (landscape).** The living illustration: Coral Harbour in the foreground, the whole kingdom behind it up the hill, ending at the Great Beacon, sunset at golden hour.
 ```
 +----------------------------------------------------------+
-| (grown-up key, bottom right)     ~~ banner: PRINCESS PATH ~~   [bell] |
+| [Home 72]          ~~ banner: PRINCESS PATH ~~       [bell][kingdom] |
 |  top third: a silk banner strung between the Plum Tower   |
 |  and the Beacon Peak, sagging in a catenary               |
 |                                         S  (sun r 0.07)   |
 |        Great Beacon . Plum Tower . terraces . lake        |
 |   A  (230 px tall, 30%)  on the quay, facing right        |
 |   /|  lantern + Ember        boats, gulls, long shadows    |
-| [ Continue (260x96, primary) ]  [ New game ]  [ Free play ]  [key] |
+| [ Continue (260x96, primary) ]  [ New game ]  [ Free play ]  [key, bottom right] |
 +----------------------------------------------------------+
 ```
-The banner is a cloth mesh (plane 12 by 2.4 with 24 by 4 segments, vertex-shader sine wind) with a canvas texture: cream silk `#FFF4E6`, lettering "Princess Path" Philosopher 700 120 px in coral `#F26B5B` with a 4 px gold `#E8A93A` outline and a 2 px plum shadow offset; gold fringe at both ends. It spans 56 percent of the width at y = 8 to 22 percent and never overlaps the sun, the princess's face or the lantern. The lettering is part of the illustration, not a text box. Without a save: **Begin** (primary, 260 by 96) replaces Continue and New game; **Free play** (secondary) stays. With a save: Continue (primary, with a second line "Chapter 2, Peach Terraces" in Andika 17 px), **New game** (secondary, 180 by 84), **Free play** (secondary, 180 by 84), the kingdom button (72, top right), the sound button (64, top right), Grown-ups (132 by 64, bottom right).
+The banner is a cloth mesh (plane 12 by 2.4 with 24 by 4 segments, vertex-shader sine wind) with a canvas texture: cream silk `#FFF4E6`, lettering "Princess Path" Philosopher 700 120 px in coral `#F26B5B` with a 4 px gold `#E8A93A` outline and a 2 px plum shadow offset; gold fringe at both ends. It spans 56 percent of the width at y = 8 to 22 percent and never overlaps the sun, the princess's face or the lantern. The lettering is part of the illustration, not a text box. Without a save: **Begin** (primary, 260 by 96) replaces Continue and New game; **Free play** (secondary) stays. With a save: Continue (primary, with a second line "Chapter 2, Peach Terraces" in Andika 17 px), **New game** (secondary, 180 by 84), **Free play** (secondary, 180 by 84), the kingdom button (72, top right), the sound button (64, top right), Grown-ups (132 by 64, bottom right), Home (72, top left).
 
 **Title (portrait).** The banner hangs vertically from the Beacon Peak at the upper left as a long pennant (two lines "Princess" / "Path", 100 px each), the sun at the right (0.78, 0.30), Audrey bottom-left (260 px, 25 percent of the height), buttons in a column or a row of three at the bottom depending on width (Continue 300 by 96, two secondary 144 by 84 side by side).
 
 **Prologue panels (4).** Full-bleed 3D scenes with one narration bar: (1) the tower room: arched window with the unlit beacons on the hills, Mommy at the window (28 percent of the height), (2) Mommy kneeling to Audrey, close two-shot, (3) the lantern lit from a hearth, Ember waking (the lantern fills the right third), (4) the castle gate, the path leading down. Tap anywhere advances; **Skip** (72 px, top right under the sound button) jumps to the first chapter card. A panel never advances by itself: after its voice lines end it waits for a tap.
 
-**Chapter card.** The chapter's place at its hour, wide shot, Audrey at the left third at 28 percent of the screen height, the unlit (or newly visible) beacon far away at the right third. The chapter title lettered in the scene: ch1 painted on a boat's side (cream on coral planks), ch2 on a hanging wooden garden sign, ch3 on the water as a floating lantern-paper scroll, ch4 on a hanging brass plaque on the tower, ch5 in the snow as cut stone lettering with gold fill. Philosopher 700 56 px plus the Andika sub-title 26 px. Voice reads the title. **Skip** and a big **Start** (96) appear after the voice ends or on a tap.
+**Chapter card.** The chapter's place at its hour, wide shot, Audrey at the left third at 28 percent of the screen height, the unlit (or newly visible) beacon far away at the right third. The chapter title lettered in the scene: ch1 painted on a boat's side (cream on coral planks), ch2 on a hanging wooden garden sign, ch3 on the water as a floating lantern-paper scroll, ch4 on a hanging brass plaque on the tower, ch5 in the snow as cut stone lettering with gold fill. Philosopher 700 56 px plus the Andika sub-title 26 px. Voice reads the title. **Skip** (72) is there from the start; a big **Start** (96) appears 1.2 s after the card shows (on a timer: it never waits for the voice) and a tap anywhere also starts.
 
 **Puzzle (landscape).**
 ```
@@ -1462,7 +1475,7 @@ Portrait: the same, the table centred in the upper two thirds, the three buttons
 Title, portrait 768 by 1024:
 ```
 +-------------------------+
-| [key]            [bell][kingdom] |
+| [Home]           [bell][kingdom] |
 | pennant hung from       |
 | the Beacon Peak:        |
 |   PRINCESS              |        S (0.78, 0.30)
@@ -1630,10 +1643,10 @@ Key: **`sparkle-games:princess-path`** (unchanged; it must appear as a literal i
 1. Count how many old worlds are fully done (every id of the world is in `done`): `k` from 0 to 4.
 2. Mark every puzzle of chapters 1 to `k` solved (all four, so the gifts and beacons exist).
 3. For chapter `k + 1` (if `k < 5`): if at least 6 of that old world's ids are done, also mark its `a` and `b` puzzles.
-4. `story.prologue` false (she has not seen the story: Continue plays it once, skippable), `resume` the card of chapter `k + 1` (or the finale scene for `k = 4` chapter 5), `settings.sound` `"all"`, `free.slots` empty.
+4. `story.prologue` false (she has not seen the story: Continue plays it once, skippable), `resume` the card of chapter `k + 1` (chapter 5 when `k` is 4: there is no step 3 then), `settings.sound` `"all"`, `free.slots` empty.
 5. Write the v2 payload **only at the first real save**, so reading is idempotent and nothing is lost if she never plays.
 
-Examples (tested): `{"unlocked":1,"done":[]}` -> new game; `{"unlocked":15,"done":[1..14]}` -> chapter 1 solved, resume chapter 2 card; `{"unlocked":50,"done":[1..49]}` -> chapters 1 to 3 solved plus c4a and c4b (7 done in the last world), resume chapter 4 card; `{"done":"x"}` -> new game.
+Examples (tested): `{"unlocked":1,"done":[]}` -> new game; `{"unlocked":15,"done":[1..14]}` -> chapter 1 solved, resume chapter 2 card; `{"unlocked":50,"done":[1..49]}` -> chapters 1 to 3 solved plus c4a and c4b (11 done in the last old world, at least 6), resume chapter 4 card; `{"unlocked":50,"done":[1..50]}` (all four old worlds) -> chapters 1 to 4 solved, resume chapter 5 card; `{"done":"x"}` -> new game.
 
 **New game** (confirmed once with the picture and the voice line `newgame.ask`) resets `story`, `puzzles`, `crossing`, `resume` and keeps `settings` and `free` (her own creations are not story progress; the confirm picture says nothing about them).
 
@@ -1665,6 +1678,7 @@ Examples (tested): `{"unlocked":1,"done":[]}` -> new game; `{"unlocked":15,"done
 | `ui/*.js` | `buttons.js` (facet button factory), `icons.js`, `hud.js`, `narration.js`, `cards.js`, `crossing.js`, `rest.js`, `free.js`, `grownups.js`, `confirm.js` |
 | `sound/sfx.js`, `sound/ambience.js`, `sound/motif.js` | Section 7 |
 | `meta.js`, `game.css` | Hub tile; all styles, scoped under `.pp` |
+| `src/style.css` | Rewritten to the minimal reset (section 1); no fonts, no palette |
 
 Delete: `board.js`, `table.js`, `doll.js`, `gait.js`, `gen.js`, `sight.js`, `frame.js`, `spring.js` (re-create a 10-line spring inside `scene/anim.js`), `world.js`, `themes.js`, `art.js`, `path.js` (replaced by `rules.js`), `levels.js` (replaced by `puzzles.js`), `table.js`, `pieces.js`, `soundscape.js` (replaced), the old `progress.js`; remove `matter-js` from `package.json`; delete `src/kit/physics.js`, `src/kit/wood.js` and their tests. Keep `three` as the only runtime dependency, imported by name (tree-shaken). Size budget: the `scene` chunk may be large (three); everything else together under 900 kB un-gzipped; total first-load JS before the scene chunk under 120 kB.
 
@@ -1715,8 +1729,8 @@ window.__sparkleTest = {
 
 Export `async function play({ page, shot, reload, assert, tap, drag, viewport, browser })` and return `{ solved, continued, reset }`. It plays with real mouse events (`tap`, `drag` are `page.mouse`), reading coordinates from `__sparkleTest`, and finishes inside 90 seconds per cell. The gate gives each of its four cells about 3 minutes (six in total, parallel), so keep every wait event-driven (`page.waitForFunction` on `state()`), never a long sleep.
 
-1. Wait for `state().ready`, then `shot('title')`. Press **Begin** with `tap(button('Begin'))`. Press **Skip** on the prologue if it is there; on the chapter card press **Start**.
-2. Puzzle c1a: for each token of `state().solution` call `act(token)`: tokens `L` / `R` tap the Turn buttons; `id-` taps the piece three times (or drags a quarter turn); any other token taps `screenOf(token)`. Wait 350 ms between actions. Wait for `phase === 'done'` (the walk takes about 5 s), `shot('c1a done')`. Press **Next island**.
+1. Wait for `state().ready`, then `shot('title')`. Press **Begin**: `const b = await page.evaluate(() => __sparkleTest.button('Begin')); await tap(b.x, b.y);`. Every `button()` and `screenOf()` result is the **centre** of the target in CSS pixels (`x`, `y`), with `w` and `h` for the box: tapping a top-left corner would land on a chamfer and miss. Press **Skip** on the prologue if it is there; on the chapter card press **Start**.
+2. Puzzle c1a: for each token of `state().solution` call `act(token)`: tokens `L` / `R` tap the Turn left / Turn right buttons (`await tap(b.x, b.y)` with `b = __sparkleTest.button('Turn left')`); `id-` taps the piece three times (or drags a quarter turn); any other token taps `screenOf(token)`. Wait 450 ms between actions (Turn and Undo are bound with `repeat: true`, a 100 ms lock; every other button has the 350 ms lock of `bindPress`, so never press the same one twice inside that window). No control waits for speech, so none of these waits depends on the voice engine or on silent mode. Wait for `phase === 'done'` (the walk takes about 5 s), `shot('c1a done')`. Press **Next island**.
 3. Puzzle c1b: apply the first two tokens only. `shot('c1b halfway')`. Remember the arrangement. `await reload()`. Assert the title shows **Continue**; press it; assert `state().puzzle === 'c1b'` and that `pieces` and `moves` equal what they were before the reload (the mid-puzzle proof). `solved` count so far is 1; apply the remaining tokens, wait for `done`: `solved` is 2. Return later `continued: true`.
 4. New game: `await reload()`, press **New game**, assert `state().screen === 'confirm'`, press **Start again**, assert `peek().puzzles` is empty and the title shows **Begin**. `reset: true`.
 5. Return `{ solved: 2, continued: true, reset: true }`. The gate then takes its own `end` screenshot.

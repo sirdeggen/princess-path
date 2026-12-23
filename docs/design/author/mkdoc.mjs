@@ -1,6 +1,6 @@
 // Prints the "puzzle list" section of docs/DESIGN.md from author/puzzles.json. Run: node mkdoc.mjs > /tmp/puzzles.md
 import { readFileSync } from 'node:fs';
-import { footprint, cellsFor, openings, extent } from '../engine.mjs';
+import { footprint, cellsFor, openings, extent, solve, space, greedy } from '../engine.mjs';
 const text = readFileSync(new URL('./puzzles.json', import.meta.url), 'utf8').trim();
 const list = JSON.parse(text);
 const META = {
@@ -23,7 +23,7 @@ const META = {
   c5a: ['The Long Stair', 8, 'A stair cut in two; a ribbon ties a straight to a stair across the gap.'],
   c5b: ['Three Lanterns', 8, 'Three bridges, three levers, each lever moves two or three bridges. One lever hides behind a tower.'],
   c5h: ['Bella\'s Ribbon', 9, 'Two climbers meet at a three-way stone; a ribbon ties one corner on each road; one seam only shows from the right side.'],
-  c5k: ['The Great Beacon', 10, 'Every gift is needed: plank, crank, raft, lift cage, ladder. The crank hides behind a tower; the last gap is a seam in the picture.'],
+  c5k: ['The Great Beacon', 10, 'Every gift is needed: plank, crank, raft, lift cage, ladder. Three ribbons tie stones along the road; the last gap is a seam that exists only when the world is turned the right way round.'],
 };
 const CHAPTER = { 1: 'Coral Harbour', 2: 'Peach Terraces', 3: 'The Water Garden', 4: 'The Plum Tower', 5: 'Beacon Peak' };
 function glyph(p, cell) {
@@ -71,7 +71,9 @@ for (const p of list) {
   const [title, diff, idea] = META[p.id];
   const ch = +p.id[1];
   const kind = { a: 'road', b: 'road', h: 'help', k: 'beacon' }[p.id[2]];
-  const s = p.stats;
+  const gifts = p.needs || [];
+  const sv = solve(p, { gifts }); const sp = space(p, { gifts }); const e0 = extent(p);
+  const s = { min: sv.min, space: sp.states, solved: sp.solved, greedy: greedy(p, { gifts }), noViewMin: p.joins ? solve(p, { gifts, noView: true }).min : '-', ext: `${e0.w}x${e0.d}x${e0.h}` };
   const body = { id: p.id, chapter: ch, kind, title, diff, idea, joins: Boolean(p.joins), view: p.view || 0, needs: p.needs || [], walkers: p.walkers };
   md += `\n#### ${p.id} ${title}\n\nChapter ${ch}, ${CHAPTER[ch]}, ${kind} puzzle, difficulty ${diff}. **New idea:** ${idea}\n\n`;
   md += `Measured by \`docs/design/verify.mjs\`: shortest solution ${s.min} actions, ${s.space} arrangements, ${s.solved} of them solved, glow-following ${s.greedy ? 'solves it' : 'does NOT solve it'}${p.joins ? `, needs the picture-join: ${s.noViewMin === null ? 'yes' : 'no'}` : ''}${p.needs?.length ? ', every gift is needed' : ''}, extent ${s.ext} cells.\n\n`;
