@@ -61,6 +61,18 @@ export function silhouettes(n, L) {
   return out;
 }
 
+/** The thin aurora over Beacon Peak: three soft curtains, teal through plum to rose, drifting very slowly. */
+function auroraSvg() {
+  const curtain = (d, id, c0, c1, dur, dy) => `<path d="${d}" fill="url(#${id})" class="pp-aur" style="animation-duration:${dur}s;animation-delay:${dy}s"/>`;
+  return `<svg class="pp-aurora" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><defs>
+    <linearGradient id="au1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3EE0C8" stop-opacity="0"/><stop offset="0.45" stop-color="#3EE0C8" stop-opacity="0.75"/><stop offset="1" stop-color="#C77DD0" stop-opacity="0"/></linearGradient>
+    <linearGradient id="au2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9A7BE0" stop-opacity="0"/><stop offset="0.5" stop-color="#B58BE6" stop-opacity="0.6"/><stop offset="1" stop-color="#FF8FB0" stop-opacity="0"/></linearGradient>
+    <filter id="aub"><feGaussianBlur stdDeviation="16"/></filter></defs><g filter="url(#aub)">
+    ${curtain('M-50,260 C150,120 330,300 560,170 S940,90 1180,220 S1500,140 1680,230 L1680,470 C1450,400 1250,520 1010,430 S650,360 420,470 S100,400 -50,470Z', 'au1', 0, 0, 38, 0)}
+    ${curtain('M-50,330 C200,210 380,380 640,250 S1020,200 1260,300 S1520,260 1680,320 L1680,540 C1400,470 1200,590 960,500 S560,450 300,550 S60,480 -50,540Z', 'au2', 0, 0, 52, -9)}
+    </g></svg>`;
+}
+
 function starsHtml(count, seed) {
   const r = rng(seed);
   const groups = [[], [], []];
@@ -108,6 +120,8 @@ export function createSky(host, { reduced = false } = {}) {
         <div class="pp-body ${b.kind}" style="left:var(--sx);top:var(--sy);width:calc(var(--sr)*100vmin*1.1);height:calc(var(--sr)*100vmin*1.1);background:${b.kind === 'sun' ? `radial-gradient(circle,#FFFDF0 0,${b.color} 55%,${rgba(b.color, 0.0)} 72%)` : `radial-gradient(circle at 35% 40%,#FFFFF4 0,${b.color} 60%,${mix(b.color, '#8E5AA8', 0.4)} 100%)`}"></div>
         ${b.kind === 'moon' && num === 4 ? `<div class="pp-body shade" style="left:calc(var(--sx) + var(--sr)*100vmin*0.28);top:calc(var(--sy) - var(--sr)*100vmin*0.1);width:calc(var(--sr)*100vmin*1.1);height:calc(var(--sr)*100vmin*1.1);background:${mix(L.sky[0], L.sky[1], 0.35)}"></div>` : ''}
         <svg class="pp-sil" style="${hor}" viewBox="0 0 ${W} 400" preserveAspectRatio="xMidYMax slice">${silhouettes(num, L)}</svg>
+        ${num === 4 ? `<div class="pp-glow" style="${hor};height:30%;margin-bottom:-6%;background:radial-gradient(ellipse 70% 100% at 62% 100%,rgba(255,150,110,0.75),rgba(240,96,128,0.38) 42%,transparent 72%)"></div>` : ''}
+        ${num === 5 ? auroraSvg() + `<div class="pp-glow" style="${hor};height:22%;margin-bottom:-4%;background:radial-gradient(ellipse 80% 100% at 50% 100%,rgba(255,150,170,0.5),rgba(210,110,150,0.25) 45%,transparent 72%)"></div>` : ''}
         <div class="pp-mist m1" style="${hor};background:linear-gradient(transparent,${rgba(L.fog, 0.3)} 50%,transparent)"></div>
         <div class="pp-mist m2" style="${mode === 'puzzle' ? 'bottom:52%' : 'bottom:47%'};background:linear-gradient(transparent,${rgba(L.fog, 0.22)} 50%,transparent)"></div>`;
       layer.classList.toggle('still', reduced);

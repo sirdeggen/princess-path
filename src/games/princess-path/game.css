@@ -263,3 +263,10 @@
   .pp-btn.sq84.tight { width: 84px; height: 84px; }
 }
 @media (max-width: 600px) { .pp-title .pp-btn.primary .pp-ic { display: none; } .pp-title .pp-btn.primary .pp-face { padding: 0 14px; } }
+
+/* aurora over Beacon Peak and the horizon glows of the two night chapters */
+.pp-aurora { position: absolute; left: 0; top: 0; width: 100%; height: 62%; pointer-events: none; mix-blend-mode: screen; opacity: 0.9; }
+.pp-aur { transform-box: fill-box; transform-origin: 50% 50%; animation: pp-aur-sway ease-in-out infinite alternate; }
+@keyframes pp-aur-sway { from { transform: translateX(-26px) scaleY(0.94); } to { transform: translateX(30px) scaleY(1.06); } }
+.pp-glow { position: absolute; left: 0; right: 0; pointer-events: none; mix-blend-mode: screen; }
+@media (prefers-reduced-motion: reduce) { .pp-aur { animation: none; } }

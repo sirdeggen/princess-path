@@ -31,15 +31,15 @@ export const LIGHT = {
     roof: '#1F8F90', flag: '#FFC857', plinth: '#6FAF9A', rock: '#7A4C80', particles: 'fireflies', ink: '#6B3F8F',
   },
   4: {
-    id: 'tower', sky: ['#2E1F5E', '#6B3F8F', '#F08A9A'], body: { kind: 'moon', color: '#FFF1C9', x: 0.8, y: 0.2, r: 0.05 },
-    sun: { color: '#C9B8FF', pos: [8, 9, -6], intensity: 1.5 }, hemi: { sky: '#8E7BC4', ground: '#2A1631', intensity: 1.6 },
-    fog: '#8E6AA8', water: null, cloud: ['#B79BCB', '#6B3F8F'], stone: { top: '#C9A6D9', lit: '#8E5AA8', shade: '#3A1D4A' },
+    id: 'tower', sky: ['#2A1A5A', '#A04F8C', '#FF9877'], body: { kind: 'moon', color: '#FFF1C9', x: 0.8, y: 0.2, r: 0.05 },
+    sun: { color: '#FFB48C', pos: [8, 7, -6], intensity: 2.0 }, hemi: { sky: '#C99AD0', ground: '#7A3A5E', intensity: 1.9 },
+    fog: '#C0698F', water: null, cloud: ['#F0A39A', '#8E4A8A'], stone: { top: '#E6C4DC', lit: '#D9789A', shade: '#4E2466' },
     roof: '#8E5AA8', flag: '#F26B5B', plinth: '#9A68B5', rock: '#4B2A5C', particles: 'sparks', ink: '#3A1D4A',
   },
   5: {
-    id: 'peak', sky: ['#140B2E', '#3B1D5A', '#8E4A7A'], body: { kind: 'moon', color: '#FFF4D6', x: 0.5, y: 0.17, r: 0.06 },
-    sun: { color: '#DCD6FF', pos: [3, 11, -8], intensity: 1.7 }, hemi: { sky: '#7F76B8', ground: '#2A1631', intensity: 1.4 },
-    fog: '#5A3C7A', water: null, cloud: ['#6D5A8C', '#2A1631'], stone: { top: '#E8DFF2', lit: '#B9A6D6', shade: '#4B3A70' },
+    id: 'peak', sky: ['#0C1E3C', '#34306A', '#D27594'], body: { kind: 'moon', color: '#FFF4D6', x: 0.2, y: 0.17, r: 0.06 },
+    sun: { color: '#FFD9A0', pos: [6, 10, -8], intensity: 2.0 }, hemi: { sky: '#9FD0E0', ground: '#6A3A66', intensity: 1.7 },
+    fog: '#7A5C94', water: null, cloud: ['#9FB4D4', '#4A3A7C'], stone: { top: '#EAF3F4', lit: '#BFD2E6', shade: '#5A4A82' },
     roof: '#FFC857', flag: '#FFF4E6', plinth: '#F3EDF7', rock: '#5B4A80', particles: 'snow', ink: '#4B3A70',
   },
 };

@@ -27,12 +27,12 @@ const SIGNS = {
   2: { bg: '#C98B5A', fg: '#FFF4E6', edge: '#8A5C3A', plank: false },
   3: { bg: '#FFF4E6', fg: '#8E5AA8', edge: '#E8A93A', plank: false },
   4: { bg: '#E8A93A', fg: '#3A1D4A', edge: '#FFE9A8', plank: false },
-  5: { bg: '#D9D2E8', fg: '#FFC857', edge: '#5B4A80', plank: false },
+  5: { bg: '#2F1A45', fg: '#FFF4E6', accent: '#FFC857', edge: '#C9A6D9', plank: false },
 };
 
 export function titleSign(n, place, sub, kit) {
   const st = SIGNS[n];
-  const W = 1024; const H = 360;
+  const W = 1024; const H = 420;
   const tex = letterTexture(W, H, (g, w, h) => {
     g.fillStyle = st.bg; g.fillRect(0, 0, w, h);
     if (n === 1) { for (let i = 0; i < 6; i += 1) { g.fillStyle = i % 2 ? '#E85A4A' : '#F77A6A'; g.fillRect(0, i * (h / 6), w, h / 6 - 3); } }
@@ -40,16 +40,16 @@ export function titleSign(n, place, sub, kit) {
     if (n === 5) { for (let i = 0; i < 300; i += 1) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.2})`; g.fillRect(Math.random() * w, Math.random() * h, 3, 3); } }
     g.strokeStyle = st.edge; g.lineWidth = 16; g.strokeRect(8, 8, w - 16, h - 16);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = '400 54px Andika, sans-serif'; g.fillStyle = st.fg; g.globalAlpha = 0.9; g.fillText(`Chapter ${n}`, w / 2, 70); g.globalAlpha = 1;
+    g.font = '400 56px Andika, sans-serif'; g.fillStyle = st.fg; g.globalAlpha = 0.92; g.fillText(`Chapter ${n}`, w / 2, 76); g.globalAlpha = 1;
     let size = 120; g.font = `700 ${size}px Philosopher, serif`;
     while (g.measureText(place).width > w - 80 && size > 50) { size -= 6; g.font = `700 ${size}px Philosopher, serif`; }
-    g.lineWidth = 8; g.strokeStyle = n === 5 ? '#5B4A80' : 'rgba(58,29,74,0.35)'; g.strokeText(place, w / 2 + 3, 205 + 4); g.fillStyle = st.fg; g.fillText(place, w / 2, 205);
-    g.font = '400 40px Andika, sans-serif'; g.fillStyle = st.fg; g.globalAlpha = 0.85; g.fillText(sub, w / 2, 304); g.globalAlpha = 1;
+    g.lineWidth = 8; g.strokeStyle = n === 5 ? 'rgba(0,0,0,0.45)' : 'rgba(58,29,74,0.35)'; g.strokeText(place, w / 2 + 3, 222 + 4); g.fillStyle = st.accent || st.fg; g.fillText(place, w / 2, 222);
+    g.font = '400 50px Andika, sans-serif'; g.fillStyle = st.fg; g.globalAlpha = 0.95; g.fillText(sub, w / 2, 340); g.globalAlpha = 1;
   });
   const g = new THREE.Group();
-  const board = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.26, 0.12), [lam(st.edge), lam(st.edge), lam(st.edge), lam(st.edge), new THREE.MeshBasicMaterial({ map: tex }), lam(st.edge)]);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(3.6, 1.48, 0.12), [lam(st.edge), lam(st.edge), lam(st.edge), lam(st.edge), new THREE.MeshBasicMaterial({ map: tex }), lam(st.edge)]);
   board.castShadow = true; g.add(board);
-  const post = (x) => g.add(box(0.1, 1.6, 0.1, kit.wood, x, -1.8, -0.05));
+  const post = (x) => g.add(box(0.1, 1.6, 0.1, kit.wood, x, -1.9, -0.05));
   if (n === 2 || n === 4) { post(-1.6); post(1.6); }
   if (n === 4) { for (const x of [-1.5, 1.5]) g.add(box(0.03, 1.2, 0.03, kit.brass, x, 0.6, 0)); }
   g.userData.tex = tex;

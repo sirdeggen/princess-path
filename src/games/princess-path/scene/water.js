@@ -85,6 +85,10 @@ export function cloudSea(L, { y = -2.6, size = 70 } = {}) {
         float cloud = smoothstep(0.42, 0.78, n);
         vec3 col = mix(uB, uA, smoothstep(-6.0, 8.0, up));
         col = mix(col, uFog, cloud * 0.55);
+        // far windows and lanterns of the valleys, seen through the thin places of the cloud
+        vec2 lc = xz * 1.7; vec2 lf = fract(lc) - 0.5; float lh = hash(floor(lc));
+        float lamp = step(0.9, lh) * smoothstep(0.2, 0.0, length(lf)) * (1.0 - cloud * 0.8) * (0.7 + 0.3 * sin(uTime * 1.6 + lh * 60.0));
+        col += vec3(1.0, 0.72, 0.38) * lamp * 0.85;
         float yTop = uResY - gl_FragCoord.y;
         float band = 0.10 * uResY;
         float below = smoothstep(uHorizonPx, uHorizonPx + band, yTop);
