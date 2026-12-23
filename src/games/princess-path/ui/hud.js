@@ -31,7 +31,7 @@ export function soundButton(g) {
 }
 
 export function kingdomButton(g, onPress) {
-  return button({ icon: 'kingdom', label: 'Kingdom', kind: 'plum', size: 'sq72', onPress });
+  return button({ icon: 'kingdom', label: 'Kingdom', kind: 'plum', size: 'sq84', cls: 'tight', onPress });
 }
 
 export function skipButton(onPress) {

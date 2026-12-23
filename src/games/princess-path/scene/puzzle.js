@@ -477,7 +477,7 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
 
   // ---- walking
   /** Waypoints (world positions in the root frame) for one route, with the kind of each step. */
-  function waypoints(route, state) {
+  function waypoints(route, state, slot = 0) {
     const pts = [];
     const piece = (c) => state.pieces.find((p) => cellsFor(p).some((q) => q.x === c.x && q.y === c.y && q.z === c.z));
     const axis = VIEW_AXIS[((state.yaw % 4) + 4) % 4];
@@ -517,6 +517,13 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
       }
       pts.push({ pos: center, kind: pts.length ? 'walk' : 'start' });
     });
+    // at the goal pad, stand beside the beacon, the boat or the wheel, not inside it: the leader in front, a follower behind
+    const lastCell = route[route.length - 1]; const lastPiece = piece(lastCell);
+    if (pts.length > 1 && lastPiece && lastPiece.type === 'pad') {
+      const k = slot === 0 ? 0.34 : -0.34;
+      const end = pts[pts.length - 1].pos.clone(); end.x += axis.x * k; end.z += axis.z * k;
+      pts.push({ pos: end, kind: 'walk' });
+    }
     return pts;
   }
 
@@ -526,7 +533,7 @@ export function createPuzzleScene(stage, { reduced = false } = {}) {
     if (!rs) return Promise.resolve(false);
     walking = true;
     const speed = 1.1;
-    const jobs = ps.puzzle.walkers.map((w, i) => ({ w, f: ps.figures.get(w.who), pts: waypoints(rs[i], state), idx: 0, t: 0, done: false, started: false, wait: 0, highest: null }));
+    const jobs = ps.puzzle.walkers.map((w, i) => ({ w, f: ps.figures.get(w.who), pts: waypoints(rs[i], state, i), idx: 0, t: 0, done: false, started: false, wait: 0, highest: null }));
     // the leader is the first walker; followers set off when the leader stands on the goal pad
     return new Promise((resolve) => {
       let courageDone = !courage;

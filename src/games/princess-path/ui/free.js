@@ -53,8 +53,8 @@ export function createFreePlay(g, screen) {
   const redoB = button({ icon: 'redo', label: 'Redo', kind: 'coral', size: 'sq72', repeat: true, onPress: () => doRedo() });
   const upB = button({ icon: 'up', label: 'Up', kind: 'plum', size: 'sq72', onPress: () => setLevel(level + 1) });
   const downB = button({ icon: 'down', label: 'Down', kind: 'plum', size: 'sq72', onPress: () => setLevel(level - 1) });
-  const tL = button({ icon: 'turnLeft', label: 'Turn left', kind: 'plum', size: 'sq72', repeat: true, onPress: () => turnWorld(-1) });
-  const tR = button({ icon: 'turnRight', label: 'Turn right', kind: 'plum', size: 'sq72', repeat: true, onPress: () => turnWorld(1) });
+  const tL = button({ icon: 'turnLeft', label: 'Turn left', kind: 'plum', size: 'sq84', repeat: true, onPress: () => turnWorld(-1) });
+  const tR = button({ icon: 'turnRight', label: 'Turn right', kind: 'plum', size: 'sq84', repeat: true, onPress: () => turnWorld(1) });
   bl.append(undoB, redoB, upB, downB); br.append(tL, tR);
   const joinsB = button({ icon: 'joins', label: 'Joins', kind: 'plum', size: 'sq72', cls: 'pp-joins', aria: 'Joins', onPress: () => { joins = !joins; joinsB.classList.toggle('picked', joins); commit(); rebuild(); } });
   joinsB.hidden = !Fr.joinsUnlocked(solvedIds);
