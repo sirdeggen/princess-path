@@ -1,5 +1,6 @@
 // Camera fit for the isometric stage. Pure, so test/fit.test.js can check every puzzle at every viewport.
 import { extent, footprint } from './rules.js';
+import { shapeOf } from './shape.js';
 
 export const ISO = 0.8164966; // projected length of a unit edge, per world unit of scale
 export const VIEWPORTS = [
@@ -9,6 +10,7 @@ export const VIEWPORTS = [
 
 /** Space the HUD keeps: the top bar, and the bottom (buttons and narration bar). */
 export function margins(W, H) {
+  if (shapeOf(W, H) === 'side') return { top: 12, bottom: 130, side: 94 }; // a rail of buttons each side, the narration bar under
   const portrait = H > W;
   const phone = W < 600;
   return { top: phone ? 84 : 96, bottom: phone ? 230 : portrait ? 190 : 132, side: 24 };
@@ -60,6 +62,12 @@ export function cellSize(e, W, H) {
   return Math.min((W - 2 * m.side) / (span * 0.866 + 0.8), (H - m.top - m.bottom) / (span * 0.5 + (e.h - 1) * 0.9 + 1.8));
 }
 
+/** The same, for a table of w by h px (free play: the part of the window the buttons leave free). */
+export function cellSizeIn(e, w, h) {
+  const span = e.w + e.d;
+  return Math.min((w - 48) / (span * 0.866 + 0.8), h / (span * 0.5 + (e.h - 1) * 0.9 + 1.8));
+}
+
 /** Screen box of the island in units of u, relative to the focus point: right/up, with the figures standing on the pads. */
 export function boundsU(puzzle, yaw = puzzle.view || 0) {
   const e = puzzle.fixedExtent || extent(puzzle);
@@ -91,15 +99,18 @@ export const turns = (puzzle) => Boolean(puzzle.joins) || puzzle.solution.some((
 /** Everything the stage needs to place a puzzle: pixels per world unit, and the screen centre of the footprint. */
 export function viewFor(puzzle, W, H, yaw = puzzle.view || 0) {
   const e = puzzle.fixedExtent || extent(puzzle);
-  const m = margins(W, H);
-  // free play keeps the stone tray (left, landscape) clear of the table
-  const tray = puzzle.free && W > H;
+  let m = margins(W, H);
+  // free play keeps its buttons clear of the table: freeLayout says which part of the window is the table's
+  const A = puzzle.free ? puzzle.area : null;
+  if (A) m = { top: A.y0, bottom: H - A.y1, side: 24 };
+  // (no area given: the tray is on the left in landscape)
+  const tray = !A && puzzle.free && W > H;
   const b = boundsU(puzzle, yaw);
   const freeH = H - m.top - m.bottom;
   const hUnits = b.y1 - b.y0 + 0.5;
   let u;
   if (puzzle.fixedExtent) {
-    u = cellSize(e, tray ? W - 220 : W, H);
+    u = A ? cellSizeIn(e, A.x1 - A.x0, freeH) : cellSize(e, tray ? W - 220 : W, H);
     if (hUnits * u > freeH) u = Math.max(30, freeH / hUnits);
   } else {
     // fit the road and its island, not a box around them; the heroine never grows past a third of the screen
@@ -113,7 +124,7 @@ export function viewFor(puzzle, W, H, yaw = puzzle.view || 0) {
   const focus = { x: e.x0 + (e.w - 1) / 2, y: e.y0 + (e.h - 1) / 2, z: e.z0 + (e.d - 1) / 2 };
   const cyArea = m.top + freeH / 2;
   const cy = cyArea + ((b.y0 + b.y1) / 2) * u;
-  const cx = W / 2 + (tray ? 80 : 0) - ((b.x0 + b.x1) / 2) * u;
+  const cx = (A ? (A.x0 + A.x1) / 2 : W / 2 + (tray ? 80 : 0)) - ((b.x0 + b.x1) / 2) * u;
   return { u, s: u / ISO, cx, cy, focus, extent: e, bounds: b };
 }
 
