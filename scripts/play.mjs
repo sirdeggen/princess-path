@@ -39,9 +39,46 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
     for (const t of tokens) { const st = await state(); await act(t, st); await wait(470); }
   }
 
+
+  // ---- layout: on every screen every control is whole, big enough, not covered, and clear of the words (any window shape)
+  // A control that is still arriving (the pop-in) is given a moment: only what is wrong twice, 400 ms apart, counts.
+  const phoneSide = viewport.width > viewport.height && viewport.height < 520;
+  const minSize = phoneSide ? 56 : 60;
+  const scan = () => T((min) => {
+    const out = []; const vw = innerWidth; const vh = innerHeight;
+    const modal = [...document.querySelectorAll('.pp-modal')].filter((m) => m.checkVisibility()).pop();
+    const els = [...document.querySelectorAll('button,[role=button]')].filter((e) => {
+      const st = getComputedStyle(e); const q = e.getBoundingClientRect();
+      return !e.classList.contains('pp-tapall') && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && st.pointerEvents !== 'none' && q.width > 1 && q.height > 1 && !e.closest('[inert],[aria-hidden=true],.pp-iris') && (!modal || modal.contains(e));
+    });
+    const nm = (e) => (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 24);
+    const R = els.map((e) => ({ e, q: e.getBoundingClientRect(), t: nm(e) }));
+    const ovl = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3;
+    for (const { e, q, t } of R) {
+      if (q.left < -1 || q.top < -1 || q.right > vw + 1 || q.bottom > vh + 1) out.push(`${t} leaves the window`);
+      if (Math.min(q.width, q.height) < min - 0.6) out.push(`${t} is only ${Math.round(q.width)}x${Math.round(q.height)}`);
+      for (const [fx, fy] of [[0.5, 0.5], [0.25, 0.25], [0.75, 0.75]]) { const x = q.left + q.width * fx; const y = q.top + q.height * fy; if (x < 0 || y < 0 || x >= vw || y >= vh) continue; const h = document.elementFromPoint(x, y); if (!h || !e.contains(h)) { out.push(`${t} is covered`); break; } }
+    }
+    for (let i = 0; i < R.length; i += 1) for (let j = i + 1; j < R.length; j += 1) if (!R[i].e.contains(R[j].e) && !R[j].e.contains(R[i].e) && ovl(R[i].q, R[j].q)) out.push(`${R[i].t} and ${R[j].t} overlap`);
+    const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      const p = n.parentElement; if (!n.textContent.trim() || !p || p.closest('button,[role=button],.pp-sr,[aria-hidden=true],[inert],script,style') || !p.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || (modal && !modal.contains(p))) continue;
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      for (const q of rg.getClientRects()) { if (q.width < 2) continue; if (q.left < -1 || q.right > vw + 1 || q.top < -1 || q.bottom > vh + 1) out.push(`words "${n.textContent.trim().slice(0, 18)}" leave the window`); for (const r of R) if (ovl(q, r.q)) out.push(`words "${n.textContent.trim().slice(0, 18)}" are under ${r.t}`); }
+    }
+    return [...new Set(out)];
+  }, minSize);
+  const layout = async (where) => {
+    await wait(700);
+    const a = await scan(); await wait(400); const b = await scan();
+    const bad = a.filter((x) => b.includes(x));
+    assert(bad.length === 0, `layout at ${viewport.width}x${viewport.height}, ${where}: ${bad.slice(0, 4).join('; ')}`);
+  };
+
   // ---- the title
   await until(() => window.__sparkleTest && window.__sparkleTest.state().ready, null, 30000);
   await shot('title');
+  await layout('title');
   await press('Begin');
   await wait(300);
   // the prologue: Skip if it is there
@@ -50,17 +87,21 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
   await until(() => window.__sparkleTest.state().screen === 'card', null, 15000);
   await shot('card');
   await wait(1400);
+  await layout('the chapter card');
   await press('Start');
 
   // ---- puzzle c1a
   await until(() => window.__sparkleTest.state().puzzle === 'c1a' && window.__sparkleTest.state().phase === 'play', null, 30000);
   await wait(900);
   await shot('c1a');
+  await layout('a puzzle');
   await solveFrom(0);
   // a gesture in the moment between 'the road is open' and the walk must not stop the walk (it once did, for good)
   await press('Turn left');
   await until(() => window.__sparkleTest.state().phase === 'done', null, 40000);
   await shot('c1a done');
+  await wait(1800);
+  await layout('a puzzle, done');
   assert((await state()).solved.includes('c1a'), 'c1a is not saved as solved');
   await press('Next island', 20000);
 
@@ -97,6 +138,7 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
   await press('New game');
   await until(() => window.__sparkleTest.state().screen === 'confirm', null, 8000);
   await shot('new game');
+  await layout('the new game question');
   await press('Start again');
   await until(() => window.__sparkleTest.state().screen === 'title', null, 8000);
   await wait(300);
@@ -117,6 +159,7 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
   await press('Continue');
   await until(() => window.__sparkleTest.state().puzzle === 'c1k' && window.__sparkleTest.state().phase === 'play', null, 30000);
   await shot('gap');
+  await layout('a gap');
   await press('Back to Hugh', 20000);
   await until(() => window.__sparkleTest.state().puzzle === 'c1h' && window.__sparkleTest.state().phase === 'play', null, 30000);
   await until(() => { const p = window.__sparkleTest.peek(); return p && p.resume && p.resume.id === 'c1h' && p.resume.back === 'c1k'; }, null, 8000);
@@ -129,6 +172,7 @@ export async function play({ page, shot, reload, assert, tap, drag, viewport }) 
   await until(() => window.__sparkleTest.state().screen === 'free', null, 20000);
   await wait(1500);
   await shot('free');
+  await layout('free play');
   const clash = await T(() => {
     const els = [...document.querySelectorAll('button,[role=button]')].filter((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && s.visibility !== 'hidden' && s.pointerEvents !== 'none' && +s.opacity > 0.05 && !e.closest('[hidden]'); });
     const info = els.map((e) => ({ t: (e.getAttribute('aria-label') || e.textContent || '').trim().slice(0, 24), r: e.getBoundingClientRect() }));
