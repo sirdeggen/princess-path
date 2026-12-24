@@ -9,6 +9,7 @@ import { makeEmber, makeFigure, glowTexture } from './figures.js';
 import { lightFor } from './tokens.js';
 import { createKingdomVista } from './kingdom.js';
 import { ISO } from '../fit.js';
+import { shapeOf } from '../shape.js';
 
 const AUDREY_SHARE = 0.28;
 
@@ -126,19 +127,23 @@ export function createVista(stage, kind, opts) {
   };
   const fig = (id, pose = 'idle') => { const f = makeFigure(id, kit); f.setPose(pose); figures.push(f); root.add(f.group); return f; };
 
-  function layout(W, H) {
+  function layout(W, Hfull) {
+    // a phone on its side has the narration bar and the buttons under the picture: the tableau of a card or a crossing
+    // keeps to the part above them (Hv), so no face or foot is covered
+    const Hv = (kind === 'card' || kind === 'crossing') && shapeOf(W, Hfull) === 'side' ? Hfull * 0.56 : Hfull;
+    const H = Hv; v.side = Hv !== Hfull;
     // the picture is about 4.2 world units across at most, so a narrow screen scales the whole tableau down with it
     const s = Math.min((AUDREY_SHARE * H) / (1.7 * ISO) * (kind === 'prologue' ? prologueScale : 1.0), W / (kind === 'prologue' ? 3.4 : 4.2));
-    stage.setView({ W, H, s, cx: W / 2, cy: H / 2, focus });
-    stage.resize(W, H);
+    stage.setView({ W, H: Hfull, s, cx: W / 2, cy: Hv / 2, focus });
+    stage.resize(W, Hfull);
     stage.pivot.position.set(0, 0, 0); root.position.set(0, 0, 0);
     stage.setLight(L, { r: 9, focus });
     stage.zoom = 1;
     stage.setYaw(0, true);
     layoutFn(W, H, s);
     v.afterLayout?.(W, H, s);
-    if (v.sea) cloudHorizon(v.sea, H, stage.renderer.getPixelRatio(), 0.34);
-    if (dress) dress.relayout(focus, W / s, H / s, H, stage.renderer.getPixelRatio(), 0.45);
+    if (v.sea) cloudHorizon(v.sea, Hfull, stage.renderer.getPixelRatio(), 0.34);
+    if (dress) dress.relayout(focus, W / s, Hfull / s, Hfull, stage.renderer.getPixelRatio(), 0.45);
     stage.invalidate(600);
   }
 
@@ -185,7 +190,7 @@ export function createVista(stage, kind, opts) {
       const [ax, ay] = L2.aud; place(a.group, ax, ay + dy, W, H, s, GROUND);
       const [bx, by, bs] = L2.beacon; place(beacon.group, bx, by + dy, W, H, s, GROUND); beacon.group.scale.setScalar(n === 4 ? bs : bs * 0.8);
       const [sx, sy, ss] = L2.sign;
-      const sc = Math.min(ss, (W / s) / (phone ? 5.6 : portrait ? 4.7 : 6.2));
+      const sc = Math.min(ss * (v.side ? 1.5 : 1), (W / s) / (phone ? 5.6 : portrait ? 4.7 : 6.2));
       const sp = groundPoint(focus, (phone ? Math.max(-0.1, Math.min(0.0, sx)) : sx) * W / s, -(phone ? -0.17 : sy) * H / s, 1.6);
       sign.position.copy(sp); sign.rotation.y = Math.PI / 4 + (spec.signTurn || 0); sign.scale.setScalar(sc);
       // she looks up at a tower, or out along a path
