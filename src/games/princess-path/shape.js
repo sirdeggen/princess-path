@@ -101,7 +101,10 @@ export function banner(W, H, S = NO_SAFE, { kingdom = false } = {}) {
   const c = corners(W, H, S, { kingdom });
   const lo = c.home.x + c.home.w + 8; const hi = (c.kingdom || c.sound).x - 8;
   const cx = Math.max(lo + w / 2, Math.min(hi - w / 2, W / 2 + 80 * k));
-  return { x: cx - w / 2, y, w, h, k };
+  // the right end of the cloth is tied to the flame of the Great Beacon in the picture, when the picture shows it
+  const ox = (W - 1600 * s) / 2; const oy = H - 1000 * s; const tx = ox + 1300 * s; const ty = oy + 290 * s;
+  const tie = tx < W - 8 && ty > y + h * 0.5 && ty < H - 8 ? { x: tx, y: ty } : null;
+  return { x: cx - w / 2, y, w, h, k, tie };
 }
 
 /** The title's buttons, whole in the window at every shape. main is Begin or Continue; second are New game and Free play; grown is Grown-ups. */

@@ -49,10 +49,10 @@ export function createPlay(g) {
     const tr = document.createElement('div'); tr.className = 'pp-topright';
     tr.append(soundButton(g), kingdomButton(g, () => { g.flush(); g.go({ scene: 'kingdom', from: { scene: 'puzzle', id } }); }));
     ui.appendChild(tr);
-    const turnL = button({ icon: 'turnLeft', label: 'Turn left', kind: 'plum', size: 'sq84', repeat: true, onPress: () => gesture(['L']) });
+    const turnL = button({ icon: 'turnLeft', label: 'Turn left', short: 'Left', kind: 'plum', size: 'sq84', repeat: true, onPress: () => gesture(['L']) });
     const undo = button({ icon: 'undo', label: 'Undo', kind: 'coral', size: 'sq72', repeat: true, onPress: () => doUndo() });
     const hint = button({ icon: 'hint', label: 'Hint', kind: 'gold', size: 'sq84', onPress: () => doHint() });
-    const turnR = button({ icon: 'turnRight', label: 'Turn right', kind: 'plum', size: 'sq84', repeat: true, onPress: () => gesture(['R']) });
+    const turnR = button({ icon: 'turnRight', label: 'Turn right', short: 'Right', kind: 'plum', size: 'sq84', repeat: true, onPress: () => gesture(['R']) });
     const bl = document.createElement('div'); bl.className = 'pp-bl'; bl.append(turnL, undo);
     const br = document.createElement('div'); br.className = 'pp-br'; br.append(hint, turnR);
     ui.append(bl, br);

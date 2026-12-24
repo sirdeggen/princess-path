@@ -78,7 +78,7 @@ export function bannerSvg(x0, x1, y, sag, h, size) {
 export function bannerOverlay() {
   return `<svg class="pp-title-banner" viewBox="0 0 740 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="overflow:visible">
     <defs><linearGradient id="cloth-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/><stop offset="1" stop-color="#F5D9BE" stop-opacity="0.55"/></linearGradient></defs>
-    <line x1="0" y1="0" x2="-40" y2="-3000" stroke="#5A2A63" stroke-width="3"/><line x1="740" y1="0" x2="780" y2="-3000" stroke="#5A2A63" stroke-width="3"/>
+    <g class="pp-ropes"><line class="up" x1="0" y1="0" x2="-40" y2="-3000" stroke="#5A2A63" stroke-width="3"/><line class="up" x1="740" y1="0" x2="780" y2="-3000" stroke="#5A2A63" stroke-width="3"/><line class="tie" x1="740" y1="80" x2="740" y2="80" stroke="#5A2A63" stroke-width="3"/></g>
     ${bannerSvg(0, 740, 0, 26, 130, 112)}
   </svg>`;
 }

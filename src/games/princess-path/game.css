@@ -308,7 +308,7 @@
 .pp[data-shape='side'] .pp-btn.sq64, .pp[data-shape='side'] .pp-btn.sq72, .pp[data-shape='side'] .pp-btn.sq84 { width: 64px; height: 64px; --ch: 11px; filter: drop-shadow(4px 5px 0 rgba(58, 29, 74, 0.38)); }
 .pp[data-shape='side'] .pp-btn.pp-sound { width: 84px; height: 64px; }
 .pp[data-shape='side'] .pp-btn.pp-kingdom { width: 76px; }
-.pp[data-shape='side'] .pp-btn.sq64 .pp-face, .pp[data-shape='side'] .pp-btn.sq72 .pp-face, .pp[data-shape='side'] .pp-btn.sq84 .pp-face { padding: 3px 2px 4px; }
+.pp[data-shape='side'] .pp-btn.sq64 .pp-face, .pp[data-shape='side'] .pp-btn.sq72 .pp-face, .pp[data-shape='side'] .pp-btn.sq84 .pp-face { padding: 4px 2px 5px; }
 .pp[data-shape='side'] .pp-btn.sq64 .pp-ic, .pp[data-shape='side'] .pp-btn.sq72 .pp-ic, .pp[data-shape='side'] .pp-btn.sq84 .pp-ic, .pp[data-shape='side'] .pp-btn.pp-kingdom .pp-ic { width: 26px; height: 26px; }
 .pp[data-shape='side'] .pp-btn.sq64 .pp-lab, .pp[data-shape='side'] .pp-btn.sq72 .pp-lab, .pp[data-shape='side'] .pp-btn.sq84 .pp-lab { font-size: 15px; line-height: 1.02; white-space: normal; text-align: center; max-width: 52px; }
 .pp[data-shape='side'] .pp-btn.pp-sound .pp-lab, .pp[data-shape='side'] .pp-btn.pp-kingdom .pp-lab { white-space: nowrap; max-width: none; }
@@ -394,3 +394,5 @@
 .pp-choosepill { align-items: center; }
 .pp-choosepill { pointer-events: none; }
 .pp-choosepill > * { pointer-events: auto; }
+.pp[data-shape='side'] .pp-lab[data-short] { font-size: 0 !important; }
+.pp[data-shape='side'] .pp-lab[data-short]::after { content: attr(data-short); font: 700 15px/1.05 'Philosopher', serif; }

@@ -44,7 +44,15 @@ export function createTitle(g) {
     at(el.querySelector('[data-slot=grown]'), T.grown);
     const bw = el.querySelector('.pp-title-banner-wrap');
     bw.hidden = !T.banner;
-    if (T.banner) bw.style.cssText = `left:${T.banner.x}px;top:${T.banner.y}px;width:${T.banner.w}px;height:${T.banner.h}px;`;
+    if (T.banner) {
+      const B = T.banner;
+      bw.style.cssText = `left:${B.x}px;top:${B.y}px;width:${B.w}px;height:${B.h}px;`;
+      // the right end is tied to the beacon in the picture when it is in view; otherwise the cloth hangs from two ropes out of the top of the window
+      const tie = bw.querySelector('.tie');
+      for (const u of bw.querySelectorAll('.up')) u.style.display = B.tie ? 'none' : '';
+      tie.style.display = B.tie ? '' : 'none';
+      if (B.tie) { tie.setAttribute('x2', String((B.tie.x - B.x) / B.k)); tie.setAttribute('y2', String((B.tie.y - B.y) / B.k)); }
+    }
     const a = titleAudrey(W, H);
     el.style.setProperty('--aud-h', `${a.h.toFixed(0)}px`);
     el.style.setProperty('--aud-b', `${(a.bottom + S.b).toFixed(0)}px`);

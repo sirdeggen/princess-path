@@ -265,8 +265,8 @@ export function createScreens(g, play) {
     const s = g.screenEl;
     g.narr.hide();
     if (!s.querySelector('.pp-turnl')) {
-      const bl = document.createElement('div'); bl.className = 'pp-bl pp-turnl'; bl.appendChild(button({ icon: 'turnLeft', label: 'Turn left', kind: 'plum', size: 'sq84', repeat: true, onPress: () => vista?.turn(-1) }));
-      const br = document.createElement('div'); br.className = 'pp-br'; br.appendChild(button({ icon: 'turnRight', label: 'Turn right', kind: 'plum', size: 'sq84', repeat: true, onPress: () => vista?.turn(1) }));
+      const bl = document.createElement('div'); bl.className = 'pp-bl pp-turnl'; bl.appendChild(button({ icon: 'turnLeft', label: 'Turn left', short: 'Left', kind: 'plum', size: 'sq84', repeat: true, onPress: () => vista?.turn(-1) }));
+      const br = document.createElement('div'); br.className = 'pp-br'; br.appendChild(button({ icon: 'turnRight', label: 'Turn right', short: 'Right', kind: 'plum', size: 'sq84', repeat: true, onPress: () => vista?.turn(1) }));
       s.append(bl, br);
     }
     // the three choices step aside while she looks; a small pill brings them back
@@ -291,8 +291,8 @@ export function createScreens(g, play) {
     let kv = null;
     buildVista('kingdom', { chapter: n, onPick: (pick) => placeChip(pick) }).then((v) => { kv = v; });
     g.narr.say('kingdom.open');
-    const bl = document.createElement('div'); bl.className = 'pp-bl'; bl.appendChild(button({ icon: 'turnLeft', label: 'Turn left', kind: 'plum', size: 'sq84', repeat: true, onPress: () => kv?.turn(-1) }));
-    const br = document.createElement('div'); br.className = 'pp-br'; br.appendChild(button({ icon: 'turnRight', label: 'Turn right', kind: 'plum', size: 'sq84', repeat: true, onPress: () => kv?.turn(1) }));
+    const bl = document.createElement('div'); bl.className = 'pp-bl'; bl.appendChild(button({ icon: 'turnLeft', label: 'Turn left', short: 'Left', kind: 'plum', size: 'sq84', repeat: true, onPress: () => kv?.turn(-1) }));
+    const br = document.createElement('div'); br.className = 'pp-br'; br.appendChild(button({ icon: 'turnRight', label: 'Turn right', short: 'Right', kind: 'plum', size: 'sq84', repeat: true, onPress: () => kv?.turn(1) }));
     s.append(bl, br);
     const placeChip = chipUI(s);
     S.placeChip = placeChip;
