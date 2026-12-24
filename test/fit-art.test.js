@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { LIGHT, PAL, contrast } from '../src/games/princess-path/scene/tokens.js';
-import { margins, boundsU, viewFor, ISO } from '../src/games/princess-path/fit.js';
+import { margins, boundsU, viewFor, turns, ISO } from '../src/games/princess-path/fit.js';
 import { PUZZLES } from '../src/games/princess-path/puzzles.js';
 
 test('the palette has every token of the design, and each chapter has a full light set', () => {
@@ -71,13 +71,25 @@ test('the island hugs the road, and at every quarter turn it stays on the screen
   for (const p of PUZZLES) {
     const tiles = platformTiles(p);
     for (const pc of p.pieces) for (const c of footprint(pc)) for (const [dx, dz] of [[-0.25, -0.25], [0.25, 0.25]]) assert.ok(tileRects(tiles).some((r) => c.x + dx >= r.x0 && c.x + dx <= r.x1 && c.z + dz >= r.z0 && c.z + dz <= r.z1), `${p.id} road cell ${c.x},${c.z} is on the island`);
-    for (const [W, H] of [[1024, 768], [768, 1024], [390, 844]]) {
+    for (const [W, H] of [[1024, 768], [768, 1024], [390, 844], [2560, 1080], [600, 1400], [844, 390], [667, 375]]) {
       const yaws = turns(p) ? [0, 1, 2, 3] : [p.view || 0];
       for (const yaw of yaws) {
         const v = viewFor(p, W, H, yaw); const b = boundsU(p, yaw);
         assert.ok(v.cx + b.x0 * v.u >= 0 && v.cx + b.x1 * v.u <= W, `${p.id} ${W}x${H} yaw ${yaw} sideways`);
         assert.ok(v.cy - b.y1 * v.u >= 0 && v.cy - b.y0 * v.u <= H - margins(W, H).bottom + 40, `${p.id} ${W}x${H} yaw ${yaw} vertically`);
       }
+    }
+  }
+});
+
+test('on a phone on its side every island stays between the two rails of buttons and above the narration bar', () => {
+  for (const p of PUZZLES) for (const [W, H] of [[844, 390], [667, 375]]) {
+    const yaws = turns(p) ? [0, 1, 2, 3] : [p.view || 0];
+    for (const yaw of yaws) {
+      const v = viewFor(p, W, H, yaw); const b = boundsU(p, yaw);
+      assert.ok(v.cx + b.x0 * v.u >= 84 && v.cx + b.x1 * v.u <= W - 84, `${p.id} ${W}x${H} yaw ${yaw} under a rail`);
+      assert.ok(v.cy - b.y1 * v.u >= 0 && v.cy - b.y0 * v.u <= H - 100, `${p.id} ${W}x${H} yaw ${yaw} off the picture area`);
+      assert.ok(v.u >= 22, `${p.id} ${W}x${H} u ${v.u}`);
     }
   }
 });

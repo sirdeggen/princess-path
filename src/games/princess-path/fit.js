@@ -107,11 +107,12 @@ export function viewFor(puzzle, W, H, yaw = puzzle.view || 0) {
   const tray = !A && puzzle.free && W > H;
   const b = boundsU(puzzle, yaw);
   const freeH = H - m.top - m.bottom;
+  const floor = shapeOf(W, H) === 'side' ? 22 : 30; // the tallest boards shrink a little more on a phone on its side, rather than leave the window
   const hUnits = b.y1 - b.y0 + 0.5;
   let u;
   if (puzzle.fixedExtent) {
     u = A ? cellSizeIn(e, A.x1 - A.x0, freeH) : cellSize(e, tray ? W - 220 : W, H);
-    if (hUnits * u > freeH) u = Math.max(30, freeH / hUnits);
+    if (hUnits * u > freeH) u = Math.max(floor, freeH / hUnits);
   } else {
     // fit the road and its island, not a box around them; the heroine never grows past a third of the screen
     let bw = b.x1 - b.x0; let bh = hUnits;
@@ -119,7 +120,7 @@ export function viewFor(puzzle, W, H, yaw = puzzle.view || 0) {
       // the world is part of this puzzle's idea: the island must fit at every quarter turn (the camera re-centres on each)
       for (let q = 1; q < 4; q += 1) { const o = boundsU(puzzle, (yaw + q) % 4); bw = Math.max(bw, o.x1 - o.x0); bh = Math.max(bh, o.y1 - o.y0 + 0.5); }
     }
-    u = Math.max(30, Math.min((W - 2 * m.side) / (bw + 0.3), freeH / bh, H * 0.2));
+    u = Math.max(floor, Math.min((W - 2 * m.side) / (bw + 0.3), freeH / bh, H * 0.2));
   }
   const focus = { x: e.x0 + (e.w - 1) / 2, y: e.y0 + (e.h - 1) / 2, z: e.z0 + (e.d - 1) / 2 };
   const cyArea = m.top + freeH / 2;
