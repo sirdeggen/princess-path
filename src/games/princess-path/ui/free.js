@@ -4,6 +4,7 @@ import { button, reveal } from './buttons.js';
 import * as Fr from '../free.js';
 import { act, createState, tappable } from '../rules.js';
 import { icon } from './icons.js';
+import { freeLayout } from '../shape.js';
 
 const LABEL = { straight: 'Straight', corner: 'Corner', tee: 'Fork', 'pad:0': 'Start', 'pad:1': 'Beacon', stairs: 'Stairs', bridge: 'Bridge', lever: 'Lever', lift: 'Lift', raft: 'Raft', tie: 'Tie', tower: 'Tower', house: 'House', tree: 'Tree' };
 const BLOCK = { house: 0, tower: 1, tree: 2 };
@@ -26,44 +27,70 @@ export function createFreePlay(g, screen) {
   const mine = g.token;
 
   // ---- DOM
-  // the screen already carries Home and Sound (screens.js common); only the shelf is ours
+  // the screen already carries Home and Sound (screens.js common); only the shelf is ours. Every control is placed from
+  // the window by shape.js freeLayout, so none of them can leave the screen or lie under another.
   const tr = screen.querySelector('.pp-topright');
   const shelfB = button({ icon: 'shelf', label: 'Shelf', kind: 'plum', size: 'sq72', onPress: () => openShelf() });
   tr.insertBefore(shelfB, tr.firstChild);
   const tray = document.createElement('div'); tray.className = 'pp-tray'; screen.appendChild(tray);
   const items = {};
+  const toolIds = Fr.trayFor(solvedIds);
+  let trayPage = 0;
+  const moreB = button({ icon: 'more', label: 'More', kind: 'plum', size: 'sq72', cls: 'pp-trayitem pp-more', aria: 'More stones', onPress: () => { trayPage += 1; applyLayout(); g.sfx.tick(); } });
   const buildTray = () => {
     tray.replaceChildren();
-    const list = Fr.trayFor(solvedIds);
-    for (const id of list) {
+    for (const id of toolIds) {
       const b = button({ icon: `tray:${id}`, label: LABEL[id], kind: 'plum', size: 'sq72', cls: 'pp-trayitem', aria: `${LABEL[id]} stone`, onPress: () => {} });
       b.dataset.item = id;
       b.addEventListener('pointerdown', (e) => startTrayDrag(e, id));
       tray.appendChild(b); items[id] = b;
     }
+    tray.appendChild(moreB);
     const bin = button({ icon: 'bin', label: 'Bin', kind: 'coral', size: 'sq72', cls: 'pp-trayitem pp-bin', aria: 'Bin', onPress: () => { binMode = !binMode; tieMode = false; held = null; paintTray(); } });
     tray.appendChild(bin); items.bin = bin;
   };
   const paintTray = () => { for (const [id, b] of Object.entries(items)) b.classList.toggle('picked', (held === id) || (id === 'tie' && tieMode) || (id === 'bin' && binMode)); };
-  const bl = document.createElement('div'); bl.className = 'pp-bl pp-freebl';
-  const br = document.createElement('div'); br.className = 'pp-br pp-freebr';
+  const ctl = document.createElement('div'); ctl.className = 'pp-freectl';
   const undoB = button({ icon: 'undo', label: 'Undo', kind: 'coral', size: 'sq72', repeat: true, onPress: () => doUndo() });
   const redoB = button({ icon: 'redo', label: 'Redo', kind: 'coral', size: 'sq72', repeat: true, onPress: () => doRedo() });
   const upB = button({ icon: 'up', label: 'Up', kind: 'plum', size: 'sq72', onPress: () => setLevel(level + 1) });
   const downB = button({ icon: 'down', label: 'Down', kind: 'plum', size: 'sq72', onPress: () => setLevel(level - 1) });
   const tL = button({ icon: 'turnLeft', label: 'Turn left', kind: 'plum', size: 'sq84', repeat: true, onPress: () => turnWorld(-1) });
   const tR = button({ icon: 'turnRight', label: 'Turn right', kind: 'plum', size: 'sq84', repeat: true, onPress: () => turnWorld(1) });
-  bl.append(undoB, redoB, upB, downB); br.append(tL, tR);
   const joinsB = button({ icon: 'joins', label: 'Joins', kind: 'plum', size: 'sq72', cls: 'pp-joins', aria: 'Joins', onPress: () => { joins = !joins; joinsB.classList.toggle('picked', joins); commit(); rebuild(); } });
   joinsB.hidden = !Fr.joinsUnlocked(solvedIds);
   joinsB.classList.toggle('picked', joins);
-  br.insertBefore(joinsB, br.firstChild);
-  screen.append(bl, br);
+  ctl.append(undoB, redoB, upB, downB, tL, tR, joinsB);
+  screen.appendChild(ctl);
   const walkB = button({ icon: 'go', label: 'Let her walk', kind: 'gold', size: 'big', aria: 'Let her walk', onPress: () => doWalk() });
   walkB.hidden = true;
   const act$ = document.createElement('div'); act$.className = 'pp-act'; act$.appendChild(walkB); screen.appendChild(act$);
   const hit = document.createElement('div'); hit.className = 'pp-stage-hit'; g.ui.appendChild(hit);
   buildTray();
+  let plan = null;
+  /** Put every control where shape.js says: from the window's edges, whole, clear of each other. */
+  function applyLayout() {
+    const { W, H } = g.size();
+    plan = freeLayout(W, H, g.safe, { n: toolIds.length, joins: !joinsB.hidden, page: trayPage, narrH: Math.max(88, g.pp.querySelector('.pp-narr')?.offsetHeight || 88) });
+    trayPage = plan.page;
+    const at = (b, r) => { if (!b) return; if (!r) { b.hidden = true; return; } b.style.left = `${r.x}px`; b.style.top = `${r.y}px`; b.style.width = `${r.w}px`; b.style.height = `${r.h}px`; };
+    const onPage = new Map(plan.tools.map((t) => [toolIds[t.index], t.rect]));
+    for (const id of toolIds) { const r = onPage.get(id); items[id].hidden = !r; if (r) at(items[id], r); }
+    moreB.hidden = !plan.more; if (plan.more) at(moreB, plan.more);
+    at(items.bin, plan.bin);
+    at(undoB, plan.undo); at(redoB, plan.redo); at(upB, plan.up); at(downB, plan.down); at(tL, plan.turnL); at(tR, plan.turnR);
+    if (plan.joins) at(joinsB, plan.joins);
+    // on a phone on its side the Shelf leaves the top-right row (a column there) and joins the left block
+    const side = plan.shape === 'side';
+    if (side && shelfB.parentNode !== ctl) ctl.appendChild(shelfB);
+    if (!side && shelfB.parentNode !== tr) { tr.insertBefore(shelfB, tr.firstChild); shelfB.style.cssText = ''; }
+    if (side) at(shelfB, plan.shelf);
+    const snd = tr.querySelector('.pp-sound'); if (snd) snd.style.width = side ? `${plan.sound.w}px` : '';
+    act$.style.cssText = `left:${plan.walk.x}px;top:${plan.walk.y}px;bottom:auto;transform:none;width:${plan.walk.w}px;`;
+    walkB.style.width = `${plan.walk.w}px`; walkB.style.height = `${plan.walk.h}px`;
+    F.area = plan.area;
+    paintTray();
+  }
 
   // ---- board state
   const snapshot = () => JSON.stringify({ c: Fr.toCells(board), j: joins });
@@ -82,7 +109,8 @@ export function createFreePlay(g, screen) {
   function syncRots() { if (!state) return; state.pieces.forEach((p, i) => { const b = board[i]; if (b && ['straight', 'corner', 'tee', 'stairs', 'bridge'].includes(b.type) && p.rot !== undefined && p.type !== 'bridge') b.rot = p.rot; }); }
   async function rebuild() {
     syncRots();
-    puzzle = { ...Fr.toPuzzle(board, joins), free: true, chapter: 1, kind: 'free', goalProp: 'c2k', fixedExtent: EXT };
+    applyLayout();
+    puzzle = { ...Fr.toPuzzle(board, joins), free: true, chapter: 1, kind: 'free', goalProp: 'c2k', fixedExtent: EXT, area: plan.area };
     const yaw = state ? state.yaw : 0;
     state = createState(puzzle, []); state.yaw = yaw;
     if (!ps) ps = await g.stageFor('puzzle');
@@ -267,25 +295,41 @@ export function createFreePlay(g, screen) {
     return c;
   }
   let shelf = null;
+  let shelfPage = 0;
   function openShelf() {
     if (shelf) { shelf.remove(); shelf = null; return; }
+    shelfPage = 0;
     shelf = document.createElement('div'); shelf.className = 'pp-modal pp-shelf';
-    const panel = document.createElement('div'); panel.className = 'pp-shelfbox'; shelf.appendChild(panel);
+    drawShelf();
+    screen.appendChild(shelf);
+  }
+  /** The shelf: every slot at once, or on a phone on its side four at a time with More and Back (nothing scrolls in this game). */
+  function drawShelf() {
+    const side = g.pp.dataset.shape === 'side';
+    const panel = document.createElement('div'); panel.className = 'pp-shelfbox';
     const grid = document.createElement('div'); grid.className = 'grid'; panel.appendChild(grid);
+    const cells = [];
     free.slots.forEach((s, i) => {
       const cell = document.createElement('div'); cell.className = `slot${i === cur ? ' on' : ''}`;
       const open = button({ icon: null, label: `Slot ${i + 1}`, kind: 'plum', size: 'big', cls: 'pp-slotbtn', aria: `Open slot ${i + 1}`, onPress: () => { cur = i; free.current = i; board = Fr.fromCells(free.slots[i].cells); joins = free.slots[i].joins; joinsB.classList.toggle('picked', joins); undo = []; redo = []; touch(); closeShelf(); state = null; rebuild(); g.persist(); } });
       open.querySelector('.pp-face').replaceChildren(thumb(s.cells));
       const del = button({ icon: 'bin', label: 'Bin', kind: 'coral', size: 'sq64', cls: 'pp-slotdel', aria: `Take slot ${i + 1} off the shelf`, onPress: () => askDelete(i) });
-      cell.append(open, del); grid.appendChild(cell);
+      cell.append(open, del); cells.push(cell);
     });
-    if (free.slots.length < Fr.MAX_SLOTS) {
+    const full = free.slots.length >= Fr.MAX_SLOTS;
+    if (!full) {
       const nw = button({ icon: 'free', label: 'New', kind: 'gold', size: 'big', aria: 'New', onPress: () => { free.slots.push(Fr.emptySlot()); cur = free.slots.length - 1; free.current = cur; board = []; joins = false; joinsB.classList.remove('picked'); undo = []; redo = []; touch(); closeShelf(); state = null; rebuild(); g.persist(); g.narr.sayBrief('free.open', 4200); } });
-      grid.appendChild(nw);
-    } else { const m = document.createElement('p'); m.className = 'full'; m.textContent = 'Make room: take one off the shelf.'; panel.appendChild(m); }
-    const close = button({ icon: 'close', label: 'Close', kind: 'gold', size: 'sq72', cls: 'pp-shelfclose', aria: 'Close', onPress: closeShelf });
-    panel.appendChild(close);
-    screen.appendChild(shelf);
+      cells.push(nw);
+    }
+    const per = side ? 4 : cells.length || 1; const pages = Math.max(1, Math.ceil(cells.length / per));
+    shelfPage = Math.min(shelfPage, pages - 1);
+    for (const c of cells.slice(shelfPage * per, shelfPage * per + per)) grid.appendChild(c);
+    if (full && !side) { const m = document.createElement('p'); m.className = 'full'; m.textContent = 'Make room: take one off the shelf.'; panel.appendChild(m); }
+    const row = document.createElement('div'); row.className = 'pp-shelf-btns';
+    if (pages > 1) row.appendChild(button({ icon: 'more', label: shelfPage + 1 < pages ? 'More' : 'Back', kind: 'plum', size: 'big', cls: 'pp-shelf-more', aria: shelfPage + 1 < pages ? 'More slots' : 'Back to the first slots', onPress: () => { shelfPage = (shelfPage + 1) % pages; shelf.replaceChildren(); drawShelf(); } }));
+    row.appendChild(button({ icon: 'close', label: 'Close', kind: 'gold', size: 'sq72', cls: 'pp-shelfclose', aria: 'Close', onPress: closeShelf }));
+    panel.appendChild(row);
+    shelf.appendChild(panel);
   }
   function closeShelf() { shelf?.remove(); shelf = null; }
   function askDelete(i) {
@@ -300,7 +344,7 @@ export function createFreePlay(g, screen) {
 
   // ---- go
   rebuild().then(() => { if (!alive) return; if (!announced) { announced = true; g.narr.sayBrief('free.open', 4200); } });
-  F.resize = () => { ps?.place(window.innerWidth, window.innerHeight); ps?.dimLevels(level); };
+  F.resize = () => { applyLayout(); if (puzzle) puzzle.area = plan.area; ps?.place(window.innerWidth, window.innerHeight); ps?.dimLevels(level); };
   F.destroy = () => { alive = false; timers.forEach(clearTimeout); hit.remove(); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); try { commitSoft(); } catch { /* done */ } document.querySelectorAll('.pp-dragghost').forEach((e) => e.remove()); ps?.clear(); };
   F.state = () => ({ board: Fr.toCells(board), level, joins, whole: Boolean(ps?.whole) });
   F.walk = doWalk;

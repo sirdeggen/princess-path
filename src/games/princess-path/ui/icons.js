@@ -34,6 +34,7 @@ const P = {
   walk: `<circle cx="26" cy="9" r="5" ${B} ${S}/><path d="M24 17l-4 12 8 4-2 9M24 17l8 8M22 25l-8 3" fill="none" ${S}/><path d="M28 33l7 6" fill="none" ${S}/>`,
   tie: `<path d="M8 36c4-18 28-18 32 0" fill="none" ${S}/><circle cx="8" cy="36" r="5" ${A} ${S}/><circle cx="40" cy="36" r="5" ${A} ${S}/>`,
   joins: `<path d="M4 24C10 14 17 10 24 10s14 4 20 14c-6 10-13 14-20 14S10 34 4 24z" ${A} ${S}/><path d="M16 24h16" fill="none" ${S}/>`,
+  more: `<circle cx="10" cy="24" r="4.5" ${A} ${S}/><circle cx="24" cy="24" r="4.5" ${A} ${S}/><circle cx="38" cy="24" r="4.5" ${A} ${S}/>`,
   look: `<path d="M4 24C10 14 17 10 24 10s14 4 20 14c-6 10-13 14-20 14S10 34 4 24z" ${A} ${S}/><circle cx="24" cy="24" r="6" ${B} ${S}/>`,
 };
 

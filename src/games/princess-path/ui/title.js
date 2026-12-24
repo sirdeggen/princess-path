@@ -1,10 +1,13 @@
 // The title: a full-bleed living illustration (SVG, paints in the first frame), the name lettered on a silk banner,
 // Audrey on the quay with her lantern, and large picture buttons. Begin without a save; Continue and New game with one.
+// The buttons and the banner belong to the WINDOW: shape.js places them from its edges, so a wide window, which crops the
+// picture, never takes them away.
 import { button } from './buttons.js';
-import { audreySvg, titleSvg } from './art.js';
+import { audreySvg, bannerOverlay, titleSvg } from './art.js';
 import { lightFor } from '../scene/tokens.js';
 import { continueLabel } from '../flow.js';
 import { hasProgress } from '../progress.js';
+import { shapeOf, titleAudrey, titleLayout } from '../shape.js';
 
 export function createTitle(g) {
   const L = lightFor(1);
@@ -13,35 +16,40 @@ export function createTitle(g) {
   el.innerHTML = `
     <div class="pp-title-art-wrap land">${titleSvg('landscape', L)}</div>
     <div class="pp-title-art-wrap port">${titleSvg('portrait', L)}</div>
+    <div class="pp-title-banner-wrap">${bannerOverlay()}</div>
     <div class="pp-aud-wrap">${audreySvg()}</div>
-    <h1 class="pp-sr">Princess Path</h1>
-    <div class="pp-title-btns"></div>`;
-  const btns = el.querySelector('.pp-title-btns');
+    <h1 class="pp-sr">Princess Path</h1>`;
   const progress = hasProgress(g.save);
-  const mk = (o) => { const b = button(o); btns.appendChild(b); return b; };
+  const put = (b, key) => { b.dataset.slot = key; el.appendChild(b); return b; };
   if (progress) {
-    const c = mk({ icon: 'go', label: 'Continue', kind: 'gold', size: 'primary', aria: 'Continue', onPress: () => g.continueGame() });
+    const c = put(button({ icon: 'go', label: 'Continue', kind: 'gold', size: 'primary', aria: 'Continue', onPress: () => g.continueGame() }), 'main');
     const lab = c.querySelector('.pp-lab');
     lab.innerHTML = `Continue<span class="pp-sub">${continueLabel(g.save)}</span>`;
     c.setAttribute('aria-label', `Continue. ${continueLabel(g.save)}`);
-    mk({ icon: 'walkOn', label: 'New game', kind: 'plum', size: 'wide', cls: 'second', aria: 'New game', onPress: () => g.askNewGame() });
+    put(button({ icon: 'walkOn', label: 'New game', kind: 'plum', size: 'wide', cls: 'second', aria: 'New game', onPress: () => g.askNewGame() }), 'new');
   } else {
-    mk({ icon: 'go', label: 'Begin', kind: 'gold', size: 'primary', aria: 'Begin', onPress: () => g.begin() });
+    put(button({ icon: 'go', label: 'Begin', kind: 'gold', size: 'primary', aria: 'Begin', onPress: () => g.begin() }), 'main');
   }
-  mk({ icon: 'free', label: 'Free play', kind: 'plum', size: 'wide', cls: 'second', aria: 'Free play', onPress: () => g.go({ scene: 'free' }) });
-  const grown = button({ icon: 'key', label: 'Grown-ups', kind: 'plum', size: 'grown', cls: 'pp-grown', aria: 'Grown-ups', onPress: () => g.go({ scene: 'grownups' }) });
-  el.appendChild(grown);
+  put(button({ icon: 'free', label: 'Free play', kind: 'plum', size: 'wide', cls: 'second', aria: 'Free play', onPress: () => g.go({ scene: 'free' }) }), 'free');
+  put(button({ icon: 'key', label: 'Grown-ups', kind: 'plum', size: 'grown', cls: 'pp-grown', aria: 'Grown-ups', onPress: () => g.go({ scene: 'grownups' }) }), 'grown');
   g.fixAudrey = layout;
 
   function layout() {
-    const W = window.innerWidth; const H = window.innerHeight;
+    const { W, H } = g.size(); const S = g.safe;
     const land = W >= H;
-    const scale = land ? Math.max(W / 1600, H / 1000) : Math.max(W / 1000, H / 1600);
-    const qTop = land ? (1000 - 800) * scale : (1600 - 1330) * scale; // quay surface height above the bottom edge
-    const ah = Math.min(land ? H * 0.5 : H * 0.42, 470);
-    el.style.setProperty('--aud-h', `${ah.toFixed(0)}px`);
-    el.style.setProperty('--aud-b', `${(qTop - 10).toFixed(0)}px`);
+    const T = titleLayout(W, H, S, { save: progress });
+    const at = (b, r) => { b.style.cssText = `left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;`; };
+    at(el.querySelector('[data-slot=main]'), T.main);
+    for (const s of T.second) at(el.querySelector(`[data-slot=${s.id}]`), s);
+    at(el.querySelector('[data-slot=grown]'), T.grown);
+    const bw = el.querySelector('.pp-title-banner-wrap');
+    bw.hidden = !T.banner;
+    if (T.banner) bw.style.cssText = `left:${T.banner.x}px;top:${T.banner.y}px;width:${T.banner.w}px;height:${T.banner.h}px;`;
+    const a = titleAudrey(W, H);
+    el.style.setProperty('--aud-h', `${a.h.toFixed(0)}px`);
+    el.style.setProperty('--aud-b', `${(a.bottom + S.b).toFixed(0)}px`);
     el.dataset.orient = land ? 'land' : 'port';
+    el.dataset.shape = shapeOf(W, H);
   }
   layout();
   return { el, layout, destroy: () => el.remove() };

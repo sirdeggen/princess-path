@@ -113,17 +113,27 @@ export function createScreens(g, play) {
     const s = document.querySelector('.pp-screen');
     const wrap = document.createElement('div');
     wrap.className = 'pp-modal pp-grownups';
-    wrap.innerHTML = `<article class="pp-arch" aria-label="A note for grown-ups">
+    wrap.innerHTML = `<article class="pp-arch" aria-label="A note for grown-ups" data-page="0">
       <h2>For grown-ups</h2>
       <div class="cols">
-        <section><h3>What this teaches</h3><p>Planning ahead and putting steps in order. Quarter turns, clockwise and counter-clockwise, left and right. Reading a map and changing the point of view: two things can look joined in a picture. Simple logic: a switch, a bridge, a lift, one switch that moves two things. And that helping others is part of getting somewhere.</p></section>
-        <section><h3>A question to talk about</h3><p>Which friend did you help first? What did their gift do later?</p>
-        <h3>One thing to do away from the screen</h3><p>Build a small road of books and cushions, then look at it from three sides and from above. Which parts look joined from one place and not from another?</p></section>
-        <section class="credits"><h3>Credits</h3><p>Game and art made for Audrey. Fonts: Philosopher and Andika (SIL Open Font Licence). Built with three.js.</p><p class="voice"></p></section>
+        <section data-p="0"><h3>What this teaches</h3><p>Planning ahead and putting steps in order. Quarter turns, clockwise and counter-clockwise, left and right. Reading a map and changing the point of view: two things can look joined in a picture. Simple logic: a switch, a bridge, a lift, one switch that moves two things. And that helping others is part of getting somewhere.</p></section>
+        <section><div data-p="0"><h3>A question to talk about</h3><p>Which friend did you help first? What did their gift do later?</p></div>
+        <div data-p="1"><h3>One thing to do away from the screen</h3><p>Build a small road of books and cushions, then look at it from three sides and from above. Which parts look joined from one place and not from another?</p></div></section>
+        <section class="credits" data-p="1"><h3>Credits</h3><p>Game and art made for Audrey. Fonts: Philosopher and Andika (SIL Open Font Licence). Built with three.js.</p><p class="voice"></p></section>
       </div></article>`;
     wrap.querySelector('.voice').textContent = VOICE_CREDIT;
+    const arch = wrap.querySelector('.pp-arch');
+    const btns = document.createElement('div'); btns.className = 'pp-arch-btns';
+    // on a phone on its side the note is two short pages, not a scroll (touch scrolling is off in the game): More and Back turn the page
+    const more = button({ icon: 'more', label: 'More', kind: 'plum', size: 'big', cls: 'pp-arch-more', aria: 'More', onPress: () => {
+      const next = arch.dataset.page === '0' ? '1' : '0';
+      arch.dataset.page = next;
+      const lab = next === '1' ? 'Back' : 'More';
+      more.querySelector('.pp-lab').textContent = lab; more.setAttribute('aria-label', lab);
+    } });
     const close = button({ icon: 'close', label: 'Close', kind: 'gold', size: 'big', aria: 'Close', cls: 'pp-close', onPress: () => g.go({ scene: 'title' }) });
-    wrap.querySelector('.pp-arch').appendChild(close);
+    btns.append(more, close);
+    arch.appendChild(btns);
     s.appendChild(wrap);
   }
 

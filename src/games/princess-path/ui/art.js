@@ -71,6 +71,18 @@ export function bannerSvg(x0, x1, y, sag, h, size) {
   </g>`;
 }
 
+/**
+ * The name on its silk banner as a picture of its own (740 by 200 units), hung by two ropes that run up out of the
+ * top of the WINDOW. It belongs to the window, so a wide window never crops it away with the top of the scene.
+ */
+export function bannerOverlay() {
+  return `<svg class="pp-title-banner" viewBox="0 0 740 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="overflow:visible">
+    <defs><linearGradient id="cloth-l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/><stop offset="1" stop-color="#F5D9BE" stop-opacity="0.55"/></linearGradient></defs>
+    <line x1="0" y1="0" x2="-40" y2="-3000" stroke="#5A2A63" stroke-width="3"/><line x1="740" y1="0" x2="780" y2="-3000" stroke="#5A2A63" stroke-width="3"/>
+    ${bannerSvg(0, 740, 0, 26, 130, 112)}
+  </svg>`;
+}
+
 /** The whole title picture. Landscape is 1600 by 1000, portrait 1000 by 1600. */
 export function titleSvg(orient, L) {
   const fog = L.fog;
@@ -119,10 +131,7 @@ export function titleSvg(orient, L) {
   s += `<g><rect x="${qx + qw - 40}" y="${qy - 70}" width="16" height="74" fill="#C8465A"/><circle cx="${qx + qw - 32}" cy="${qy - 74}" r="11" fill="#FFC857"/><rect x="${qx + 30}" y="${qy - 60}" width="14" height="64" fill="#C8465A"/><circle cx="${qx + 37}" cy="${qy - 64}" r="10" fill="#FFC857"/></g>`;
   s += `<path class="pp-bunting" d="M${qx + 37},${qy - 60} Q${qx + qw / 2},${qy + 30} ${qx + qw - 32},${qy - 66}" stroke="#5A2A63" stroke-width="3" fill="none"/>`;
   for (let i = 1; i < 10; i += 1) { const t = i / 10; const px = (qx + 37) * (1 - t) * (1 - t) + 2 * (1 - t) * t * (qx + qw / 2) + t * t * (qx + qw - 32); const py = (qy - 60) * (1 - t) * (1 - t) + 2 * (1 - t) * t * (qy + 30) + t * t * (qy - 66); s += `<polygon class="pp-flagtri" style="animation-delay:${(-i * 0.37).toFixed(2)}s" points="${px - 13},${py} ${px + 13},${py} ${px},${py + 32}" fill="${['#F26B5B', '#2BB0A8', '#FFE9A8', '#FFF4E6', '#F5A27A'][i % 5]}"/>`; }
-  if (land) {
-    s += `<line x1="${towerX + 38}" y1="${hz - 440}" x2="${towerX + 40}" y2="200" stroke="#5A2A63" stroke-width="3"/><line x1="${peakX - 20}" y1="${hz - 350}" x2="${peakX - 70}" y2="150" stroke="#5A2A63" stroke-width="3"/>`;
-    s += bannerSvg(towerX + 40, peakX - 70, 70, 26, 130, 112);
-  } else {
+  if (!land) {
     // portrait: the same hung silk as the landscape banner, two lines, 88 percent of the width of a phone, tied to two ropes
     const py = 330; const x0 = 170; const x1 = 770; const mid = 470; // low enough to clear the part a wide portrait screen crops from the top
     s += `<g class="pp-banner"><line x1="${x0}" y1="${py}" x2="${x0 - 40}" y2="-20" stroke="#5A2A63" stroke-width="5"/><line x1="${x1}" y1="${py}" x2="${x1 + 40}" y2="-20" stroke="#5A2A63" stroke-width="5"/>

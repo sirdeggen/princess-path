@@ -13,6 +13,9 @@ export function createNarration(host, { voice, getMode, onSpeaking = () => {} })
   const spk = button({ icon: 'speaker', label: 'Hear', kind: 'plum', size: 'sq64', cls: 'spk', aria: 'Hear the line again', onPress: () => n.repeat() });
   el.prepend(spk);
   host.appendChild(el);
+  // the bar's height is shared with the controls that sit above it (Go on, Next, the friend), so words never cover them
+  const root = host.closest('.pp') || host.parentElement;
+  if (typeof ResizeObserver === 'function' && root) new ResizeObserver(() => { root.style.setProperty('--narr-h', `${Math.ceil(el.offsetHeight)}px`); }).observe(el);
   const textEl = el.querySelector('.text');
   const chip = el.querySelector('.chip');
   const faceEl = el.querySelector('.face');

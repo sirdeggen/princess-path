@@ -14,6 +14,7 @@ import { createScreens } from './screens.js';
 import { puzzleById } from './puzzles.js';
 import { line } from './story.js';
 import { createHintMap } from './hints.js';
+import { shapeOf, NO_SAFE } from './shape.js';
 
 export function mount(root, { audio, onHome = () => {} } = {}) {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -26,6 +27,20 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
   const ui = document.createElement('div');
   ui.className = 'pp-ui';
   pp.appendChild(ui);
+  // the shape of the window (wide, tall, phone, phone on its side) decides the layout; the safe-area insets are measured once per resize
+  const probe = document.createElement('div');
+  probe.setAttribute('aria-hidden', 'true');
+  probe.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+  pp.appendChild(probe);
+  let safe = NO_SAFE;
+  const measure = () => {
+    const W = pp.clientWidth || window.innerWidth; const H = pp.clientHeight || window.innerHeight;
+    const cs = getComputedStyle(probe);
+    safe = { t: parseFloat(cs.paddingTop) || 0, r: parseFloat(cs.paddingRight) || 0, b: parseFloat(cs.paddingBottom) || 0, l: parseFloat(cs.paddingLeft) || 0 };
+    pp.dataset.shape = shapeOf(W, H);
+    return { W, H };
+  };
+  measure();
 
   const store = P.createStore();
   const save = store.load();
@@ -39,6 +54,7 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
   const g = {
     root, pp, ui, audio, onHome, save, store, sitting, sky, reduced, token: 0, ready: false, scene: 'title', chapter: 1,
     get stage() { return stage; }, line, buttonRect: null,
+    get safe() { return safe; }, size: () => ({ W: pp.clientWidth || window.innerWidth, H: pp.clientHeight || window.innerHeight }),
   };
   const getMode = () => g.save.settings.sound;
   g.voice = createVoice({ audio, game: 'princess-path' });
@@ -192,6 +208,7 @@ export function mount(root, { audio, onHome = () => {} } = {}) {
 
   // ---- resize
   const onResize = () => {
+    measure();
     if (stage) stage.resize(window.innerWidth, window.innerHeight);
     play.resize?.();
     screens.resize?.();
