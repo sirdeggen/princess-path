@@ -210,6 +210,7 @@
   .pp[data-scene='crossing'] .pp-act { bottom: calc(var(--sai-b) + 18px); flex-wrap: wrap; justify-content: center; width: 100%; }
 }
 @media (min-height: 520px) and (max-width: 600px) {
+  .pp[data-scene='rest'] .pp-chip { bottom: calc(var(--sai-b) + 300px); }
   .pp[data-scene='rest'] .pp-narr { bottom: calc(var(--sai-b) + 300px); }
   .pp[data-scene='crossing'] .pp-narr { bottom: calc(var(--sai-b) + 216px); }
   /* a gap: the friend chip sits above the button row and the line above the chip, so neither covers the other */
@@ -348,7 +349,8 @@
 .pp[data-shape='side'][data-scene='crossing'] .pp-act { bottom: calc(var(--sai-b) + 10px); }
 .pp[data-shape='side'][data-scene='kingdom'] .pp-narr { bottom: calc(var(--sai-b) + 10px); }
 .pp[data-shape='side'] .pp-closek { top: calc(var(--sai-t) + 10px); left: calc(var(--sai-l) + 82px); }
-.pp[data-shape='side'] .pp-chip { bottom: calc(var(--sai-b) + 10px); max-width: calc(100% - 2 * (var(--sai-l) + 94px)); padding: 8px 12px 10px; gap: 6px; }
+.pp[data-shape='side'] .pp-chip { bottom: calc(var(--sai-b) + 10px); width: max-content; max-width: calc(100% - 2 * (var(--sai-l) + 94px)); padding: 8px 12px 10px; gap: 6px; }
+.pp[data-shape='side'][data-scene='rest'] .pp-chip { bottom: calc(var(--sai-b) + 90px); }
 .pp[data-shape='side'] .pp-chip .name { font-size: 20px; padding: 5px 16px 7px; }
 .pp[data-shape='side'] .pp-chip .btns { gap: 10px; }
 
@@ -387,3 +389,8 @@
 
 /* a dialog is in front of everything: the narration bar steps aside while one is open */
 .pp:has(.pp-modal:not([hidden])) .pp-narr { visibility: hidden; }
+
+/* the Choose pill keeps its own width even where the row of choices is a column */
+.pp-choosepill { align-items: center; }
+.pp-choosepill { pointer-events: none; }
+.pp-choosepill > * { pointer-events: auto; }
